@@ -180,6 +180,8 @@ body.shared .grid{grid-template-columns:minmax(0,1fr)}
       </fieldset>
       <fieldset id="tabBox" aria-label="除外するタブ">
       </fieldset>
+      <fieldset id="pcBox" aria-label="判定しない探索者">
+      </fieldset>
       <fieldset>
         <legend>ダイス</legend>
         <label><input type="checkbox" id="showSecret" checked> シークレットダイスも含める</label>
@@ -299,6 +301,7 @@ function analyze(){
   const secretOk = $('#showSecret').checked;
   const pcs = new Map(); let rollCount = 0, sysVotes = {6:0,7:0};
   const tabs = new Map();   // タブ名 -> 技能ロール件数（除外前）
+  const pcNames = new Map();   // 探索者名 -> 技能ロール件数（除外前）
   entries.flatMap(expandRepeats).forEach(line => {
     const r = parseRoll(line); if(!r) return;
     const ch = (line.match(/^\s*\[([^\]]*)\]/) || [])[1];
@@ -306,6 +309,8 @@ function analyze(){
     if(ch !== undefined) tabs.set(ch, (tabs.get(ch)||0) + 1);
     if(ch !== undefined && exTabs.has(ch)) return;
     if(r.secret && !secretOk) return;
+    pcNames.set(r.name, (pcNames.get(r.name)||0) + 1);
+    if(exPcs.has(r.name)) return;
     rollCount++; sysVotes[r.sys]++;
     if(!pcs.has(r.name)) pcs.set(r.name, new Map());
     const sk = pcs.get(r.name);
@@ -314,7 +319,7 @@ function analyze(){
     s.values.set(r.value, (s.values.get(r.value)||0)+1);
     s.rolls.push(r);
   });
-  return {pcs, mode, note, rollCount, lines: entries.length, cats, tabs, rules: getRules()};
+  return {pcs, mode, note, rollCount, lines: entries.length, cats, tabs, pcNames, rules: getRules()};
 }
 
 const tabHtml = r => r.ch ? ` <span class="tabname" title="タブ：${esc(r.ch)}">${esc(r.ch)}</span>` : '';
@@ -330,6 +335,17 @@ function renderTabs(tabs){
     `<label><input type="checkbox" class="tabx" value="${esc(name)}" ${exTabs.has(name) ? 'checked' : ''}> ${esc(name || '（タブ名なし）')} <span class="tag">${n}</span></label>`).join('');
 }
 
+// 判定しない探索者（タブと同じく、名前で覚えておく）
+let exPcs = new Set();
+try{ exPcs = new Set(JSON.parse(localStorage.getItem('growthExPcs')) || []); }catch(e){}
+function savePcs(){ try{ localStorage.setItem('growthExPcs', JSON.stringify([...exPcs])); }catch(e){} }
+function renderPcs(names){
+  const box = $('#pcBox'), lg = '<legend>判定しない探索者（チェックした人は結果に出さない）</legend>';
+  if(!names.size){ box.innerHTML = lg + '<span class="note">ログを貼ると探索者名が一覧に出ます。</span>'; return; }
+  box.innerHTML = lg + [...names].map(([name, n]) =>
+    `<label><input type="checkbox" class="pcx" value="${esc(name)}" ${exPcs.has(name) ? 'checked' : ''}> ${esc(name)} <span class="tag">${n}</span></label>`).join('');
+}
+
 function pickValue(values){
   let best = null, bc = -1;
   [...values.entries()].sort((a,b)=>a[0]-b[0]).forEach(([v,c]) => { if(c > bc){ best = v; bc = c; } });
@@ -340,13 +356,14 @@ let last = null;
 function render(){
   const R = last = analyze();
   renderTabs(R.tabs);
+  renderPcs(R.pcNames);
   const st = $('#status');
   st.innerHTML = (R.note ? R.note + '<br>' : `${R.lines ? `<b>${R.lines}</b> 行を読み込み` : 'ログ未入力'}<br>`) +
     `技能ロール <b>${R.rollCount}</b> 件`;
 
   const box = $('#results');
   if(!R.rollCount){
-    box.innerHTML = `<div class="empty">${R.lines ? '技能ロール（CCB&lt;=〇〇 / CC&lt;=〇〇）が見つかりませんでした。' : '左にココフォリアのログを貼ると、ここに探索者ごとの成長候補が並びます。'}</div>`;
+    box.innerHTML = `<div class="empty">${R.lines ? (R.pcNames.size ? 'すべての探索者が「判定しない」になっています。' : '技能ロール（CCB&lt;=〇〇 / CC&lt;=〇〇）が見つかりませんでした。') : '左にココフォリアのログを貼ると、ここに探索者ごとの成長候補が並びます。'}</div>`;
     return;
   }
   let html = '';
@@ -539,6 +556,7 @@ document.addEventListener('change', e => {
   const t = e.target;
   if(t.closest('.rules')){ saveRules(); rolls = {}; render(); }
   else if(t.classList.contains('tabx')){ t.checked ? exTabs.add(t.value) : exTabs.delete(t.value); saveTabs(); rolls = {}; render(); }
+  else if(t.classList.contains('pcx')){ t.checked ? exPcs.add(t.value) : exPcs.delete(t.value); savePcs(); render(); }
   else if(t.classList.contains('cat') || t.id === 'showSecret'){ render(); }
 });
 
@@ -563,13 +581,72 @@ let shared = null, sharedKey = '';
 const toB64u = bytes => { let s = ''; for(let i = 0; i < bytes.length; i += 8192) s += String.fromCharCode(...bytes.subarray(i, i + 8192)); return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''); };
 const fromB64u = str => Uint8Array.from(atob(str.replace(/-/g,'+').replace(/_/g,'/')), c => c.charCodeAt(0));
 const pipeBytes = async (bytes, stream) => new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(stream)).arrayBuffer());
+// リンクを短くするため、技能ごとにまとめて詰める。
+// [2, ルール, タブ名の一覧, [[探索者, [[技能, 技能値, "出目+区分+タブ番号 …", "成長判定の出目:成長量 …"]]]]]
+const CAT_CODE = {crit:'c', fumble:'f', special:'s', success:'o', fail:'x'};
+const MODES = ['over','under','auto','none'];
+const rowKeyOf = (name, skill, i) => name + '\u0001' + skill + '\u0002' + i;
+function packRules(R){
+  const arr = r => { const a = CATS.map(c => (r.a && r.a[c]) || '1D10'); return [r.fxVals || '', r.fxAmt, CATS.map(c => MODES.indexOf(r.m[c] || 'over')).join(''), a.every(v => v === '1D10') ? 0 : a, r.cfOn ? 1 : 0, +r.cfCrit, +r.cfFum, r.cfAmt]; };
+  const own = arr(R), same = p => JSON.stringify(arr(PRESETS[p])) === JSON.stringify(own);
+  return same('eno') ? 'e' : same('std') ? 's' : own;   // プリセットどおりなら1文字
+}
+function unpackRules(v){
+  if(!Array.isArray(v)) return v === 's' ? PRESETS.std : PRESETS.eno;
+  const [fxVals, fxAmt, modes, a, cfOn, cfCrit, cfFum, cfAmt] = v, R = {fxVals, fxAmt, m:{}, a:{}, cfOn: !!cfOn, cfCrit, cfFum, cfAmt};
+  CATS.forEach((c, i) => { R.m[c] = MODES[String(modes)[i]] || 'over'; R.a[c] = (a && a[i]) || '1D10'; });
+  return R;
+}
+// 出目と成長量だけから、画面に出す判定結果を組み立て直す
+function restoreRoll(R, die, cat, text){
+  const [d100, gain] = text.split(':').map(Number);
+  if(String(R.fxVals).split(/[,、\s]+/).filter(Boolean).map(Number).includes(die)) return {kind:'auto', tag:`出目${die}`, expr:R.fxAmt, gain};
+  const mode = R.m[cat];
+  if(mode === 'none') return {kind:'none', gain:0};
+  if(mode === 'auto') return {kind:'auto', tag:'', expr:(R.a && R.a[cat]) || '1D10', gain};
+  const tag = !R.cfOn ? '' : d100 <= R.cfCrit ? 'クリ' : d100 >= R.cfFum ? 'ファン' : '';
+  return {kind:'check', d100, tag, expr: tag ? R.cfAmt : (R.a && R.a[cat]) || '1D10', gain};
+}
+function compactShare(d){
+  const tabs = [];
+  const pcs = d.pcs.map(p => {
+    const skills = new Map();
+    p.r.forEach(([skill, base, die, cat, ch]) => {
+      if(!skills.has(skill)) skills.set(skill, {base, rows: [], res: []});
+      const s = skills.get(skill), rl = d.x && d.x[rowKeyOf(p.n, skill, s.rows.length)];
+      if(!tabs.includes(ch)) tabs.push(ch);
+      s.rows.push((die === '?' ? '' : die) + CAT_CODE[cat] + (tabs.indexOf(ch) || ''));
+      s.res.push(rl ? `${rl.d100 || 0}:${rl.gain}` : '');
+    });
+    return [p.n, [...skills].map(([skill, s]) => [skill, s.base, s.rows.join(' '), ...(s.res.some(Boolean) ? [s.res.join(' ')] : [])])];
+  });
+  return [2, packRules(d.rules), tabs, pcs];
+}
+function expandShare([, packed, tabs, list]){
+  const rules = unpackRules(packed), x = {};
+  const pcs = list.map(([n, skills]) => {
+    const r = [];
+    skills.forEach(([skill, base, rows, res]) => {
+      const results = String(res || '').split(' ');
+      String(rows).split(' ').forEach((t, i) => {
+        const m = t.match(/^(\d*)([cfsox])(\d*)$/); if(!m) return;
+        const die = m[1] ? +m[1] : '?', cat = CATS.find(c => CAT_CODE[c] === m[2]);
+        r.push([skill, base, die, cat, tabs[+m[3]] || '']);
+        if(results[i]) x[rowKeyOf(n, skill, i)] = restoreRoll(rules, die, cat, results[i]);
+      });
+    });
+    return {n, r};
+  });
+  return {v: 1, rules, pcs, x};
+}
 async function packShare(obj){
-  const raw = new TextEncoder().encode(JSON.stringify(obj));
+  const raw = new TextEncoder().encode(JSON.stringify(compactShare(obj)));
   return window.CompressionStream ? 'z' + toB64u(await pipeBytes(raw, new CompressionStream('deflate-raw'))) : 'p' + toB64u(raw);
 }
 async function unpackShare(tag, str){
   const bytes = fromB64u(str);
-  return JSON.parse(new TextDecoder().decode(tag === 'z' ? await pipeBytes(bytes, new DecompressionStream('deflate-raw')) : bytes));
+  const d = JSON.parse(new TextDecoder().decode(tag === 'z' ? await pipeBytes(bytes, new DecompressionStream('deflate-raw')) : bytes));
+  return Array.isArray(d) ? expandShare(d) : d;   // 以前の形式（オブジェクト）のリンクもそのまま開ける
 }
 function shareData(){
   return {v: 1, rules: getRules(), pcs: Object.entries(last.items).filter(([, rows]) => rows.length)
@@ -587,7 +664,7 @@ function analyzeShared(){
     });
     if(sk.size) pcs.set(String(p.n), sk);
   });
-  return {pcs, mode: 'shared', note: '', rollCount: n, lines: n, cats, tabs: new Map(), rules: getRules()};
+  return {pcs, mode: 'shared', note: '', rollCount: n, lines: n, cats, tabs: new Map(), pcNames: new Map(), rules: getRules()};
 }
 function rulesNotes(R, cats){
   const MODE = {over:'判定失敗で成長', under:'判定成功で成長', auto:'判定なしで成長', none:'成長しない'};
