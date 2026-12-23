@@ -189,7 +189,7 @@ body.shared .grid{grid-template-columns:minmax(0,1fr)}
       <div class="status" id="status"></div>
       <div class="field">
         <div class="tools"><button type="button" id="shareBtn">PL共有リンクをコピー</button></div>
-        <p class="note">いま表示している成長候補とルールをリンクにまとめます。PLがリンクを開くと、その場で成長判定を振れます（ログの原文は含まれません）。</p>
+        <p class="note">いま表示している成長候補とルールをリンクにまとめ、探索者名を添えたDiscord向けの形式でコピーします。PLがリンクを開くと、その場で成長判定を振れます（ログの原文は含まれません）。</p>
       </div>
     </section>
 
@@ -517,6 +517,12 @@ async function copy(text){
   }
 }
 
+// Discordに貼る形式。URLを<>で囲みプレビューカードを出さない
+const mdEsc = s => String(s).replace(/[\\\[\]*_~`|<>@]/g, '\\$&');
+const shareText = (names, url) => [`### [成長判定リンク](<${url}>)`,
+  ...names.map(n => '・' + mdEsc(n)),
+  `-# 全${names.length}人　リンク名を押すと開きます`].map(s => '> ' + s).join('\n');
+
 document.addEventListener('click', e => {
   const t = e.target.closest('button'); if(!t) return;
   if(t.dataset.roll){
@@ -535,7 +541,8 @@ document.addEventListener('click', e => {
   } else if(t.id === 'shareBtn'){
     if(!last || !last.items || !Object.keys(last.items).length) return toast('共有する成長候補がありません');
     if(location.protocol === 'file:') return toast('公開ページ（https）で開いて作成してください');
-    packShare(shareData()).then(p => copy(location.href.split('#')[0] + '#s=' + p));
+    const data = shareData();
+    packShare(data).then(p => copy(shareText(data.pcs.map(x => x.n), location.href.split('#')[0] + '#s=' + p)));
   } else if(t.dataset.sum){
     const lines = summarize(last.items[t.dataset.sum] || []).filter(s => s.total > 0)
       .map(s => `【${s.skill}】${s.from}→${s.from + s.total}（+${s.total}）`);
