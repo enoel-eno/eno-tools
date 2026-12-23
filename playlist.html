@@ -157,8 +157,11 @@ async function pack(obj){
   const st = new Blob([JSON.stringify(obj)]).stream().pipeThrough(new CompressionStream('deflate-raw'));
   return b64u(new Uint8Array(await new Response(st).arrayBuffer()));
 }
-// コピー用: Discordなどでリスト名がリンクになる形式
-const mdLink = (name, url) => `[${name.replace(/[\\\[\]]/g, '\\$&')}](${url})`;
+// コピー用: Discordで囲みのカード風に見える形式。URLを<>で囲みプレビューカードを出さない（カードのリンクは#以降が落ちるため）
+const mdEsc = s => String(s).replace(/[\\\[\]*_~`|<>@]/g, '\\$&');
+const shareText = (l, url) => [`### [${mdEsc(l.name)} 動画リスト](<${url}>)`,
+  ...l.items.filter(x => x.t).slice(0, 3).map(x => '・' + mdEsc(x.t)),
+  `-# 全${l.items.length}本　リスト名を押すと開きます`].map(s => '> ' + s).join('\n');
 async function unpack(t){
   const st = new Blob([unb64u(t)]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
   return JSON.parse(await new Response(st).text());
@@ -382,13 +385,13 @@ document.addEventListener('click', async e => {
       if(!l) break;
       const url = location.href.split('#')[0] + '#s=' + await pack(toShareShort(l));
       const box = $('#shareUrl'); box.hidden = false; box.value = url; box.select();
-      let ok = false; try{ await navigator.clipboard.writeText(mdLink(l.name, url)); ok = true; }catch(err){}
+      let ok = false; try{ await navigator.clipboard.writeText(shareText(l, url)); ok = true; }catch(err){}
       $('#shareInfo').textContent = `リンクの長さ: ${url.length.toLocaleString()} 文字` + (url.length > 8000 ? '（長めです。チャットによっては途切れることがあります。リストを分けるのがおすすめです）' : '');
       toast(ok ? '共有リンクをコピーしました' : 'リンクを選択しました。コピーして送ってください'); break; }
     case 'sharelist': {
       const t = db.lists.find(x => x.id === el.dataset.id); if(!t || !t.items.length) break;
       const url = location.href.split('#')[0] + '#s=' + await pack(toShareShort(t));
-      let ok = false; try{ await navigator.clipboard.writeText(mdLink(t.name, url)); ok = true; }catch(err){}
+      let ok = false; try{ await navigator.clipboard.writeText(shareText(t, url)); ok = true; }catch(err){}
       if(ok) toast(`「${t.name}」の共有リンクをコピーしました` + (url.length > 8000 ? '（長めです。チャットによっては途切れることがあります）' : ''));
       else prompt('コピーして送ってください', url);
       break; }
