@@ -24,8 +24,6 @@
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.7}
 .wrap{max-width:760px;margin:0 auto;padding:40px max(16px,env(safe-area-inset-right,0px)) calc(64px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
-.back{display:inline-flex;align-items:center;gap:6px;color:var(--muted);font-size:13px;text-decoration:none;margin-bottom:22px}
-.back:hover{color:var(--accent)}
 svg.i{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
 header{margin-bottom:28px}
 .eyebrow{display:flex;align-items:center;gap:12px;font-size:12px;letter-spacing:.24em;color:var(--muted);margin:0 0 10px}
@@ -39,7 +37,7 @@ input[type=text].bad{border-color:var(--mine)}
 label.cap{font-size:13px;font-weight:700;letter-spacing:.08em;color:var(--muted)}
 input[type=text]{font:inherit;width:100%;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px 12px}
 input[type=text]:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.progress{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:10px 14px;margin-bottom:20px;background:var(--surface);border:1px solid var(--line);border-radius:10px;font-size:13px}
+.progress{position:sticky;top:calc(var(--bar) + 8px);z-index:2;display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:10px 14px;margin-bottom:20px;background:var(--surface);border:1px solid var(--line);border-radius:10px;font-size:13px}
 .progress b{font-family:var(--f-mono);font-weight:700}
 .bar{flex:1;min-width:80px;height:4px;background:var(--soft);border-radius:2px;overflow:hidden}
 .bar i{display:block;height:100%;width:0;background:var(--accent);transition:width .2s}
@@ -81,10 +79,20 @@ canvas{display:block;max-width:100%;height:auto;border:1px solid var(--line);bor
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 <meta property="og:type" content="website"><meta property="og:site_name" content="TRPGツール"><meta property="og:title" content="地雷チェック"><meta property="og:description" content="地雷になりうる内容を一覧から選んで、結果をテキストや画像でコピーできます。"><meta name="description" content="地雷になりうる内容を一覧から選んで、結果をテキストや画像でコピーできます。"><meta name="robots" content="noindex, nofollow"><link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png"><link rel="icon" href="favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+/* 上部バー（ツール一覧へ戻る） */
+:root{--bar:calc(48px + env(safe-area-inset-top,0px));padding-top:var(--bar);scroll-padding-top:calc(var(--bar) + 8px)}
+.topbar{position:fixed;inset:0 0 auto;z-index:20;box-sizing:border-box;height:var(--bar);display:flex;align-items:center;justify-content:space-between;padding:env(safe-area-inset-top,0px) max(16px,env(safe-area-inset-right,0px),calc((100% - 728px)/2)) 0 max(16px,env(safe-area-inset-left,0px),calc((100% - 728px)/2));background:var(--surface);border-bottom:1px solid var(--line)}
+.topbar a{display:inline-flex;align-items:center;gap:6px;height:100%;padding-right:12px;font-size:14px;font-weight:500;color:var(--ink);text-decoration:none}
+.topbar a:hover{text-decoration:underline;text-underline-offset:4px}
+.topbar a:focus-visible{outline:2px solid var(--accent);outline-offset:-4px;border-radius:8px}
+.topbar svg{width:18px;height:18px;margin-left:-5px}
+.topbar span{font-size:12px;letter-spacing:.24em;color:var(--muted)}
+</style>
 </head>
 <body>
+<nav class="topbar" aria-label="サイト内の移動"><a href="./"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>ツール一覧</a><span aria-hidden="true">ENO TOOLS</span></nav>
 <div class="wrap">
-  <a class="back" href="index.html"><svg class="i" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg>ツール一覧へ戻る</a>
   <header>
     <p class="eyebrow">LANDMINE CHECK</p>
     <h1><svg class="i" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>地雷チェック</h1>

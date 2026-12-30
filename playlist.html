@@ -114,8 +114,19 @@ div.pl[data-id]:not(.dragging){cursor:grab}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
+<style>
+/* 上部バー（ツール一覧へ戻る） */
+:root{--bar:calc(48px + env(safe-area-inset-top,0px));padding-top:var(--bar);scroll-padding-top:calc(var(--bar) + 8px)}
+.topbar{position:fixed;inset:0 0 auto;z-index:20;box-sizing:border-box;height:var(--bar);display:flex;align-items:center;justify-content:space-between;padding:env(safe-area-inset-top,0px) max(16px,env(safe-area-inset-right,0px),calc((100% - 788px)/2)) 0 max(16px,env(safe-area-inset-left,0px),calc((100% - 788px)/2));background:var(--surface);border-bottom:1px solid var(--line)}
+.topbar a{display:inline-flex;align-items:center;gap:6px;height:100%;padding-right:12px;font-size:14px;font-weight:500;color:var(--ink);text-decoration:none}
+.topbar a:hover{text-decoration:underline;text-underline-offset:4px}
+.topbar a:focus-visible{outline:2px solid var(--accent);outline-offset:-4px;border-radius:8px}
+.topbar svg{width:18px;height:18px;margin-left:-5px}
+.topbar span{font-size:12px;letter-spacing:.24em;color:var(--muted)}
+</style>
 </head>
 <body>
+<nav class="topbar" aria-label="サイト内の移動"><a href="./"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>ツール一覧</a><span aria-hidden="true">ENO TOOLS</span></nav>
 <div class="wrap">
   <div id="app"></div>
   <p class="foot">リンクを知っている人だけが見られる共有リンクです（検索には載りません）。リストの中身はリンク自体に入っていて、サーバーには保存されません。</p>
@@ -226,7 +237,7 @@ function renderHome(){
       <span><p class="nm">${esc(l.name)}</p><span class="muted">${l.items.length} 本</span></span>
       <span class="row" style="flex-wrap:nowrap"><button type="button" class="icon" data-act="sharelist" data-id="${l.id}" title="共有リンクをコピー" aria-label="共有リンクをコピー" ${l.items.length?'':'disabled'}>${ic('link')}</button><button type="button" class="icon" data-act="rename" data-id="${l.id}" title="名前を変更" aria-label="名前を変更">${ic('edit')}</button><button type="button" class="icon go" data-act="open" data-id="${l.id}" aria-label="開く">${ic('next')}</button></span></div>`;
   }).join('');
-  return `<a href="./" class="back">← ツール一覧</a>` + header('PLAYLIST', ic('list','') + '動画リスト整理', 'YouTubeのリンクをまとめて、リンクを知っている友達にだけ共有できます。') +
+  return header('PLAYLIST', ic('list','') + '動画リスト整理', 'YouTubeのリンクをまとめて、リンクを知っている友達にだけ共有できます。') +
     (creating ? `<form class="newlist" data-act="create"><input id="newName" placeholder="新しいリストの名前" maxlength="60" aria-label="新しいリストの名前"><button class="primary" type="submit">作成</button><button type="button" data-act="newcancel">キャンセル</button></form>` : `<div class="newlist"><button type="button" class="primary" data-act="newopen">${ic('plus')}新しいリストを作る</button></div>`) +
     (db.lists.length > 1 ? `<div class="search">${ic('search')}<input id="q" type="search" value="${esc(q)}" placeholder="リスト名・動画タイトルで検索" aria-label="リストを検索" autocomplete="off"></div>` : '') +
     (cards ? `<div class="stack${q ? ' filtering' : ''}">${cards}</div><p class="empty" id="noHit" ${!q.trim() || db.lists.some(l => norm(l.name + ' ' + l.items.map(x => x.t).join(' ')).includes(norm(q.trim()))) ? 'hidden' : ''}>該当するリストがありません。</p>` : `<div class="empty">まだリストがありません。名前をつけて作成してください。</div>`) +
@@ -439,7 +450,7 @@ function dragUpdate(){
 }
 function dragTick(){
   if(!drag) return;
-  if(drag.y < 70) scrollBy(0, -14); else if(drag.y > innerHeight - 70) scrollBy(0, 14);
+  if(drag.y < 118) scrollBy(0, -14); else if(drag.y > innerHeight - 70) scrollBy(0, 14);
   dragUpdate(); requestAnimationFrame(dragTick);
 }
 let pend = null, swallow = false;

@@ -116,11 +116,21 @@ td.act { width: 1px; padding-left: 4px; }
   textarea { min-height: 160px; }
 }
 </style>
-<style>@media (max-width:520px){header h1{font-size:calc((100vw - 32px)/13.5);white-space:nowrap}}</style></head>
+<style>@media (max-width:520px){header h1{font-size:calc((100vw - 32px)/13.5);white-space:nowrap}}</style><style>
+/* 上部バー（ツール一覧へ戻る） */
+:root{--bar:calc(48px + env(safe-area-inset-top,0px));padding-top:var(--bar);scroll-padding-top:calc(var(--bar) + 8px)}
+.topbar{position:fixed;inset:0 0 auto;z-index:20;box-sizing:border-box;height:var(--bar);display:flex;align-items:center;justify-content:space-between;padding:env(safe-area-inset-top,0px) max(16px,env(safe-area-inset-right,0px),calc((100% - 980px)/2)) 0 max(16px,env(safe-area-inset-left,0px),calc((100% - 980px)/2));background:var(--surface);border-bottom:1px solid var(--line)}
+.topbar a{display:inline-flex;align-items:center;gap:6px;height:100%;padding-right:12px;font-size:14px;font-weight:500;color:var(--ink);text-decoration:none}
+.topbar a:hover{text-decoration:underline;text-underline-offset:4px}
+.topbar a:focus-visible{outline:2px solid var(--accent);outline-offset:-4px;border-radius:8px}
+.topbar svg{width:18px;height:18px;margin-left:-5px}
+.topbar span{font-size:12px;letter-spacing:.24em;color:var(--muted)}
+</style>
+</head>
 <body>
+<nav class="topbar" aria-label="サイト内の移動"><a href="./"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>ツール一覧</a><span aria-hidden="true">ENO TOOLS</span></nav>
 
 <div class="wrap">
-  <a href="./" style="display:inline-block;margin-bottom:6px;font-size:13px;color:var(--muted);text-decoration:none">← ツール一覧</a>
   <header>
     <h1><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:.85em;height:.85em;vertical-align:-.08em;margin-right:.3em"><path d="m3 17 2 2 4-4"/><path d="m3 7 2 2 4-4"/><path d="M13 6h8"/><path d="M13 12h8"/><path d="M13 18h8"/></svg>チャパレ成長チェッカー</h1>
     <p>成長前と成長後のチャットパレットを貼ると、技能値が上がった技能と成長値を一覧にします。<code>CCB&lt;=70 【目星】</code> のような行から技能名と数値を読み取ります。</p>

@@ -26,17 +26,17 @@ h1{margin:0; font-family:var(--f-disp); font-size:28px; font-weight:800; letter-
 header p{margin:0; color:var(--muted)}
 .grid{display:flex; flex-wrap:wrap; gap:20px; align-items:flex-start}
 .controls{flex:1 1 320px; max-width:400px; min-width:0; background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:10px 18px; display:flex; flex-direction:column; gap:4px}
-.preview{flex:999 1 420px; min-width:0; display:flex; flex-direction:column; gap:12px; position:sticky; top:12px}
+.preview{flex:999 1 420px; min-width:0; display:flex; flex-direction:column; gap:12px; position:sticky; top:calc(var(--bar) + 12px)}
 @media (max-width:900px){
   .controls{max-width:none}
   /* phones: keep a compact preview pinned above the controls while editing */
   .grid{gap:12px}
-  .preview{order:-1; flex:1 1 100%; position:sticky; top:0; z-index:5; background:var(--bg); padding-block:8px; gap:8px; box-shadow:0 1px 0 var(--line)}
+  .preview{order:-1; flex:1 1 100%; position:sticky; top:var(--bar); z-index:5; background:var(--bg); padding-block:8px; gap:8px; box-shadow:0 1px 0 var(--line)}
   .preview .stage{padding:6px}
   .preview canvas{min-width:0; width:auto; height:min(28vh, 240px); max-width:100%}
   .preview .fallback img{max-height:28vh; width:auto; max-width:100%}
   .preview .bar small{display:none}
-  .controls .tabs{top:var(--pv-h, 0px)}   /* sit just under the pinned preview */
+  .controls .tabs{top:calc(var(--bar) + var(--pv-h, 0px))}   /* sit just under the pinned preview */
   .preview .bar{gap:6px}
   .preview .bar .btn{flex:1 1 100%; min-height:40px}
 }
@@ -48,7 +48,7 @@ fieldset{border:0; margin:0; padding:0; display:flex; flex-direction:column; gap
 .sec > summary::after{content:""; width:8px; height:8px; border-right:1.5px solid var(--muted); border-bottom:1.5px solid var(--muted); margin-right:4px; transform:rotate(45deg); transition:transform .15s}
 .sec:not([open]) > summary::after{transform:rotate(-45deg)}
 .sec > summary:focus-visible{outline:2px solid var(--accent); outline-offset:2px}
-.tabs{display:flex; gap:4px; padding:4px 0 6px; position:sticky; top:0; background:var(--panel); z-index:2}
+.tabs{display:flex; gap:4px; padding:4px 0 6px; position:sticky; top:var(--bar); background:var(--panel); z-index:2}
 .tabs button{flex:1; white-space:nowrap; padding-inline:2px; min-height:44px; font:inherit; font-size:14px; font-weight:700; color:var(--muted); background:transparent; border:0; border-bottom:2px solid var(--line); cursor:pointer}
 .tabs button[aria-selected="true"]{color:var(--fg); border-bottom-color:var(--accent)}
 [role=tabpanel][hidden]{display:none}
@@ -93,7 +93,7 @@ input[type=range]{width:100%; accent-color:var(--accent)}
 .stage{display:flex; justify-content:center; background:repeating-conic-gradient(var(--line) 0 25%, transparent 0 50%) 0 0/16px 16px; border-radius:8px; border:1px solid var(--line); padding:12px}
 canvas{touch-action:none; cursor:grab}
 canvas:active{cursor:grabbing}
-canvas{display:block; width:100%; max-width:calc((100vh - 170px) * var(--cv-r, .889)); min-width:240px; height:auto; aspect-ratio:var(--cv-ar, 8/9); box-shadow:0 1px 3px rgba(0,0,0,.18)}
+canvas{display:block; width:100%; max-width:calc((100vh - 218px) * var(--cv-r, .889)); min-width:240px; height:auto; aspect-ratio:var(--cv-ar, 8/9); box-shadow:0 1px 3px rgba(0,0,0,.18)}
 .bar{display:flex; flex-wrap:wrap; gap:10px; align-items:center; justify-content:space-between}
 .bar small{color:var(--muted)}
 .btn{min-height:44px; padding:0 22px; border-radius:8px; border:0; background:var(--accent); color:var(--accent-fg); font:inherit; font-weight:700; font-size:15px; letter-spacing:.06em; cursor:pointer}
@@ -103,10 +103,20 @@ canvas{display:block; width:100%; max-width:calc((100vh - 170px) * var(--cv-r, .
 .fallback img{width:100%; max-width:640px; border-radius:8px; border:1px solid var(--line)}
 @media (prefers-reduced-motion: reduce){ *{transition:none!important} }
 </style>
-<meta property="og:type" content="website"><meta property="og:site_name" content="TRPGツール"><meta property="og:title" content="ディスプレイ作成ツール"><meta property="og:description" content="立ち絵やシナリオ名などを入力してディスプレイ画像を作成できます。"><meta property="og:url" content="https://enoel-eno.github.io/eno-tools/display-maker.html"><meta property="og:image" content="https://enoel-eno.github.io/eno-tools/ogp/display-maker.png"><meta name="twitter:card" content="summary_large_image"><meta name="description" content="立ち絵やシナリオ名などを入力してディスプレイ画像を作成できます。"><meta name="robots" content="noindex, nofollow"><link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png"><link rel="icon" href="favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="apple-touch-icon.png"><style>@media (max-width:520px){header h1{font-size:calc((100vw - 32px)/13.5);white-space:nowrap}}</style></head>
+<meta property="og:type" content="website"><meta property="og:site_name" content="TRPGツール"><meta property="og:title" content="ディスプレイ作成ツール"><meta property="og:description" content="立ち絵やシナリオ名などを入力してディスプレイ画像を作成できます。"><meta property="og:url" content="https://enoel-eno.github.io/eno-tools/display-maker.html"><meta property="og:image" content="https://enoel-eno.github.io/eno-tools/ogp/display-maker.png"><meta name="twitter:card" content="summary_large_image"><meta name="description" content="立ち絵やシナリオ名などを入力してディスプレイ画像を作成できます。"><meta name="robots" content="noindex, nofollow"><link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png"><link rel="icon" href="favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="apple-touch-icon.png"><style>@media (max-width:520px){header h1{font-size:calc((100vw - 32px)/13.5);white-space:nowrap}}</style><style>
+/* 上部バー（ツール一覧へ戻る） */
+:root{--bar:calc(48px + env(safe-area-inset-top,0px));padding-top:var(--bar);scroll-padding-top:calc(var(--bar) + 8px)}
+.topbar{position:fixed;inset:0 0 auto;z-index:20;box-sizing:border-box;height:var(--bar);display:flex;align-items:center;justify-content:space-between;padding:env(safe-area-inset-top,0px) max(16px,env(safe-area-inset-right,0px),calc((100% - 1408px)/2)) 0 max(16px,env(safe-area-inset-left,0px),calc((100% - 1408px)/2));background:var(--panel);border-bottom:1px solid var(--line)}
+.topbar a{display:inline-flex;align-items:center;gap:6px;height:100%;padding-right:12px;font-size:14px;font-weight:500;color:var(--fg);text-decoration:none}
+.topbar a:hover{text-decoration:underline;text-underline-offset:4px}
+.topbar a:focus-visible{outline:2px solid var(--accent);outline-offset:-4px;border-radius:8px}
+.topbar svg{width:18px;height:18px;margin-left:-5px}
+.topbar span{font-size:12px;letter-spacing:.24em;color:var(--muted)}
+</style>
+</head>
 <body>
+<nav class="topbar" aria-label="サイト内の移動"><a href="./"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>ツール一覧</a><span aria-hidden="true">ENO TOOLS</span></nav>
 <div class="wrap">
-  <a href="./" style="display:inline-block;margin-bottom:6px;font-size:13px;color:var(--muted);text-decoration:none">← ツール一覧</a>
   <header>
     <h1><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:.85em;height:.85em;vertical-align:-.08em;margin-right:.3em"><rect width="20" height="14" x="2" y="3" rx="2"/><path d="M8 21h8"/><path d="M12 17v4"/></svg>ディスプレイ作成ツール</h1>
     <p>立ち絵やシナリオ名などを入力してディスプレイ画像を作成できます。</p>

@@ -191,10 +191,21 @@ body:not(.loaded):not(.shared) .after,body.loaded .drop,body.shared .drop,body.s
   .sum li{grid-template-columns:minmax(0,1fr) 80px 56px}.sum li .ex-n{display:none}
 }
 </style>
-<style>@media (max-width:520px){header h1{font-size:calc((100vw - 32px)/15);white-space:nowrap}}</style></head>
+<style>@media (max-width:520px){header h1{font-size:calc((100vw - 32px)/15);white-space:nowrap}}</style><style>
+/* 上部バー（ツール一覧へ戻る） */
+:root{--bar:calc(48px + env(safe-area-inset-top,0px));padding-top:var(--bar);scroll-padding-top:calc(var(--bar) + 8px)}
+.topbar{position:fixed;inset:0 0 auto;z-index:20;box-sizing:border-box;height:var(--bar);display:flex;align-items:center;justify-content:space-between;padding:env(safe-area-inset-top,0px) max(16px,env(safe-area-inset-right,0px),calc((100% - 920px)/2)) 0 max(16px,env(safe-area-inset-left,0px),calc((100% - 920px)/2));background:var(--surface);border-bottom:1px solid var(--line)}
+.topbar a{display:inline-flex;align-items:center;gap:6px;height:100%;padding-right:12px;font-size:14px;font-weight:500;color:var(--ink);text-decoration:none}
+.topbar a:hover{text-decoration:underline;text-underline-offset:4px}
+.topbar a:focus-visible{outline:2px solid var(--accent);outline-offset:-4px;border-radius:8px}
+.topbar svg{width:18px;height:18px;margin-left:-5px}
+.topbar span{font-size:12px;letter-spacing:.24em;color:var(--muted)}
+:root:has(body.shared){--bar:env(safe-area-inset-top,0px)}
+</style>
+</head>
 <body>
+<nav class="topbar gm" aria-label="サイト内の移動"><a href="./"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>ツール一覧</a><span aria-hidden="true">ENO TOOLS</span></nav>
 <div class="wrap">
-  <a href="./" class="gm" style="display:inline-block;margin-bottom:6px;font-size:13px;color:var(--muted);text-decoration:none">← ツール一覧</a>
   <header>
     <h1><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:.85em;height:.85em;vertical-align:-.08em;margin-right:.3em"><path d="M7 20h10"/><path d="M10 20c5.5-2.5.8-6.4 3-10"/><path d="M9.5 9.4c1.1.8 1.8 2.2 2.3 3.7-2 .4-3.5.4-4.8-.3-1.2-.6-2.3-1.9-3-4.2 2.8-.5 4.4 0 5.5.8z"/><path d="M14.1 6a7 7 0 0 0-1.1 4c1.9-.1 3.3-.6 4.3-1.4 1-1 1.6-2.3 1.7-4.6-2.7.1-4 1-4.9 2z"/></svg><span id="pageName">ログ整形・成長判定ツール</span></h1>
     <p>ログを一度読み込むだけで、整形と成長判定の両方ができます。</p>
