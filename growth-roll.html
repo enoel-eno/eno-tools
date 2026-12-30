@@ -168,11 +168,35 @@ body.dragging .drop,body.dragging .bar{border-color:var(--accent);background:var
 .link:hover{color:var(--ink)}
 #ruleBox{border-top:1px solid var(--line);padding:14px 0;max-width:460px}
 #logB{flex-basis:100%;min-height:80px}
-#preview{padding:12px 0}
-#preview iframe{height:min(70vh,760px)}
+/* 残すタブの一覧（左）とプレビュー（右） */
+.picker{display:grid;grid-template-columns:216px minmax(0,1fr);background:var(--surface);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.layers{display:flex;flex-direction:column;min-height:0;height:min(72vh,780px);border-right:1px solid var(--line)}
+.layers-h{display:flex;justify-content:space-between;align-items:center;padding:10px 8px 6px 16px;font-size:12px;font-weight:700;color:var(--muted)}
+.layers-l{flex:1;min-height:0;overflow-y:auto;padding:0 8px 8px;display:flex;flex-direction:column;gap:2px}
+.layer{display:flex;align-items:center;gap:10px;width:100%;flex:none;padding:8px;border:none;border-radius:6px;background:none;text-align:left;font-size:14px}
+.layer:hover{background:var(--soft)}
+.layer svg{width:17px;height:17px;flex:none}
+.layer .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.layer small{font-family:var(--f-mono);font-size:11px;color:var(--muted)}
+.layer .off{display:none}
+.layer[aria-pressed=false]{color:var(--muted);font-weight:400}
+.layer[aria-pressed=false] .nm{text-decoration:line-through}
+.layer[aria-pressed=false] .on{display:none}
+.layer[aria-pressed=false] .off{display:block}
+#fmtStatus{margin:0;padding:10px 16px;border-top:1px solid var(--line);font-size:12px;color:var(--muted)}
+#fmtStatus b{font-family:var(--f-mono);color:var(--ink)}
+.stage{position:relative;background:#121212;min-width:0}
+.stage iframe{border:none;border-radius:0;height:100%}
+.stage p{position:absolute;inset:0;margin:0;display:grid;place-items:center;background:#121212;color:#9aa0a6;font-size:14px}
 .results{margin-top:16px}
 body:not(.loaded):not(.shared) .after,body.loaded .drop,body.shared .drop,body.shared .bar,body.shared .gm{display:none!important}
 @media (max-width:600px){
+  .picker{grid-template-columns:minmax(0,1fr)}
+  .layers{height:auto;border-right:none;border-bottom:1px solid var(--line)}
+  .layers-l{flex-direction:row;flex-wrap:wrap;overflow:visible;gap:4px}
+  .layer{width:auto;max-width:100%;padding:7px 10px;gap:7px}
+  #fmtStatus{padding-block:7px}
+  .stage{height:68vh}
   .row{grid-template-columns:minmax(0,1fr);gap:4px}.row>.k{line-height:1.6}
   .tabs button{flex:1;justify-content:center;padding:10px 6px}
   .sec-head .tools,.sec-head .tools button{flex:1 1 auto}
@@ -233,13 +257,18 @@ body:not(.loaded):not(.shared) .after,body.loaded .drop,body.shared .drop,body.s
   </div>
 
   <section class="sec after gm" id="panelFormat" role="tabpanel" aria-labelledby="tabFormat" hidden>
-    <div class="sec-head"><p class="note">残すタブを選んで、HTMLとして保存します。</p>
-      <div class="tools"><button type="button" id="togglePreview" aria-expanded="false" aria-controls="preview">プレビュー</button><button type="button" class="primary" id="saveHtml">整形したHTMLを保存</button></div>
+    <div class="sec-head"><p class="note">残すタブを選んで保存します。保存したHTMLには、タブの絞り込みボタンが付きます。</p>
+      <div class="tools"><button type="button" class="primary" id="saveHtml">整形したHTMLを保存</button></div>
     </div>
-    <div class="box">
-      <div class="row"><span class="k">残すタブ</span><div class="v"><div id="fmtTabs" class="v" style="display:contents" role="group" aria-label="残すタブ"></div><button type="button" class="link" id="allToggle">すべて外す</button><p class="note" id="fmtStatus"></p></div></div>
-      <div id="preview" hidden><iframe id="view" title="整形後のプレビュー" sandbox="allow-scripts"></iframe></div>
+    <div class="picker" id="picker">
+      <div class="layers">
+        <div class="layers-h"><span>残すタブ</span><button type="button" class="link" id="allToggle">すべて外す</button></div>
+        <div class="layers-l" id="fmtTabs" role="group" aria-label="残すタブ"></div>
+        <p id="fmtStatus" aria-live="polite"></p>
+      </div>
+      <div class="stage"><iframe id="view" title="整形後のプレビュー" sandbox="allow-scripts"></iframe><p id="stageEmpty" hidden>残すタブを選んでください</p></div>
     </div>
+    <div class="empty" id="noFormat" hidden>このログは整形できません。ログ整形は、発言ごとにタブ情報のある新形式のログ（HTML）に対応しています。</div>
   </section>
 
   <section class="sec after" id="panelGrowth" role="tabpanel" aria-labelledby="tabGrowth">
@@ -910,37 +939,43 @@ const formatter = (() => {
   }
 
 
+  // プレビューはログごとに1回だけ作り、タブの表示は中のスクリプトへ伝えて切り替える（読んでいる位置を保つため）
+  function previewHtml(){
+    const d = doc.cloneNode(true), css = d.createElement('style'), js = d.createElement('script');
+    css.textContent = 'article.message[hidden]{display:none!important}';
+    js.textContent = "addEventListener('message',function(e){if(e.source!==parent||!e.data||!e.data.off)return;document.querySelectorAll('article.message').forEach(function(a){a.hidden=e.data.off.indexOf(a.dataset.channel||'')>=0})})";
+    d.head.append(css); d.body.append(js);
+    return '<!DOCTYPE html>\n' + d.documentElement.outerHTML;
+  }
+  const syncPreview = () => $('#view').contentWindow.postMessage({off: [...off]}, '*');
+  $('#view').addEventListener('load', syncPreview);
+  const EYE = '<svg class="on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.06 12.35a1 1 0 0 1 0-.7 10.75 10.75 0 0 1 19.88 0 1 1 0 0 1 0 .7 10.75 10.75 0 0 1-19.88 0"/><circle cx="12" cy="12" r="3"/></svg>'
+    + '<svg class="off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.73 5.08a10.74 10.74 0 0 1 11.21 6.57 1 1 0 0 1 0 .7 10.75 10.75 0 0 1-1.45 2.49"/><path d="M14.08 14.16a3 3 0 0 1-4.24-4.24"/><path d="M17.48 17.5a10.75 10.75 0 0 1-15.42-5.15 1 1 0 0 1 0-.7 10.75 10.75 0 0 1 4.45-5.14"/><path d="m2 2 20 20"/></svg>';
   function refresh(){
     const kept = tabs.filter(t => !off.has(t.id)), sum = list => list.reduce((n, t) => n + t.count, 0);
     $('#fmtTabs').querySelectorAll('button').forEach((b, i) => b.setAttribute('aria-pressed', String(!off.has(tabs[i].id))));
-    $('#fmtStatus').textContent = !doc ? 'このログは整形できません。ログ整形は、発言ごとにタブ情報のある新形式のログ（HTML）に対応しています。'
-      : `${sum(tabs)} 件中 ${sum(kept)} 件を残します。保存したHTMLにも、タブの絞り込みボタンが付きます。`;
+    $('#fmtStatus').innerHTML = `<b>${sum(kept)}</b> / ${sum(tabs)} 件を残します`;
     $('#allToggle').hidden = tabs.length < 2;
     $('#allToggle').textContent = kept.length ? 'すべて外す' : 'すべて残す';
-    $('#saveHtml').disabled = $('#togglePreview').disabled = !kept.length;
-    if(!kept.length) showPreview(false);
-    if(!$('#preview').hidden) $('#view').srcdoc = filtered();
-  }
-  function showPreview(on){
-    $('#preview').hidden = !on;
-    $('#togglePreview').setAttribute('aria-expanded', String(on));
-    $('#togglePreview').textContent = on ? 'プレビューを閉じる' : 'プレビュー';
-    if(!on) $('#view').srcdoc = '';
+    $('#saveHtml').disabled = !kept.length;
+    $('#stageEmpty').hidden = kept.length > 0;
+    syncPreview();
   }
   // 整形できるログなら true を返す
   function update(){
     doc = parse($('#logA').value);
     tabs = doc ? readTabs() : [];
     off = new Set();
-    $('#fmtTabs').innerHTML = tabs.map(t => `<button type="button" class="pick">${esc(t.name || '（なし）')}<small>${t.count}</small></button>`).join('');
+    $('#picker').hidden = !doc; $('#noFormat').hidden = !!doc;
+    $('#view').srcdoc = doc ? previewHtml() : '';
+    $('#fmtTabs').innerHTML = tabs.map(t => `<button type="button" class="layer" title="${esc(t.name)}">${EYE}<span class="nm">${esc(t.name || '（なし）')}</span><small>${t.count}</small></button>`).join('');
     $('#fmtTabs').querySelectorAll('button').forEach((b, i) => b.addEventListener('click', () => {
       const id = tabs[i].id; off.has(id) ? off.delete(id) : off.add(id); refresh();
     }));
-    showPreview(!!doc); refresh();
+    refresh();
     return !!doc;
   }
   $('#allToggle').addEventListener('click', () => { off = off.size < tabs.length ? new Set(tabs.map(t => t.id)) : new Set(); refresh(); });
-  $('#togglePreview').addEventListener('click', () => { showPreview($('#preview').hidden); refresh(); });
   $('#saveHtml').addEventListener('click', () => {
     const names = tabs.filter(t => !off.has(t.id)).map(t => t.name).join('・');
     const a = document.createElement('a');
