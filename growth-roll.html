@@ -85,19 +85,6 @@ tr.r-none td:first-child{border-left-color:var(--line)}
 details.ex{padding:8px 16px 12px;font-size:13px;color:var(--muted);border-top:1px dashed var(--line)}
 details.ex summary{cursor:pointer}
 details.ex button{font-size:12px;padding:2px 8px}
-.rules-in{display:flex;flex-direction:column;gap:8px}
-.presets{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
-.presets button{font-size:12px;padding:2px 9px}
-.presets .copy-rules{margin-left:auto}
-.rl-head,.rl-grid{display:grid;grid-template-columns:5.6em minmax(0,1fr) 5.4em;gap:6px 8px;align-items:center}
-.rl-head{font-size:11px;color:var(--muted);letter-spacing:.04em}
-.rl-name{font-size:13px;font-weight:500}
-.rl-check{display:flex;align-items:center;gap:4px;cursor:pointer}
-.rules select,.rules .amt{font-family:var(--f-body);font-size:13px;border:1px solid var(--line);border-radius:4px;background:var(--surface);color:var(--ink);padding:3px 5px;min-width:0;width:100%;box-sizing:border-box}
-.rules .amt{font-family:var(--f-mono)}
-.rules .num2{width:3.6em;margin:0 3px}
-.rl-cf{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;font-size:13px;border-top:1px dashed var(--line);padding-top:8px}
-.rl-cf .amt:not(.num2){width:6em}
 .roll .tag2{font-size:11px;color:var(--warn);background:var(--warn-bg);border-radius:3px;padding:0 4px;margin-right:3px;font-family:var(--f-body)}
 .ex-list{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}
 .ex-list li{display:grid;grid-template-columns:minmax(80px,auto) 40px minmax(0,1fr) auto auto;align-items:center;gap:6px 10px;color:var(--ink)}
@@ -142,7 +129,6 @@ body.dragging .drop,body.dragging .bar{border-color:var(--accent);background:var
 .sec{margin-top:16px}
 .sec-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px 16px;margin-bottom:12px}
 .sec-head .note{font-size:13px}
-.box{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:4px 16px}
 .row{display:grid;grid-template-columns:5.5em minmax(0,1fr);gap:8px 14px;align-items:start;padding:11px 0}
 .row+.row{border-top:1px solid var(--line)}
 .row>.k{font-size:13px;font-weight:700;color:var(--muted);line-height:30px}
@@ -161,12 +147,75 @@ body.dragging .drop,body.dragging .bar{border-color:var(--accent);background:var
 .more>summary:hover{color:var(--ink)}
 .more>summary span{font-weight:400;margin-left:10px}
 .more[open]>summary{border-bottom:1px solid var(--line)}
-#ruleBox+.row{border-top:1px solid var(--line)}
 .when{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
-.when input{box-sizing:border-box;height:30px;border:1px solid var(--line);border-radius:5px;background:var(--surface);color:var(--ink);font-family:var(--f-body);font-size:13px;padding:2px 8px;min-width:0}
+.when{position:relative}
+.dt{display:inline-flex;align-items:center;gap:8px;height:32px;padding:2px 11px;font-family:var(--f-mono);font-size:13px;font-weight:400}
+.dt svg{width:15px;height:15px;flex:none;color:var(--muted)}
+.dt.is-empty{font-family:var(--f-body);color:var(--muted)}
+.dt[aria-expanded=true]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.cal{position:absolute;top:calc(100% + 6px);z-index:10;box-sizing:border-box;width:286px;max-width:100%;padding:12px;background:var(--surface);border:1px solid var(--accent);border-radius:10px}
+.cal-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+.cal-h b{font-size:14px}
+.cal-h button{display:grid;place-items:center;width:32px;height:32px;padding:0;border-color:transparent;border-radius:6px}
+.cal-h button:hover{background:var(--soft)}
+.cal-h svg{width:17px;height:17px}
+.cal-g{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));row-gap:2px;text-align:center}
+.cal-g span{font-size:11px;color:var(--muted);line-height:24px}
+.cal-g button{position:relative;height:34px;padding:0;border-color:transparent;border-radius:6px;background:none;font-family:var(--f-mono);font-size:13px;font-weight:400;color:var(--muted)}
+.cal-g button:hover{border-color:var(--accent)}
+.cal-g .has{color:var(--ink);font-weight:700}
+.cal-g .has::after{content:"";position:absolute;left:50%;bottom:4px;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:currentColor}
+.cal-g .in{background:var(--soft);border-radius:0}
+.cal-g .sel{background:var(--accent);color:var(--accent-ink);border-radius:6px}
+.cal-f{display:flex;align-items:center;gap:8px;margin-top:10px;padding-top:10px;border-top:1px solid var(--line);font-size:13px}
+.cal-f .amt{width:5.4em;text-align:center}
+.cal-f .link{margin-left:auto}
 .link{border:none;background:none;padding:4px 6px;color:var(--muted);text-decoration:underline;text-underline-offset:3px;font-size:12px}
 .link:hover{color:var(--ink)}
-#ruleBox{border-top:1px solid var(--line);padding:14px 0;max-width:460px}
+/* 成長ルール: カードで選び、「自分で決める」のときだけ表を出す */
+/* 判定の設定は1枚のカードにまとめ、結果は「成長一覧」の見出しで分ける */
+.setup{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:0 18px}
+.setup[open]{padding-bottom:18px}
+.setup>summary{display:flex;align-items:center;gap:10px;padding:12px 0;cursor:pointer;list-style:none}
+.setup>summary::-webkit-details-marker{display:none}
+.setup>summary::after{content:"";flex:none;width:8px;height:8px;margin:0 4px 0 auto;border:solid var(--muted);border-width:0 1.5px 1.5px 0;transform:rotate(-45deg)}
+.setup[open]>summary::after{transform:rotate(45deg)}
+.setup>summary h2{flex:none;font-size:15px;font-weight:700;margin:0}
+#setupNow{font-size:13px;color:var(--muted);min-width:0}
+.setup[open] #setupNow{display:none}
+.setup h3{font-size:12px;font-weight:700;color:var(--muted);margin:0;padding-top:12px;border-top:1px solid var(--line)}
+.setup .rows{margin-bottom:8px;border-top:1px solid var(--line)}
+#sessions{flex-basis:100%;display:flex;flex-wrap:wrap;gap:6px}
+#sessions:empty{display:none}
+.setup .cards{margin-top:10px}
+.res-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px 16px;margin-top:36px}
+.res-head h2{font-family:var(--f-display);font-weight:800;font-size:24px;letter-spacing:.04em;margin:0}
+body.shared .res-head{margin-top:8px}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.rcard{display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:6px;text-align:left;padding:12px 14px;border-radius:10px;font-size:12px;line-height:1.6;font-weight:400;color:var(--muted)}
+.rcard b{display:flex;align-items:center;gap:8px;font-size:15px;color:var(--ink)}
+.rcard b::before{content:"";box-sizing:border-box;width:15px;height:15px;flex:none;border:1.5px solid var(--muted);border-radius:50%}
+.rcard[aria-pressed=true]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.rcard[aria-pressed=true] b::before{border:5px solid var(--accent)}
+.rcard span{display:block}
+.rtable{margin-top:10px;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:2px 16px}
+.rr{display:grid;grid-template-columns:98px minmax(0,1fr) 98px;gap:6px 14px;align-items:center;min-height:50px;padding:7px 0;font-size:14px}
+.rr+.rr{border-top:1px solid var(--line)}
+.rr-h{min-height:0;font-size:11px;color:var(--muted);letter-spacing:.06em}
+.rr .k{font-weight:700}
+.rr .k label{display:flex;align-items:center;gap:6px;cursor:pointer}
+.rr .t{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;font-size:13px}
+.rr.is-off .k{color:var(--muted);font-weight:400}
+.rr.is-off .amt{visibility:hidden}
+.amt{box-sizing:border-box;height:32px;width:100%;border:1px solid var(--line);border-radius:5px;background:var(--surface);color:var(--ink);font-family:var(--f-mono);font-size:13px;padding:2px 8px}
+.t .amt{width:7em}.t .amt.num2{width:4.6em}
+.seg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:var(--soft);border-radius:7px;padding:2px}
+.seg label{position:relative;text-align:center;font-size:13px;line-height:28px;border-radius:5px;color:var(--muted);cursor:pointer;white-space:nowrap}
+.seg label:hover{color:var(--ink)}
+.seg input{position:absolute;opacity:0;width:1px;height:1px}
+.seg label:has(:checked){background:var(--surface);color:var(--ink);font-weight:700;box-shadow:0 0 0 1px var(--accent)}
+.seg label:has(:focus-visible){outline:2px solid var(--accent);outline-offset:2px}
+.rtable .note{padding:8px 0 12px}
 #logB{flex-basis:100%;min-height:80px}
 /* 残すタブの一覧（左）とプレビュー（右） */
 .picker{display:grid;grid-template-columns:216px minmax(0,1fr);background:var(--surface);border:1px solid var(--line);border-radius:10px;overflow:hidden}
@@ -188,10 +237,13 @@ body.dragging .drop,body.dragging .bar{border-color:var(--accent);background:var
 .stage{position:relative;background:#121212;min-width:0}
 .stage iframe{border:none;border-radius:0;height:100%}
 .stage p{position:absolute;inset:0;margin:0;display:grid;place-items:center;background:#121212;color:#9aa0a6;font-size:14px}
-.results{margin-top:16px}
+.results{margin-top:14px}
 body:not(.loaded):not(.shared) .after,body.loaded .drop,body.shared .drop,body.shared .bar,body.shared .gm{display:none!important}
 @media (max-width:600px){
   .picker{grid-template-columns:minmax(0,1fr)}
+  .cards{grid-template-columns:minmax(0,1fr);gap:8px}
+  .rr{grid-template-columns:minmax(0,1fr) 98px}.rr-h{display:none}.rr-h+.rr{border-top:none}
+  .rr .seg,.rr .t{grid-column:1/-1;grid-row:2}
   .layers{height:auto;border-right:none;border-bottom:1px solid var(--line)}
   .layers-l{flex-direction:row;flex-wrap:wrap;overflow:visible;gap:4px}
   .layer{width:auto;max-width:100%;padding:7px 10px;gap:7px}
@@ -199,7 +251,7 @@ body:not(.loaded):not(.shared) .after,body.loaded .drop,body.shared .drop,body.s
   .stage{height:68vh}
   .row{grid-template-columns:minmax(0,1fr);gap:4px}.row>.k{line-height:1.6}
   .tabs button{flex:1;justify-content:center;padding:10px 6px}
-  .sec-head .tools,.sec-head .tools button{flex:1 1 auto}
+  .sec-head .tools,.sec-head .tools button,.res-head .tools,.res-head .tools button{flex:1 1 auto}
   .tbl-wrap table,.tbl-wrap tbody{display:block;min-width:0}
   .tbl-wrap colgroup,.tbl-wrap thead{display:none}
   .tbl-wrap tr{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:2px 10px;padding:9px 16px;border-bottom:1px solid var(--line)}
@@ -272,47 +324,17 @@ body:not(.loaded):not(.shared) .after,body.loaded .drop,body.shared .drop,body.s
   </section>
 
   <section class="sec after" id="panelGrowth" role="tabpanel" aria-labelledby="tabGrowth">
-    <div class="sec-head"><p class="note gm">成長候補を探索者ごとに表示します。</p>
-      <div class="tools"><button type="button" id="copyAll">全員の判定用コマンドをコピー</button><button type="button" class="primary gm" id="shareBtn" title="PLがリンクを開くと、その場で成長判定を振れます。ログの原文は含まれません">PL共有リンクをコピー</button></div>
-    </div>
-    <div class="box gm">
-      <div class="row"><span class="k">対象の出目</span><div class="v">
-        <label class="pick"><input type="checkbox" class="cat" id="cat-crit" value="crit" checked>決定的成功</label>
-        <label class="pick"><input type="checkbox" class="cat" id="cat-fumble" value="fumble" checked>致命的失敗</label>
-        <label class="pick"><input type="checkbox" class="cat" id="cat-special" value="special">スペシャル</label>
-        <label class="pick"><input type="checkbox" class="cat" id="cat-success" value="success">成功</label>
-        <label class="pick"><input type="checkbox" class="cat" id="cat-fail" value="fail">失敗</label>
-      </div></div>
+    <details class="setup gm" id="setup" open><summary><h2>判定の設定</h2><span id="setupNow"></span></summary>
+    <div class="rows">
       <div class="row"><span class="k">探索者</span><div class="v" id="pcBox" role="group" aria-label="判定する探索者"></div></div>
       <div class="row"><span class="k">期間</span><div class="v">
-        <div id="sessions" style="display:contents" role="group" aria-label="セッションで選ぶ"></div>
-        <div class="when" id="when"><input type="datetime-local" id="from" aria-label="開始日時"><span>〜</span><input type="datetime-local" id="to" aria-label="終了日時"></div>
+        <div class="when" id="when"><input type="hidden" id="from"><button type="button" class="dt" data-when="from" aria-haspopup="dialog" aria-expanded="false"></button><span>〜</span><input type="hidden" id="to"><button type="button" class="dt" data-when="to" aria-haspopup="dialog" aria-expanded="false"></button><div class="cal" id="cal" role="dialog" hidden></div></div>
         <button type="button" class="link" id="clearWhen" hidden>全期間に戻す</button>
+        <div id="sessions" role="group" aria-label="セッションで選ぶ"></div>
         <p class="note" id="whenNote" hidden></p>
       </div></div>
-      <details class="more"><summary>ほかの条件<span id="moreNow"></span></summary>
+      <details class="more"><summary>ほかの絞り込み<span id="moreNow"></span></summary>
       <div class="row" id="tabRow"><span class="k">タブ</span><div class="v" id="tabBox" role="group" aria-label="判定するタブ"></div></div>
-      <div class="row"><span class="k">成長ルール</span><div class="v">
-        <button type="button" class="pick" data-preset="eno">eNo卓</button><button type="button" class="pick" data-preset="std">標準</button><span class="note" id="ruleCustom" style="flex-basis:auto" hidden>変更あり</span>
-        <button type="button" class="link" id="toggleRules" aria-expanded="false" aria-controls="ruleBox">細かく設定</button><button type="button" class="link" id="copyRules">ルールをコピー</button>
-      </div></div>
-      <div id="ruleBox" class="rules" hidden><div class="rules-in">
-        <div class="rl-head"><span>元のダイス結果</span><span>扱い</span><span>成長量</span></div>
-        <div class="rl-grid">
-          <label class="rl-name" for="fx-vals">出目</label><input id="fx-vals" class="amt wide" value="1,100" aria-label="判定なしで成長する出目（カンマ区切り）"><input id="fx-amt" class="amt" value="1D10" aria-label="指定出目の成長量">
-          <span class="rl-name">決定的成功</span><select id="m-crit" aria-label="決定的成功の扱い"><option value="over">判定失敗で成長</option><option value="under">判定成功で成長</option><option value="auto">判定なしで成長</option><option value="none">成長しない</option></select><input id="a-crit" class="amt" value="1D10" aria-label="決定的成功の成長量">
-          <span class="rl-name">致命的失敗</span><select id="m-fumble" aria-label="致命的失敗の扱い"><option value="over">判定失敗で成長</option><option value="under">判定成功で成長</option><option value="auto">判定なしで成長</option><option value="none">成長しない</option></select><input id="a-fumble" class="amt" value="1D10" aria-label="致命的失敗の成長量">
-          <span class="rl-name">スペシャル</span><select id="m-special" aria-label="スペシャルの扱い"><option value="over">判定失敗で成長</option><option value="under">判定成功で成長</option><option value="auto">判定なしで成長</option><option value="none">成長しない</option></select><input id="a-special" class="amt" value="1D10" aria-label="スペシャルの成長量">
-          <span class="rl-name">成功</span><select id="m-success" aria-label="成功の扱い"><option value="over">判定失敗で成長</option><option value="under">判定成功で成長</option><option value="auto">判定なしで成長</option><option value="none">成長しない</option></select><input id="a-success" class="amt" value="1D10" aria-label="成功の成長量">
-          <span class="rl-name">失敗</span><select id="m-fail" aria-label="失敗の扱い"><option value="over">判定失敗で成長</option><option value="under">判定成功で成長</option><option value="auto">判定なしで成長</option><option value="none">成長しない</option></select><input id="a-fail" class="amt" value="1D10" aria-label="失敗の成長量">
-        </div>
-        <div class="rl-cf">
-          <label class="rl-check"><input type="checkbox" id="cf-on"> 成長判定の出目が</label>
-          <span><input id="cf-crit" class="amt num2" type="number" min="0" max="100" value="5" aria-label="クリティカルの上限">以下 / <input id="cf-fum" class="amt num2" type="number" min="1" max="101" value="96" aria-label="ファンブルの下限">以上なら</span>
-          <span>成長量 <input id="cf-amt" class="amt" value="1D10+1" aria-label="クリファン時の成長量"></span>
-        </div>
-        <p class="note">上から順に適用します。「出目」は元のロールの出目が一致したとき、判定なしで成長します（空欄なら使いません）。成長量は 1D10・1D10+1・2D6・5 などで書けます。</p>
-      </div></div>
       <div class="row"><span class="k">その他</span><div class="v">
         <label class="pick"><input type="checkbox" id="showSecret" checked>シークレットダイスも含める</label>
         <label class="filebtn">前回のログと比べる<input type="file" id="fileB" accept=".html,.htm,.txt,.zip"></label>
@@ -322,6 +344,27 @@ body:not(.loaded):not(.shared) .after,body.loaded .drop,body.shared .drop,body.s
         <p class="note" id="diffNote">前回のログも読み込むと、新しく増えた分だけを判定します。</p>
       </div></div>
       </details>
+    </div>
+      <h3>成長ルール</h3>
+      <div class="cards" role="group" aria-label="成長ルール">
+        <button type="button" class="rcard" data-preset="eno"><b>eNo卓</b><span></span></button>
+        <button type="button" class="rcard" data-preset="std"><b>標準</b><span></span></button>
+        <button type="button" class="rcard" data-preset="own"><b>自分で決める</b><span></span></button>
+      </div>
+      <div class="rtable rules" id="ruleBox" hidden>
+        <div class="rr rr-h"><span>元のダイス結果</span><span>成長判定（1D100）がどうなれば成長するか</span><span>成長量</span></div>
+        <div class="rr"><span class="k">決定的成功</span><div class="seg" role="radiogroup" aria-label="決定的成功"><label><input type="radio" name="m-crit" value="none">対象外</label><label><input type="radio" name="m-crit" value="over">技能値超え</label><label><input type="radio" name="m-crit" value="under">技能値以下</label><label><input type="radio" name="m-crit" value="auto">必ず成長</label></div><input id="a-crit" class="amt" value="1D10" aria-label="決定的成功の成長量"></div>
+        <div class="rr"><span class="k">致命的失敗</span><div class="seg" role="radiogroup" aria-label="致命的失敗"><label><input type="radio" name="m-fumble" value="none">対象外</label><label><input type="radio" name="m-fumble" value="over">技能値超え</label><label><input type="radio" name="m-fumble" value="under">技能値以下</label><label><input type="radio" name="m-fumble" value="auto">必ず成長</label></div><input id="a-fumble" class="amt" value="1D10" aria-label="致命的失敗の成長量"></div>
+        <div class="rr"><span class="k">スペシャル</span><div class="seg" role="radiogroup" aria-label="スペシャル"><label><input type="radio" name="m-special" value="none">対象外</label><label><input type="radio" name="m-special" value="over">技能値超え</label><label><input type="radio" name="m-special" value="under">技能値以下</label><label><input type="radio" name="m-special" value="auto">必ず成長</label></div><input id="a-special" class="amt" value="1D10" aria-label="スペシャルの成長量"></div>
+        <div class="rr"><span class="k">成功</span><div class="seg" role="radiogroup" aria-label="成功"><label><input type="radio" name="m-success" value="none">対象外</label><label><input type="radio" name="m-success" value="over">技能値超え</label><label><input type="radio" name="m-success" value="under">技能値以下</label><label><input type="radio" name="m-success" value="auto">必ず成長</label></div><input id="a-success" class="amt" value="1D10" aria-label="成功の成長量"></div>
+        <div class="rr"><span class="k">失敗</span><div class="seg" role="radiogroup" aria-label="失敗"><label><input type="radio" name="m-fail" value="none">対象外</label><label><input type="radio" name="m-fail" value="over">技能値超え</label><label><input type="radio" name="m-fail" value="under">技能値以下</label><label><input type="radio" name="m-fail" value="auto">必ず成長</label></div><input id="a-fail" class="amt" value="1D10" aria-label="失敗の成長量"></div>
+        <div class="rr"><span class="k">特別な出目</span><span class="t">元の出目が <input id="fx-vals" class="amt" value="1,100" placeholder="なし" aria-label="必ず成長する出目（カンマ区切り）"> なら、判定なしで必ず成長</span><input id="fx-amt" class="amt" value="1D10" aria-label="特別な出目の成長量"></div>
+        <div class="rr"><span class="k"><label><input type="checkbox" id="cf-on">クリファン</label></span><span class="t">成長判定が <input id="cf-crit" class="amt num2" type="number" min="0" max="100" value="5" aria-label="クリティカルの上限"> 以下か <input id="cf-fum" class="amt num2" type="number" min="1" max="101" value="96" aria-label="ファンブルの下限"> 以上なら、必ず成長</span><input id="cf-amt" class="amt" value="1D10+1" aria-label="クリファン時の成長量"></div>
+        <p class="note">「特別な出目」「クリファン」は、上の条件より優先します。成長量は 1D10・1D10+1・2D6・5 などで書けます。</p>
+      </div>
+    </details>
+    <div class="res-head"><h2>成長一覧</h2>
+      <div class="tools"><button type="button" id="copyAll">全員の判定用コマンドをコピー</button><button type="button" class="primary gm" id="shareBtn" title="PLがリンクを開くと、その場で成長判定を振れます。ログの原文は含まれません">PL共有リンクをコピー</button></div>
     </div>
     <div class="results" id="results" aria-live="polite"></div>
   </section>
@@ -429,7 +472,7 @@ function analyze(){
     entries = r.out; mode = 'diff';
     note = `差分モード：${r.bigIsA ? 'ログ' : '比較用ログ'}にだけある <b>${entries.length}</b> 行で判定`;
   } else if(!A.length && B.length){ entries = B; }
-  const cats = new Set([...document.querySelectorAll('.cat:checked')].map(x=>x.value));
+  const rules = getRules(), cats = targetCats(rules);
   const secretOk = $('#showSecret').checked;
   const pcs = new Map(); let rollCount = 0, sysVotes = {6:0,7:0};
   const tabs = new Map();   // タブ名 -> 技能ロール件数（除外前）
@@ -454,7 +497,7 @@ function analyze(){
     s.values.set(r.value, (s.values.get(r.value)||0)+1);
     s.rolls.push(r);
   });
-  return {pcs, mode, note, rollCount, lines: entries.length, cats, tabs, pcNames, times, period, rules: getRules()};
+  return {pcs, mode, note, rollCount, lines: entries.length, cats, tabs, pcNames, times, period, rules};
 }
 
 // ---- 期間 ---- 分単位で比べ、終了に指定した分の発言も含める
@@ -503,13 +546,96 @@ function renderPeriod(R){
   const html = list.length < 2 ? '' : list.map((x, i) => `<button type="button" class="pick" data-session="${sessionKeys[i]}">${dayOf(x.from)} ${timeOf(x.from)}〜${dayOf(x.to) === dayOf(x.from) ? '' : dayOf(x.to) + ' '}${timeOf(x.to)}<small>${x.n}</small></button>`).join('');
   if(html !== sessionHtml) $('#sessions').innerHTML = sessionHtml = html;
   document.querySelectorAll('[data-session]').forEach(b => b.setAttribute('aria-pressed', String(checked.has(b.dataset.session))));
-  $('#when').hidden = !has;
+  $('#when').hidden = !has; if(!has) cal = null;
+  renderWhen();
   $('#clearWhen').hidden = !R.period && list.length < 2;
   $('#clearWhen').textContent = R.period ? '全期間に戻す' : 'すべて外す';
   const msg = !has ? 'このログには日時が入っていないため、期間では絞れません。'
     : R.period && R.period.some(p => p.from > p.to) ? '開始が終了より後になっています。' : '';
   $('#whenNote').hidden = !msg; $('#whenNote').textContent = msg;
 }
+
+// ---- 日時を選ぶカレンダー ---- 値は隠し入力 #from / #to に YYYY-MM-DDTHH:MM で持つ
+const svgIcon = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const CAL_ICON = svgIcon('<path d="M8 2v4M16 2v4M3 10h18"/><rect x="3" y="4" width="18" height="18" rx="2"/>');
+const WHEN = {from: {name: '開始日時', time: '00:00'}, to: {name: '終了日時', time: '23:59'}};
+let cal = null;   // 開いているとき {id, day}。day はキーボードで動かしている日
+const dateKey = d => toInput(d).slice(0, 10), keyDate = k => new Date(k + 'T00:00');
+function renderWhen(){
+  document.querySelectorAll('[data-when]').forEach(b => {
+    const id = b.dataset.when, v = $('#' + id).value;
+    b.innerHTML = CAL_ICON + (v ? v.replace(/-/g, '/').replace('T', ' ') : WHEN[id].name);
+    b.classList.toggle('is-empty', !v);
+    b.setAttribute('aria-label', v ? `${WHEN[id].name} ${v.replace('T', ' ')}` : WHEN[id].name);
+    b.setAttribute('aria-expanded', String(!!cal && cal.id === id));
+  });
+  renderCal();
+}
+function renderCal(){
+  const box = $('#cal'); box.hidden = !cal; if(!cal) return;
+  const {id, day} = cal, y = day.getFullYear(), m = day.getMonth(), v = $('#' + id).value;
+  const has = new Set(last.times.map(dateKey)), a = $('#from').value.slice(0, 10), b = $('#to').value.slice(0, 10);
+  let g = [...'日月火水木金土'].map(w => `<span>${w}</span>`).join('') + '<span></span>'.repeat(new Date(y, m, 1).getDay());
+  for(let n = 1; n <= new Date(y, m + 1, 0).getDate(); n++){
+    const k = dateKey(new Date(y, m, n)), sel = k === a || k === b;
+    const cls = [has.has(k) && 'has', sel ? 'sel' : a && b && k > a && k < b && 'in'].filter(Boolean).join(' ');
+    g += `<button type="button" data-day="${k}" class="${cls}" tabindex="${n === day.getDate() ? 0 : -1}" aria-pressed="${k === v.slice(0, 10)}" aria-label="${m + 1}月${n}日${has.has(k) ? '（ログあり）' : ''}">${n}</button>`;
+  }
+  box.setAttribute('aria-label', WHEN[id].name + 'を選ぶ');
+  box.innerHTML = `<div class="cal-h"><button type="button" data-move="-1" aria-label="前の月">${svgIcon('<path d="m15 18-6-6 6-6"/>')}</button><b>${y}年${m + 1}月</b><button type="button" data-move="1" aria-label="次の月">${svgIcon('<path d="m9 18 6-6-6-6"/>')}</button></div>
+    <div class="cal-g">${g}</div>
+    <div class="cal-f"><label for="calTime">時刻</label><input id="calTime" class="amt" inputmode="numeric" autocomplete="off" value="${v.slice(11) || WHEN[id].time}"><button type="button" class="link" data-cal="clear" ${v ? '' : 'hidden'}>指定を消す</button><button type="button" data-cal="close" ${v ? '' : 'style="margin-left:auto"'}>閉じる</button></div>`;
+  const btn = $(`[data-when=${id}]`);
+  box.style.left = Math.max(0, Math.min(btn.offsetLeft, $('#when').clientWidth - box.offsetWidth)) + 'px';
+  box.style.top = btn.offsetTop + btn.offsetHeight + 6 + 'px';
+}
+function openCal(id){
+  const v = $('#' + id).value, o = $(id === 'from' ? '#to' : '#from').value;
+  const t = v || o || toInput(id === 'from' ? Math.min(...last.times) : Math.max(...last.times));
+  cal = {id, day: keyDate(t.slice(0, 10))}; renderWhen(); focusDay();
+}
+function closeCal(back){ if(!cal) return; const id = cal.id; cal = null; renderWhen(); if(back) $(`[data-when=${id}]`).focus(); }
+const focusDay = () => $('#cal [data-day][tabindex="0"]').focus();
+function moveMonth(n){ const d = cal.day; cal.day = new Date(d.getFullYear(), d.getMonth() + n, Math.min(d.getDate(), new Date(d.getFullYear(), d.getMonth() + n + 1, 0).getDate())); }
+// 「1930」「19:30」「9」のどれでも読む。読めなければ null
+function readTime(s){
+  s = s.normalize('NFKC').trim();
+  const m = s.match(/^(\d{1,2})(?::(\d{1,2}))?$/) || s.match(/^(\d{1,2})(\d{2})$/);
+  return m && +m[1] < 24 && +(m[2] || 0) < 60 ? `${pad(m[1])}:${pad(m[2] || 0)}` : null;
+}
+function setWhen(id, v){
+  $('#' + id).value = v; picked = null; manual = !!($('#from').value || $('#to').value);
+  rolls = {}; render();
+}
+$('#when').addEventListener('click', e => {
+  const b = e.target.closest('button'); if(!b) return;
+  const d = b.dataset;
+  if(d.when) cal && cal.id === d.when ? closeCal() : openCal(d.when);
+  else if(d.move){ moveMonth(+d.move); renderCal(); $(`#cal [data-move="${d.move}"]`).focus(); }
+  else if(d.day){ const time = readTime($('#calTime').value) || WHEN[cal.id].time; cal.day = keyDate(d.day); setWhen(cal.id, `${d.day}T${time}`); focusDay(); }
+  else if(d.cal === 'clear'){ setWhen(cal.id, ''); closeCal(true); }
+  else if(d.cal === 'close') closeCal(true);
+});
+$('#when').addEventListener('change', e => {
+  if(e.target.id !== 'calTime' || !cal) return;
+  const time = readTime(e.target.value), v = $('#' + cal.id).value;
+  if(!time){ toast('時刻は 19:30 のように入力してください'); e.target.value = v.slice(11) || WHEN[cal.id].time; }
+  else if(v) setWhen(cal.id, `${v.slice(0, 10)}T${time}`);
+  else e.target.value = time;
+});
+$('#when').addEventListener('keydown', e => {
+  if(!cal) return;
+  if(e.key === 'Escape'){ e.preventDefault(); closeCal(true); }
+  else if(e.target.id === 'calTime'){ if(e.key === 'Enter'){ e.target.blur(); closeCal(true); } }
+  else if(e.target.dataset.day){
+    const step = {ArrowLeft:-1, ArrowRight:1, ArrowUp:-7, ArrowDown:7}[e.key], mon = {PageUp:-1, PageDown:1}[e.key];
+    if(!step && !mon) return;
+    e.preventDefault();
+    if(mon) moveMonth(mon); else { const d = cal.day; cal.day = new Date(d.getFullYear(), d.getMonth(), d.getDate() + step); }
+    renderCal(); focusDay();
+  }
+});
+document.addEventListener('pointerdown', e => { if(cal && !e.target.closest('#cal,[data-when]')) closeCal(); });
 
 const tabHtml = r => r.ch ? ` <span class="tabname" title="タブ：${esc(r.ch)}">${esc(r.ch)}</span>` : '';
 
@@ -549,12 +675,13 @@ function render(){
   const diff = R.mode === 'diff';
   $('#diffNote').innerHTML = diff ? R.note : '前回のログも読み込むと、新しく増えた分だけを判定します。';
   $('#clearB').hidden = !$('#logB').value.trim();
-  const own = packRules(getRules());
-  document.querySelectorAll('[data-preset]').forEach(b => b.setAttribute('aria-pressed', String(own === b.dataset.preset[0])));
-  $('#ruleCustom').hidden = !Array.isArray(own);
+  renderRules(R.rules);
   const cut = [...R.tabs.keys()].filter(t => exTabs.has(t));
-  $('#moreNow').textContent = [{e:'eNo卓ルール', s:'標準ルール'}[own] || '変更したルール', cut.length ? `${cut.join('・')}タブを除く` : '全タブ',
+  $('#moreNow').textContent = [cut.length ? `${cut.join('・')}タブを除く` : '全タブ',
     ...($('#showSecret').checked ? [] : ['シークレットを除く']), ...(diff ? ['前回との差分のみ'] : [])].join(' ／ ');
+  // 設定を閉じているときに見せる要約
+  const pcsOn = [...R.pcNames.keys()].filter(n => !exPcs.has(n)).length;
+  $('#setupNow').textContent = [document.querySelector('[data-preset][aria-pressed=true] b').textContent, `${pcsOn}人`, R.period ? '期間を指定' : '全期間', $('#moreNow').textContent].join(' ／ ');
   $('#copyAll').disabled = $('#shareBtn').disabled = true;
 
   const box = $('#results');
@@ -570,7 +697,7 @@ function render(){
     const rows = [], excluded = [];
     for(const [skill, s] of skills){
       const key = name + '\u0001' + skill;
-      const hits = s.rolls.map((x, i) => ({x, i})).filter(o => R.cats.has(o.x.cat));
+      const hits = s.rolls.map((x, i) => ({x, i})).filter(o => shared || isTarget(R.rules, o.x));
       if(!hits.length) continue;
       const auto = !EXCLUDE.test(skill.replace(/\s/g,''));
       if(!auto && !include[key]){ excluded.push({skill, key, hits, value: pickValue(s.values)}); continue; }
@@ -617,30 +744,63 @@ function render(){
   if(shared){
     $('#guide').innerHTML = guideHtml(R.cats); $('#guide').hidden = false;
   }
-  box.innerHTML = html || `<div class="empty">${R.cats.size ? '対象の出目が出た技能はありません。' : '対象を1つ以上選んでください。'}</div>`;
+  box.innerHTML = html || `<div class="empty">${R.cats.size || R.rules.fxVals.trim() ? '成長ルールの対象になる出目はありませんでした。' : '成長ルールがすべて「対象外」になっています。'}</div>`;
 }
 
 const CATS = ['crit','fumble','special','success','fail'];
 const PRESETS = {
-  std:   {fxVals:'', fxAmt:'1D10', m:{crit:'over',fumble:'over',special:'over',success:'over',fail:'over'}, a:{}, cfOn:false, cfCrit:5, cfFum:96, cfAmt:'1D10+1'},
+  std:   {fxVals:'', fxAmt:'1D10', m:{crit:'over',fumble:'over',special:'none',success:'none',fail:'none'}, a:{}, cfOn:false, cfCrit:5, cfFum:96, cfAmt:'1D10+1'},
   eno:   {fxVals:'1,100', fxAmt:'1D10', m:{crit:'over',fumble:'over',special:'none',success:'none',fail:'none'}, a:{}, cfOn:true, cfCrit:5, cfFum:96, cfAmt:'1D10+1'}
 };
+// 以前の「標準」。出目を選ぶチップが別にあったので、全部の出目を対象にしていた。古い共有リンクを開くために残す
+const STD_OLD = {...PRESETS.std, m:{crit:'over',fumble:'over',special:'over',success:'over',fail:'over'}};
+const fxList = R => String(R.fxVals).split(/[,、\s]+/).filter(Boolean).map(Number).filter(n => !isNaN(n));
+const targetCats = R => new Set(CATS.filter(c => R.m[c] !== 'none'));
+const isTarget = (R, roll) => R.m[roll.cat] !== 'none' || fxList(R).includes(roll.die);
+const presetOf = R => ({e:'eno', t:'std'})[packRules(R)] || 'own';
+// カードの選択と表。「自分で決める」の内容は覚えておき、ほかのカードから戻ったときに復元する
+let ownRules = null, ownMode = false;
+function renderRules(R){
+  const now = ownMode ? 'own' : presetOf(R);
+  document.querySelectorAll('[data-preset]').forEach(b => {
+    const k = b.dataset.preset, r = k === 'own' ? (now === 'own' ? R : ownRules) : PRESETS[k];
+    b.setAttribute('aria-pressed', String(k === now));
+    b.lastElementChild.innerHTML = r ? rulesNotes(r, targetCats(r)).map(esc).join('<br>') || '対象なし' : '出目ごとに、成長する条件と成長量を決めます。';
+  });
+  $('#ruleBox').hidden = now !== 'own';
+  CATS.forEach(c => $('#a-' + c).closest('.rr').classList.toggle('is-off', R.m[c] === 'none'));
+  $('#fx-vals').closest('.rr').classList.toggle('is-off', !R.fxVals.trim());
+  $('#cf-on').closest('.rr').classList.toggle('is-off', !R.cfOn);
+}
+function choosePreset(k){
+  if(k === 'own'){ if(!ownMode && ownRules) setRules(ownRules); ownMode = true; }
+  else { ownMode = false; setRules(PRESETS[k]); }
+  saveRules(); rolls = {}; render();
+}
 function setRules(p){
   $('#fx-vals').value = p.fxVals ?? ''; $('#fx-amt').value = p.fxAmt;
-  CATS.forEach(c => { $('#m-'+c).value = p.m[c] || 'over'; $('#a-'+c).value = (p.a && p.a[c]) || '1D10'; });
+  CATS.forEach(c => { $(`[name=m-${c}][value=${MODES.includes(p.m[c]) ? p.m[c] : 'over'}]`).checked = true; $('#a-'+c).value = (p.a && p.a[c]) || '1D10'; });
   $('#cf-on').checked = p.cfOn; $('#cf-crit').value = p.cfCrit; $('#cf-fum').value = p.cfFum; $('#cf-amt').value = p.cfAmt;
 }
 const getRules = () => shared ? shared.rules : readRules();   // 共有リンクでは、リンクに入っているルールだけを使う
 function readRules(){
   const p = {fxVals: $('#fx-vals').value, fxAmt: $('#fx-amt').value, m:{}, a:{},
     cfOn: $('#cf-on').checked, cfCrit: +$('#cf-crit').value || 0, cfFum: +$('#cf-fum').value || 101, cfAmt: $('#cf-amt').value};
-  CATS.forEach(c => { p.m[c] = $('#m-'+c).value; p.a[c] = $('#a-'+c).value; });
+  CATS.forEach(c => { p.m[c] = $(`[name=m-${c}]:checked`).value; p.a[c] = $('#a-'+c).value; });
   return p;
 }
-function saveRules(){ try{ localStorage.setItem('growthRules', JSON.stringify(getRules())); }catch(e){} }
+function saveRules(){
+  const R = getRules(); if(ownMode) ownRules = R;
+  try{ localStorage.setItem('growthRules', JSON.stringify({...R, v:2, ownMode, ownRules})); }catch(e){}
+}
 function loadRules(){
   let p = null; try{ p = JSON.parse(localStorage.getItem('growthRules')); }catch(e){}
-  setRules(p && p.m ? p : PRESETS.eno);
+  if(!p || !p.m) return setRules(PRESETS.eno);
+  // 以前の保存内容では、対象の出目（初期値は決定的成功と致命的失敗）を別に選んでいた。残りは対象外として引き継ぐ
+  if(p.v !== 2) p.m = {...p.m, special:'none', success:'none', fail:'none'};
+  setRules(p);
+  ownMode = p.v === 2 ? !!p.ownMode : presetOf(readRules()) === 'own';
+  ownRules = p.ownRules && p.ownRules.m ? p.ownRules : ownMode ? readRules() : null;
 }
 function rollExpr(expr){
   const t = String(expr).replace(/\s/g,'').toUpperCase().replace(/Ｄ/g,'D').replace(/＋/g,'+').replace(/[－ー]/g,'-');
@@ -734,8 +894,6 @@ document.addEventListener('click', e => {
     const text = cmdText([t.dataset.cmd]);
     if(!text) return toast('対象の技能がありません');
     copy(text);
-  } else if(t.id === 'copyRules'){
-    copy(rulesNotes(getRules(), last.cats).join('\n'));
   } else if(t.id === 'shareBtn'){
     if(!last || !last.items || !Object.keys(last.items).length) return toast('共有する成長候補がありません');
     if(location.protocol === 'file:') return toast('公開ページ（https）で開いて作成してください');
@@ -752,22 +910,21 @@ document.addEventListener('click', e => {
   } else if(t.dataset.session){ pickSession(t.dataset.session); rolls = {}; render();
   } else if(t.id === 'clearWhen'){ last.period ? clearPeriod() : setSessions(new Set()); rolls = {}; render();
   } else if(t.dataset.preset){
-    setRules(PRESETS[t.dataset.preset]); saveRules(); rolls = {}; render(); toast('ルールを切り替えました');
+    choosePreset(t.dataset.preset);
   } else if(t.dataset.add){
     include[t.dataset.add] = true; render();
   } else if(t.id === 'clearA'){ setLog('', ''); $('#logB').value = ''; showPasteB(false); resetAndRender(); scrollTo(0, 0); }
   else if(t.id === 'clearB'){ $('#logB').value = ''; showPasteB(false); setLogB(); }
   else if(t.id === 'togglePasteB') showPasteB($('#logB').hidden);
-  else if(t.id === 'toggleRules'){ const open = $('#ruleBox').hidden; $('#ruleBox').hidden = !open; t.setAttribute('aria-expanded', String(open)); }
+
 });
 
 document.addEventListener('change', e => {
   const t = e.target;
-  if(t.id === 'from' || t.id === 'to'){ picked = null; manual = !!($('#from').value || $('#to').value); rolls = {}; render(); }
-  else if(t.closest('.rules')){ saveRules(); rolls = {}; render(); }
+  if(t.closest('.rules')){ saveRules(); rolls = {}; render(); }
   else if(t.classList.contains('tabx')){ t.checked ? exTabs.delete(t.value) : exTabs.add(t.value); saveTabs(); rolls = {}; render(); }
   else if(t.classList.contains('pcx')){ t.checked ? exPcs.delete(t.value) : exPcs.add(t.value); savePcs(); render(); }
-  else if(t.classList.contains('cat') || t.id === 'showSecret'){ render(); }
+  else if(t.id === 'showSecret'){ render(); }
 });
 
 function resetAndRender(){ include = {}; rolls = {}; render(); }
@@ -1021,10 +1178,10 @@ const rowKeyOf = (name, skill, i) => name + '\u0001' + skill + '\u0002' + i;
 function packRules(R){
   const arr = r => { const a = CATS.map(c => (r.a && r.a[c]) || '1D10'); return [r.fxVals || '', r.fxAmt, CATS.map(c => MODES.indexOf(r.m[c] || 'over')).join(''), a.every(v => v === '1D10') ? 0 : a, r.cfOn ? 1 : 0, +r.cfCrit, +r.cfFum, r.cfAmt]; };
   const own = arr(R), same = p => JSON.stringify(arr(PRESETS[p])) === JSON.stringify(own);
-  return same('eno') ? 'e' : same('std') ? 's' : own;   // プリセットどおりなら1文字
+  return same('eno') ? 'e' : same('std') ? 't' : own;   // プリセットどおりなら1文字
 }
 function unpackRules(v){
-  if(!Array.isArray(v)) return v === 's' ? PRESETS.std : PRESETS.eno;
+  if(!Array.isArray(v)) return v === 't' ? PRESETS.std : v === 's' ? STD_OLD : PRESETS.eno;
   const [fxVals, fxAmt, modes, a, cfOn, cfCrit, cfFum, cfAmt] = v, R = {fxVals, fxAmt, m:{}, a:{}, cfOn: !!cfOn, cfCrit, cfFum, cfAmt};
   CATS.forEach((c, i) => { R.m[c] = MODES[String(modes)[i]] || 'over'; R.a[c] = (a && a[i]) || '1D10'; });
   return R;
@@ -1099,18 +1256,19 @@ function analyzeShared(){
   return {pcs, mode: 'shared', note: '', rollCount: n, lines: n, cats, tabs: new Map(), pcNames: new Map(), rules: getRules()};
 }
 function rulesNotes(R, cats){
-  const MODE = {over:'判定失敗で成長', under:'判定成功で成長', auto:'判定なしで成長', none:'成長しない'};
-  const LABEL = {crit:'決定的成功', fumble:'致命的失敗', special:'スペシャル', success:'成功', fail:'失敗'};
-  const notes = [];
-  if(R.fxVals.trim()) notes.push(`※出目${R.fxVals.trim()}：判定なしで成長（${R.fxAmt}）`);
-  CATS.filter(c => cats.has(c)).forEach(c => notes.push(`※${LABEL[c]}：${MODE[R.m[c]]}${R.m[c] === 'none' ? '' : `（${R.a[c]}）`}`));
-  if(R.cfOn) notes.push(`※成長判定の出目が${R.cfCrit}以下/${R.cfFum}以上なら ${R.cfAmt}`);
+  // 同じ条件の出目は「決定的成功・致命的失敗：…」とまとめる
+  const WHEN = {over:'成長判定が技能値を超えたら', under:'成長判定が技能値以下なら', auto:'判定なしで必ず'};
+  const amt = c => (R.a && R.a[c]) || '1D10', groups = new Map(), notes = [];
+  CATS.filter(c => cats.has(c) && R.m[c] !== 'none').forEach(c => { const k = `${WHEN[R.m[c]]} ${amt(c)} 成長`; groups.set(k, [...(groups.get(k) || []), CAT_LABEL[c]]); });
+  groups.forEach((names, k) => notes.push(`${names.join('・')}：${k}`));
+  if(R.fxVals.trim()) notes.push(`元の出目が ${fxList(R).join('か')}：判定なしで必ず ${R.fxAmt} 成長`);
+  if(R.cfOn) notes.push(`成長判定が ${R.cfCrit}以下か${R.cfFum}以上：必ず ${R.cfAmt} 成長`);
   return notes;
 }
 const guideHtml = cats => `<div><h2>使い方</h2><ol>
     <li>自分の探索者の「ここで成長判定を振る」を押します（1人1回）。</li>
     <li>「成長まとめ」に表示された成長値を、キャラクターシートに反映します。</li></ol></div>
-  <div><h2>成長ルール</h2><ul>${rulesNotes(getRules(), cats).map(n => `<li>${esc(n.replace(/^※/, ''))}</li>`).join('')}</ul></div>`;
+  <div><h2>成長ルール</h2><ul>${rulesNotes(getRules(), cats).map(n => `<li>${esc(n)}</li>`).join('')}</ul></div>`;
 function saveSharedRolls(){ try{ localStorage.setItem(sharedKey, JSON.stringify(rolls)); }catch(e){} }
 async function initShared(){
   const m = location.hash.match(/^#s=([pz])([\w-]+)$/); if(!m) return;
