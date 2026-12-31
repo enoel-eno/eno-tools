@@ -34,17 +34,18 @@ h1 svg{width:.85em;height:.85em;vertical-align:-.08em;margin-right:.3em}
 header p{margin:10px 0 0;color:var(--muted)}
 .ico{width:1.1em;height:1.1em;vertical-align:-.17em;flex:none}
 a{color:inherit}
-.back{display:inline-block;margin-bottom:14px;font-size:13px;color:var(--muted);text-decoration:none;background:none;border:0;padding:0;cursor:pointer;font-family:inherit}
+.back{display:inline-block;margin-bottom:14px;font-size:13px;color:var(--muted);text-decoration:none;background:none;border:0;padding:0;min-height:0;cursor:pointer;font-family:inherit}
 .back:hover{color:var(--ink)}
-button,.btn{font-family:var(--f-body);font-size:13px;font-weight:500;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:5px;padding:5px 11px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;text-decoration:none}
+button,.btn{font-family:var(--f-body);font-size:13px;font-weight:500;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:5px;padding:5px 11px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;min-height:34px;text-decoration:none}
 button:hover,.btn:hover{border-color:var(--accent)}
 button:disabled{opacity:.45;cursor:default}
 button.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:700;border-radius:6px}
 button.danger:hover{border-color:var(--crit);color:var(--crit)}
-button.icon{padding:5px 7px}
+button.icon,.btn.icon{justify-content:center;min-width:34px;min-height:34px;padding:5px 7px}
+button.grip{border-color:transparent;background:none;color:var(--muted)}
 button:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 input,textarea{font-family:var(--f-body);font-size:14px;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--ink);padding:8px 10px;width:100%}
-textarea{resize:vertical;min-height:84px;line-height:1.55}
+textarea{resize:vertical;min-height:64px;line-height:1.55}
 .card{background:var(--surface);border:1px solid var(--line);border-radius:12px}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .stack{display:grid;gap:14px}
@@ -75,19 +76,30 @@ div.pl[data-id]:not(.dragging){cursor:grab}
 .pl:hover .go{color:var(--accent);transform:translateX(3px)}
 
 /* 詳細 */
-.player{margin-bottom:18px;display:none}
-.player.on{display:block}
+.player{display:none}
+.playing .player{display:block;position:sticky;top:calc(var(--bar) + 16px)}
 .player .frame{aspect-ratio:16/9;background:#000;border-radius:10px;overflow:hidden}
 .player iframe{width:100%;height:100%;border:0;display:block}
-.player .bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
+.player .bar{display:flex;gap:6px;align-items:center;margin-top:8px}
 .player .now{flex:1;min-width:0;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media (min-width:860px){
+  .cols.playing{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:20px;align-items:start}
+  .playing .player{grid-column:2;grid-row:1}
+  .playing #main{grid-column:1;grid-row:1}
+}
+@media (max-width:859px){
+  .playing .player{top:var(--bar);z-index:6;background:var(--bg);margin:0 0 14px;padding:8px 0;border-bottom:1px solid var(--line)}
+}
+.acts{margin:-8px 0 20px}
 .adder{padding:14px;margin-bottom:18px;display:grid;gap:10px}
-.items{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.items{list-style:none;margin:0;padding:0;display:grid;gap:10px;container-type:inline-size}
+.it .body[data-act]{cursor:pointer}
+.it .bad{font-size:12px;color:var(--crit)}
 .lead{display:flex;align-items:center;gap:4px}
 .it{display:grid;grid-template-columns:auto 128px minmax(0,1fr) auto;gap:8px 12px;align-items:center;padding:10px;border-radius:10px}
 .it.cur{border-color:var(--accent)}
 .it .no{font-family:var(--f-mono);font-size:12px;color:var(--muted);width:1.8em;text-align:right}
-.it .th{position:relative;width:128px;aspect-ratio:16/9;border-radius:6px;overflow:hidden;background:var(--soft);padding:0;border:0;display:block}
+.it .th{position:relative;width:128px;aspect-ratio:16/9;border-radius:6px;overflow:hidden;background:var(--soft);padding:0;border:0;display:block;min-height:0}
 .it .th img{width:100%;height:100%;object-fit:cover;display:block}
 .it .th .play{position:absolute;inset:0;display:grid;place-items:center;color:#fff;background:rgba(0,0,0,.28);opacity:0;transition:opacity .15s}
 .it .th:hover .play,.it.cur .th .play{opacity:1}
@@ -98,18 +110,29 @@ div.pl[data-id]:not(.dragging){cursor:grab}
 .share{padding:14px;margin-top:22px;display:grid;gap:8px}
 .share h2{font-family:var(--f-display);font-weight:800;font-size:18px;letter-spacing:.04em;margin:0}
 .share input{font-family:var(--f-mono);font-size:12px}
-.foot{margin-top:36px;font-size:12px;color:var(--muted)}
-.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:7px 16px;border-radius:6px;font-size:13px;z-index:9;max-width:90vw}
+.toast button{margin-left:14px;min-height:0;padding:3px 10px;background:none;color:inherit;border-color:currentColor;font-weight:700}
+.toast{display:flex;align-items:center;width:max-content;position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:7px 16px;border-radius:6px;font-size:13px;z-index:9;max-width:90vw}
 @media (max-width:560px){
   .wrap{padding-top:28px}
-  a.pl,button.pl,div.pl{grid-template-columns:auto 72px minmax(0,1fr);padding:10px;gap:4px 12px}
-  .pl .th{width:72px}
+  div.pl{grid-template-columns:auto 84px minmax(0,1fr);padding:10px;gap:4px 10px}
+  .pl .th{width:84px}
+  .pl .nm{font-size:17px}
   .pl .go{display:none}
-  .pl .row{align-self:start}
-  .it{grid-template-columns:auto 104px minmax(0,1fr);}
+  .pl > .grip,.pl > .th{grid-row:1 / 3}
+  .pl > .row{grid-column:3;grid-row:2}
+}
+@media (max-width:560px),(pointer:coarse){
+  button,.btn{min-height:40px}
+  button.icon,.btn.icon{min-width:42px;min-height:40px}
+  input,textarea{font-size:16px}
+}
+/* 一覧の幅が狭いとき（スマホ、プレイヤーと横に並ぶとき） */
+@container (max-width:620px){
+  .it{grid-template-columns:auto 112px minmax(0,1fr)}
   .it .no{display:none}
-  .it .th{width:104px}
-  .it .ops{grid-column:1 / -1;justify-content:flex-start}
+  .it .th{width:112px}
+  .it > .lead,.it > .th{grid-row:1 / 3}
+  .it .ops{grid-column:3;grid-row:2;justify-content:flex-start}
   .it .ed{grid-column:1 / -1}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -129,7 +152,18 @@ div.pl[data-id]:not(.dragging){cursor:grab}
 <nav class="topbar" aria-label="サイト内の移動"><a href="./"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>ツール一覧</a><span aria-hidden="true">ENO TOOLS</span></nav>
 <div class="wrap">
   <div id="app"></div>
-  <p class="foot">リンクを知っている人だけが見られる共有リンクです（検索には載りません）。リストの中身はリンク自体に入っていて、サーバーには保存されません。</p>
+  <div class="cols" id="cols">
+    <section class="player" id="playerBox" aria-label="プレイヤー">
+      <div class="frame"><div id="ytp"></div></div>
+      <div class="bar">
+        <span class="now" id="nowTitle"></span>
+        <button type="button" class="icon" data-act="prev" id="btnPrev" title="前へ" aria-label="前へ"></button>
+        <button type="button" class="icon" data-act="next" id="btnNext" title="次へ" aria-label="次へ"></button>
+        <button type="button" class="icon" data-act="stop" id="btnStop" title="閉じる" aria-label="プレイヤーを閉じる"></button>
+      </div>
+    </section>
+    <div id="main"></div>
+  </div>
 </div>
 
 <script>
@@ -150,6 +184,7 @@ const I = {
   down2:'<path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/>',
   up2:'<path d="M12 15V3"/><path d="m17 8-5-5-5 5"/><path d="M5 21h14"/>',
   grip:'<circle cx="9" cy="12" r="1"/><circle cx="9" cy="5" r="1"/><circle cx="9" cy="19" r="1"/><circle cx="15" cy="12" r="1"/><circle cx="15" cy="5" r="1"/><circle cx="15" cy="19" r="1"/>',
+  x:'<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
   film:'<rect width="18" height="18" x="3" y="3" rx="2"/><path d="M7 3v18"/><path d="M17 3v18"/><path d="M3 12h18"/>'
 };
 const ic = (n, cls='ico') => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[n]}</svg>`;
@@ -200,11 +235,11 @@ const thumb = id => `https://i.ytimg.com/vi/${id}/mqdefault.jpg`;
 let ytReady = null;
 function loadYT(){
   if(ytReady) return ytReady;
-  ytReady = new Promise(res => {
+  ytReady = new Promise((res, rej) => {
     if(window.YT && YT.Player) return res();
     const prev = window.onYouTubeIframeAPIReady;
     window.onYouTubeIframeAPIReady = () => { if(prev) prev(); res(); };
-    const s = document.createElement('script'); s.src = 'https://www.youtube.com/iframe_api'; document.head.appendChild(s);
+    const s = document.createElement('script'); s.src = 'https://www.youtube.com/iframe_api'; s.onerror = () => { ytReady = null; s.remove(); rej(new Error('load')); }; document.head.appendChild(s);
   });
   return ytReady;
 }
@@ -213,12 +248,16 @@ function loadYT(){
 let view = {kind:'home'};        // home | list(id) | shared(list)
 let renaming = null, q = '', creating = false;
 const norm = x => String(x||'').toLowerCase().normalize('NFKC');
-let cur = -1, player = null, editing = null, adding = false;
+let cur = -1, editing = null, adding = false, draft = '';
+const bad = new Set();           // ここで再生できなかった動画
 
-function toast(msg){
-  document.querySelectorAll('.toast').forEach(e => e.remove());
-  const t = document.createElement('div'); t.className = 'toast'; t.textContent = msg; document.body.appendChild(t);
-  setTimeout(() => t.remove(), 2400);
+let toastT = 0;
+function toast(msg, label, fn){
+  document.querySelectorAll('.toast').forEach(e => e.remove()); clearTimeout(toastT);
+  const t = document.createElement('div'); t.className = 'toast'; t.setAttribute('role','status'); t.textContent = msg;
+  if(label){ const b = document.createElement('button'); b.type = 'button'; b.textContent = label; b.onclick = () => { t.remove(); fn(); }; t.append(b); }
+  document.body.appendChild(t);
+  toastT = setTimeout(() => t.remove(), label ? 8000 : Math.max(2400, msg.length * 90));
 }
 
 function currentItems(){ return view.kind === 'backup' ? [] : view.kind === 'list' ? (db.lists.find(l => l.id === view.id)?.items || []) : (view.list?.items || []); }
@@ -242,13 +281,13 @@ function renderHome(){
     (db.lists.length > 1 ? `<div class="search">${ic('search')}<input id="q" type="search" value="${esc(q)}" placeholder="リスト名・動画タイトルで検索" aria-label="リストを検索" autocomplete="off"></div>` : '') +
     (cards ? `<div class="stack${q ? ' filtering' : ''}">${cards}</div><p class="empty" id="noHit" ${!q.trim() || db.lists.some(l => norm(l.name + ' ' + l.items.map(x => x.t).join(' ')).includes(norm(q.trim()))) ? 'hidden' : ''}>該当するリストがありません。</p>` : `<div class="empty">まだリストがありません。名前をつけて作成してください。</div>`) +
     `<section class="card share" style="margin-top:28px"><h2>バックアップ</h2>
-      <p class="muted" style="margin:0">リストはこのブラウザの中にだけ保存されています。別の端末に移したり、消えたときに備えて控えを残せます。</p>
+      <p class="muted" style="margin:0">リストはこのブラウザの中にだけ保存されます。</p>
       <div class="row">
         <button type="button" data-act="export" ${db.lists.length?'':'disabled'}>${ic('down2')}ファイルに書き出す</button>
         <label class="btn">${ic('up2')}ファイルから読み込む<input type="file" id="impFile" accept=".json,application/json" hidden></label>
-        <button type="button" data-act="backuplink" ${db.lists.length?'':'disabled'}>${ic('link')}復元リンクを作ってコピー</button>
+        <button type="button" data-act="backuplink" ${db.lists.length?'':'disabled'}>${ic('link')}復元リンクをコピー</button>
       </div>
-      <p class="muted" id="backupInfo" style="margin:0">復元リンクは自分用です。ブックマークやメモに残しておき、開くとすべてのリストを取り戻せます。人に送ると全リストが見えるので注意してください。</p>
+      <p class="muted" id="backupInfo" style="margin:0" hidden></p>
     </section>`;
 }
 
@@ -257,7 +296,7 @@ function itemHtml(it, i, ro){
   return `<li class="card it ${cur===i?'cur':''}" data-i="${i}">
     <span class="lead">${ro ? '' : `<button type="button" class="icon grip" data-act="noop" title="ドラッグして並べ替え" aria-label="ドラッグして並べ替え">${ic('grip')}</button>`}<span class="no">${i+1}</span></span>
     <button type="button" class="th" data-act="play" data-i="${i}" aria-label="再生"><img src="${thumb(it.v)}" alt="" loading="lazy"><span class="play">${ic('play','ico')}</span></button>
-    <div><div class="tt">${esc(it.t || (ro ? '読み込み中…' : '（タイトルなし）'))}</div>${it.n ? `<div class="nt">${esc(it.n)}</div>` : ''}</div>
+    <div class="body" data-act="play" data-i="${i}"><div class="tt">${esc(it.t || (ro ? '読み込み中…' : '（タイトルなし）'))}</div>${it.n ? `<div class="nt">${esc(it.n)}</div>` : ''}${bad.has(it.v) ? '<div class="bad">ここでは再生できません</div>' : ''}</div>
     <div class="ops">
       <a class="btn icon" href="https://www.youtube.com/watch?v=${it.v}" target="_blank" rel="noopener noreferrer" title="YouTubeで開く" aria-label="YouTubeで開く">${ic('ext')}</a>
       ${ro ? '' : `<button type="button" class="icon" data-act="edit" data-i="${i}" title="編集" aria-label="編集">${ic('edit')}</button>
@@ -271,33 +310,26 @@ function renderList(){
   const l = db.lists.find(x => x.id === view.id);
   if(!l){ view = {kind:'home'}; return renderHome(); }
   const items = l.items.map((it,i) => itemHtml(it,i,false)).join('');
-  return `<button type="button" class="back" data-act="home">← リスト一覧</button>
-    ${header('PLAYLIST', esc(l.name), `${l.items.length} 本の動画`)}
-    <div class="player" id="playerBox"></div>
-    <div class="card adder">
-      <label class="muted" for="urls">YouTubeのリンクを貼る（複数行まとめてOK）</label>
-      <textarea id="urls" placeholder="https://www.youtube.com/watch?v=...&#10;https://youtu.be/..."></textarea>
+  return [`<button type="button" class="back" data-act="home">← リスト一覧</button>
+    ${header('PLAYLIST', ic('list','') + esc(l.name), `${l.items.length} 本の動画`)}
+    <div class="row acts"><button type="button" class="primary" data-act="sharelist" data-id="${l.id}" ${l.items.length?'':'disabled'}>${ic('link')}共有リンクをコピー</button></div>`,
+    `<div class="card adder">
+      <label class="muted" for="urls">YouTubeのリンク（複数まとめて貼れます）</label>
+      <textarea id="urls" rows="2">${esc(draft)}</textarea>
       <div class="row"><button type="button" class="primary" data-act="add" ${adding?'disabled':''}>${ic('plus')}${adding?'追加中…':'追加'}</button></div>
     </div>
-    ${items ? `<ul class="items">${items}</ul>` : `<div class="empty">リンクを貼って動画を追加しましょう。</div>`}
-    <section class="card share"><h2>友達に共有</h2>
-      <p class="muted" style="margin:0">リストの中身を入れた閲覧専用リンクを作ります。リンクを知っている人だけが見られます。更新したらリンクを作り直して送ってください。</p>
-      <div class="row"><button type="button" class="primary" data-act="share" ${l.items.length?'':'disabled'}>${ic('link')}共有リンクを作ってコピー</button></div>
-      <input id="shareUrl" readonly hidden aria-label="共有リンク">
-      <p class="muted" id="shareInfo" style="margin:0"></p>
-    </section>
-    <div class="row" style="margin-top:22px"><button type="button" class="danger" data-act="dellist">${ic('trash')}このリストを削除</button></div>`;
+    ${items ? `<ul class="items">${items}</ul>` : ''}
+    <div class="row" style="margin-top:22px"><button type="button" class="danger" data-act="dellist">${ic('trash')}このリストを削除</button></div>`];
 }
 
 function renderShared(){
   const l = view.list;
   if(!l) return `<button type="button" class="back" data-act="home">← 自分のリスト</button>${header('PLAYLIST','共有リンクを開けませんでした','リンクが途中で切れているか、壊れている可能性があります。送ってくれた人にもう一度リンクを確認してください。')}`;
   const items = l.items.map((it,i) => itemHtml(it,i,true)).join('');
-  return `<button type="button" class="back" data-act="home">← 自分のリスト</button>
+  return [`<button type="button" class="back" data-act="home">← 自分のリスト</button>
     ${header('SHARED PLAYLIST', ic('list','') + esc(l.name), `${l.items.length} 本の動画（閲覧専用）`)}
-    <div class="row" style="margin-bottom:18px"><button type="button" data-act="import">${ic('save')}自分のリストに保存</button></div>
-    <div class="player" id="playerBox"></div>
-    ${items ? `<ul class="items">${items}</ul>` : `<div class="empty">動画がありません。</div>`}`;
+    <div class="row acts"><button type="button" data-act="import">${ic('save')}自分のリストに保存</button></div>`,
+    items ? `<ul class="items">${items}</ul>` : `<div class="empty">動画がありません。</div>`];
 }
 
 function renderBackup(){
@@ -310,54 +342,76 @@ function renderBackup(){
     <div class="stack">${rows}</div>`;
 }
 
-function render(keepFocus){
-  const app = $('#app');
-  const f = keepFocus ? document.activeElement?.id : null;
-  const pv = detachPlayer();
-  app.innerHTML = view.kind === 'home' ? renderHome() : view.kind === 'list' ? renderList() : view.kind === 'backup' ? renderBackup() : renderShared();
-  attachPlayer(pv);
-  document.title = (view.kind === 'backup') ? '復元 | 動画リスト整理' : (view.kind === 'list' ? db.lists.find(l=>l.id===view.id)?.name : view.kind === 'shared' ? view.list?.name : '') ? (view.kind === 'list' ? db.lists.find(l=>l.id===view.id).name : view.list.name) + ' | 動画リスト整理' : '動画リスト整理';
-  if(f){ const e = document.getElementById(f); if(e) e.focus(); }
+const APP = '動画リスト整理';
+function render(){
+  const out = view.kind === 'home' ? renderHome() : view.kind === 'list' ? renderList() : view.kind === 'backup' ? renderBackup() : renderShared();
+  const [top, main] = Array.isArray(out) ? out : [out, ''];
+  $('#app').innerHTML = top; $('#main').innerHTML = main;
+  const name = view.kind === 'list' ? db.lists.find(l => l.id === view.id)?.name : view.kind === 'shared' ? view.list?.name : view.kind === 'backup' ? '復元' : '';
+  document.title = name ? name + ' | ' + APP : APP;
+  showNow();
 }
 
-/* ---------- プレイヤー（再描画しても iframe を残す） ---------- */
-let holder = null;
-function detachPlayer(){ const b = $('#playerBox'); if(b && holder && holder.parentNode === b){ document.body.appendChild(holder); holder.style.display='none'; } return holder; }
-function attachPlayer(){ const b = $('#playerBox'); if(b && holder && cur >= 0){ b.appendChild(holder); holder.style.display=''; b.classList.add('on'); updateNow(); } }
-function updateNow(){ const n = $('#nowTitle'); const it = currentItems()[cur]; if(n && it) n.textContent = it.t || it.v; }
-
+/* ---------- プレイヤー（iframe は動かすと最初から読み込み直されるので、置き場所を変えない） ---------- */
+let player = null, ready = false, want = '';   // want: いま流したい動画
+$('#btnPrev').innerHTML = ic('next').replace('<svg','<svg style="transform:scaleX(-1)"'); $('#btnNext').innerHTML = ic('next'); $('#btnStop').innerHTML = ic('x');
+function showNow(){
+  const items = currentItems(), it = items[cur];
+  $('#cols').classList.toggle('playing', !!it);
+  document.querySelectorAll('.it').forEach((e,i) => e.classList.toggle('cur', i === cur));
+  if(!it) return;
+  $('#nowTitle').textContent = it.t || it.v;
+  $('#btnPrev').disabled = cur <= 0; $('#btnNext').disabled = cur >= items.length - 1;
+}
 async function play(i){
-  const items = currentItems(); if(!items[i]) return;
-  cur = i;
-  if(!holder){
-    holder = document.createElement('div');
-    holder.innerHTML = `<div class="frame"><div id="ytp"></div></div><div class="bar"><span class="now" id="nowTitle"></span><button type="button" data-act="prev">${ic('next').replace('<svg','<svg style="transform:scaleX(-1)"')}前へ</button><button type="button" data-act="next">次へ${ic('next')}</button></div>`;
-  }
-  render();
-  await loadYT();
-  const box = $('#playerBox'); if(box) box.scrollIntoView({block:'nearest',behavior:'smooth'});
-  if(player && player.loadVideoById){ player.loadVideoById(items[i].v); }
-  else {
-    player = new YT.Player('ytp', {
-      width:'100%', height:'100%', videoId:items[i].v,
-      playerVars:{autoplay:1, rel:0, playsinline:1},
-      events:{onStateChange:e => { if(e.data === YT.PlayerState.ENDED) step(1); }}
-    });
-  }
+  const it = currentItems()[i]; if(!it) return;
+  cur = i; want = it.v; showNow();
+  if(ready){ player.loadVideoById(want); return; }
+  if(player) return;                            // 準備ができたら want を流す
+  try{ await loadYT(); }catch(e){ stopPlayer(); toast('YouTubeのプレイヤーを読み込めませんでした'); return; }
+  if(player || !want) return;
+  const first = want;
+  player = new YT.Player('ytp', {
+    width:'100%', height:'100%', videoId:first,
+    playerVars:{autoplay:1, rel:0, playsinline:1},
+    events:{
+      onReady:() => { ready = true; if(!want) player.stopVideo(); else if(want !== first) player.loadVideoById(want); },
+      onStateChange:e => { if(e.data === YT.PlayerState.ENDED && cur >= 0) step(1); },
+      onError:() => {
+        const items = currentItems(), it = items[cur]; if(!it) return;
+        const id = player.getVideoData?.()?.video_id; if(id && id !== it.v) return;   // 切り替える前の動画のエラー
+        bad.add(it.v);
+        const b = document.querySelectorAll('.it .body')[cur];
+        if(b && !b.querySelector('.bad')) b.insertAdjacentHTML('beforeend', '<div class="bad">ここでは再生できません</div>');
+        if(cur < items.length - 1){ toast('再生できない動画を飛ばしました'); step(1); }
+        else toast('この動画はここでは再生できません');
+      }
+    }
+  });
 }
-function step(d){ const n = currentItems().length; if(!n) return; const j = cur + d; if(j >= 0 && j < n) play(j); }
-function resetPlayer(){ try{ player && player.destroy && player.destroy(); }catch(e){} player = null; holder = null; cur = -1; editing = null; }
+function step(d){ const j = cur + d; if(cur >= 0 && j >= 0 && j < currentItems().length) play(j); }
+function stopPlayer(){ cur = -1; want = ''; if(ready) player.stopVideo(); showNow(); }
 
 /* ---------- 操作 ---------- */
+/* 画面の移動は履歴に残し、ブラウザの「戻る」で一覧に戻れるようにする */
+const base = () => location.pathname + location.search;
+function openList(id, replace){ history[replace ? 'replaceState' : 'pushState'](replace ? null : {in:1}, '', base() + '#l=' + id); route(); scrollTo(0,0); }
+function goHome(){ if(history.state?.in) history.back(); else { history.replaceState(null, '', base()); route(); scrollTo(0,0); } }
+async function copyShare(l){
+  const url = location.href.split('#')[0] + '#s=' + await pack(toShareShort(l)), text = shareText(l, url);
+  try{ await navigator.clipboard.writeText(text); }catch(err){ prompt('コピーして送ってください', url); return; }
+  toast(text.length > 2000 ? '共有リンクをコピーしました（2,000文字を超えるため、Discordでは一度に送れないことがあります）' : '共有リンクをコピーしました。リストを変えたら、もう一度コピーして送ってください');
+}
 const curList = () => db.lists.find(l => l.id === view.id);
 document.addEventListener('submit', e => {
   const f = e.target.closest('[data-act="create"]'); if(!f) return;
   e.preventDefault();
   const name = $('#newName').value.trim() || '新しいリスト';
   const l = {id:uid(), name, items:[]}; db.lists.unshift(l); save();
-  creating = false; view = {kind:'list', id:l.id}; render();
+  creating = false; openList(l.id);
 });
 document.addEventListener('input', e => {
+  if(e.target.id === 'urls') draft = e.target.value;
   if(e.target.id !== 'q') return;
   q = e.target.value; const k = norm(q.trim()); let n = 0;
   document.querySelectorAll('.pl[data-q]').forEach(c => { const h = !!k && !c.dataset.q.includes(k); c.hidden = h; if(!h) n++; });
@@ -369,43 +423,44 @@ document.addEventListener('click', async e => {
   const act = el.dataset.act, i = +el.dataset.i;
   const l = view.kind === 'list' ? curList() : null;
   switch(act){
-    case 'open': q = ''; resetPlayer(); view = {kind:'list', id:el.dataset.id}; render(); window.scrollTo(0,0); break;
+    case 'open': q = ''; openList(el.dataset.id); break;
     case 'newopen': creating = true; render(); $('#newName')?.focus(); break;
     case 'newcancel': creating = false; render(); break;
     case 'rename': renaming = el.dataset.id; render(); $('#renT')?.focus(); $('#renT')?.select(); break;
     case 'rencancel': renaming = null; render(); break;
     case 'rensave': { const t = db.lists.find(x => x.id === el.dataset.id); if(t){ t.name = $('#renT').value.trim() || t.name; save(); } renaming = null; render(); break; }
-    case 'home': resetPlayer(); if(location.hash) history.replaceState(null,'',location.pathname + location.search); view = {kind:'home'}; render(); break;
+    case 'home': goHome(); break;
+    case 'stop': stopPlayer(); break;
     case 'play': play(i); break;
     case 'next': step(1); break;
     case 'prev': step(-1); break;
-    case 'del': if(l){ l.items.splice(i,1); if(cur === i){ resetPlayer(); } else if(cur > i) cur--; save(); render(); } break;
+    case 'del': if(l){
+      const [it] = l.items.splice(i,1); editing = null;
+      if(cur === i) stopPlayer(); else if(cur > i) cur--;
+      save(); render();
+      toast('動画を削除しました', '元に戻す', () => {
+        if(!db.lists.includes(l)) return;
+        l.items.splice(Math.min(i, l.items.length), 0, it); editing = null;
+        if(view.kind === 'list' && view.id === l.id && cur >= i) cur++;
+        save(); render();
+      }); } break;
     case 'edit': editing = i; render(); $('#edT')?.focus(); break;
     case 'edcancel': editing = null; render(); break;
     case 'edsave': if(l){ l.items[i].t = $('#edT').value.trim(); l.items[i].n = $('#edN').value.trim(); editing = null; save(); render(); } break;
-    case 'dellist': if(l && confirm(`「${l.name}」を削除しますか？\n共有済みのリンクはそのまま残ります。`)){ db.lists = db.lists.filter(x => x !== l); save(); resetPlayer(); view = {kind:'home'}; render(); } break;
+    case 'dellist': if(l && confirm(`「${l.name}」を削除しますか？\n共有済みのリンクはそのまま残ります。`)){ db.lists = db.lists.filter(x => x !== l); save(); goHome(); } break;
     case 'add': {
       if(!l || adding) break;
-      const ids = parseIds($('#urls').value).filter(id => !l.items.some(x => x.v === id));
-      if(!ids.length){ toast('追加できるYouTubeのリンクが見つかりません'); break; }
+      const text = draft, all = parseIds(text), ids = all.filter(id => !l.items.some(x => x.v === id)), dup = all.length - ids.length;
+      if(!ids.length){
+        toast(!text.trim() ? 'YouTubeのリンクを貼ってください' : dup ? 'すでに追加されている動画です'
+          : /youtube\.com\/playlist|[?&]list=/.test(text) ? '再生リストのリンクは追加できません。動画ごとのリンクを貼ってください' : 'YouTubeの動画のリンクが見つかりません');
+        break; }
       adding = true; render();
       const titles = await Promise.all(ids.map(fetchTitle));
       ids.forEach((id,k) => l.items.push({v:id, t:titles[k], n:''}));
-      adding = false; save(); render(); toast(`${ids.length} 本追加しました`); break; }
-    case 'share': {
-      if(!l) break;
-      const url = location.href.split('#')[0] + '#s=' + await pack(toShareShort(l));
-      const box = $('#shareUrl'); box.hidden = false; box.value = url; box.select();
-      let ok = false; try{ await navigator.clipboard.writeText(shareText(l, url)); ok = true; }catch(err){}
-      $('#shareInfo').textContent = `リンクの長さ: ${url.length.toLocaleString()} 文字` + (url.length > 8000 ? '（長めです。チャットによっては途切れることがあります。リストを分けるのがおすすめです）' : '');
-      toast(ok ? '共有リンクをコピーしました' + (shareText(l, url).length > 2000 ? '（2,000文字を超えるため、Discordでは一度に送れないことがあります）' : '') : 'リンクを選択しました。コピーして送ってください'); break; }
-    case 'sharelist': {
-      const t = db.lists.find(x => x.id === el.dataset.id); if(!t || !t.items.length) break;
-      const url = location.href.split('#')[0] + '#s=' + await pack(toShareShort(t));
-      let ok = false; try{ await navigator.clipboard.writeText(shareText(t, url)); ok = true; }catch(err){}
-      if(ok) toast(`「${t.name}」の共有リンクをコピーしました` + (shareText(t, url).length > 2000 ? '（2,000文字を超えるため、Discordでは一度に送れないことがあります）' : ''));
-      else prompt('コピーして送ってください', url);
-      break; }
+      adding = false; if(draft === text) draft = '';
+      save(); render(); toast(`${ids.length} 本追加しました` + (dup ? `（${dup} 本は追加済み）` : '')); break; }
+    case 'sharelist': { const t = db.lists.find(x => x.id === el.dataset.id); if(t && t.items.length) await copyShare(t); break; }
     case 'export': {
       const blob = new Blob([JSON.stringify({l:db.lists.map(toShare)})], {type:'application/json'});
       const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
@@ -414,16 +469,15 @@ document.addEventListener('click', async e => {
     case 'backuplink': {
       const url = location.href.split('#')[0] + '#b=' + await pack({l:db.lists.map(toShare)});
       let ok = false; try{ await navigator.clipboard.writeText(url); ok = true; }catch(err){}
-      if(ok) $('#backupInfo').textContent = `復元リンクをコピーしました（${url.length.toLocaleString()} 文字）。ブックマークやメモに貼って残してください。`;
+      if(ok){ const b = $('#backupInfo'); b.hidden = false; b.textContent = '復元リンクをコピーしました。メモなどに貼って残してください。開くと全リストが見えるので、人には送らないでください。'; }
       else prompt('このリンクをコピーして残してください', url);
       break; }
     case 'restore': {
       view.lists.forEach(l => db.lists.push(l)); save(); toast(`${view.lists.length} 件のリストを追加しました`);
-      resetPlayer(); history.replaceState(null,'',location.pathname + location.search); view = {kind:'home'}; render(); break; }
+      goHome(); break; }
     case 'import': {
       const n = fromShare({n:view.list.name, v:view.list.items.map(x => [x.v,x.t,x.n])});
-      db.lists.unshift(n); save(); resetPlayer(); history.replaceState(null,'',location.pathname + location.search);
-      view = {kind:'list', id:n.id}; render(); toast('自分のリストに保存しました'); break; }
+      db.lists.unshift(n); save(); openList(n.id, true); toast('自分のリストに保存しました'); break; }
   }
 });
 
@@ -450,7 +504,8 @@ function dragUpdate(){
 }
 function dragTick(){
   if(!drag) return;
-  if(drag.y < 118) scrollBy(0, -14); else if(drag.y > innerHeight - 70) scrollBy(0, 14);
+  const box = $('#playerBox').getBoundingClientRect(), edge = drag.kind === 'item' && innerWidth < 860 && box.height ? box.bottom + 40 : 118;
+  if(drag.y < edge) scrollBy(0, -14); else if(drag.y > innerHeight - 70) scrollBy(0, 14);
   dragUpdate(); requestAnimationFrame(dragTick);
 }
 let pend = null, swallow = false;
@@ -532,19 +587,22 @@ async function fillTitles(l){
     const el = document.querySelectorAll('.items .tt')[i]; if(el) el.textContent = it.t || '（タイトルなし）';
   }));
 }
+let routed = null;
 async function route(){
-  const m = /^#s=([\w-]+)$/.exec(location.hash);
-  resetPlayer();
-  const b = /^#b=([\w-]+)$/.exec(location.hash);
-  if(b){
-    try{ view = {kind:'backup', lists:((await unpack(b[1])).l || []).map(fromShare)}; }
-    catch(e){ view = {kind:'backup', lists:null}; }
-  } else if(m){
-    try{ view = {kind:'shared', list:fromShare(await unpack(m[1]))}; fillTitles(view.list); }
-    catch(e){ view = {kind:'shared', list:null}; }
-  } else view = {kind:'home'};
+  if(routed === location.href) return;
+  routed = location.href; draft = ''; editing = null; renaming = null; stopPlayer();
+  const [, kind, arg] = /^#([slb])=([\w-]+)$/.exec(location.hash) || [];
+  if(kind === 'b'){
+    let lists = null; try{ lists = ((await unpack(arg)).l || []).map(fromShare); }catch(e){}
+    view = {kind:'backup', lists};
+  } else if(kind === 's'){
+    let list = null; try{ list = fromShare(await unpack(arg)); }catch(e){}
+    view = {kind:'shared', list}; if(list) fillTitles(list);
+  } else if(kind === 'l' && db.lists.some(l => l.id === arg)) view = {kind:'list', id:arg};
+  else { if(kind === 'l'){ history.replaceState(null, '', base()); routed = location.href; } view = {kind:'home'}; }
   render();
 }
+window.addEventListener('popstate', route);
 window.addEventListener('hashchange', route);
 route();
 </script>
