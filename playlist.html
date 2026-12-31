@@ -52,6 +52,9 @@ textarea{resize:vertical;min-height:64px;line-height:1.55}
 
 /* 一覧 */
 .newlist{display:flex;gap:8px;margin-bottom:18px}
+.newlist .bk-btn{margin-left:auto}
+.newlist .bk-btn[aria-expanded="true"]{border-color:var(--accent)}
+#bk[hidden]{display:none}
 .newlist input{flex:1;min-width:0}
 .search{position:relative;margin-bottom:14px}
 .search .ico{position:absolute;left:11px;top:50%;transform:translateY(-50%);color:var(--muted);pointer-events:none}
@@ -265,6 +268,7 @@ function header(titleHtml, desc){
   return `<header><h1>${titleHtml}</h1>${desc ? `<p>${desc}</p>` : ''}</header>`;
 }
 
+let bkOpen = false;
 function renderHome(){
   const cards = db.lists.map(l => {
     const first = l.items[0];
@@ -275,10 +279,8 @@ function renderHome(){
       <span class="row" style="flex-wrap:nowrap"><button type="button" class="icon" data-act="sharelist" data-id="${l.id}" title="共有リンクをコピー" aria-label="共有リンクをコピー" ${l.items.length?'':'disabled'}>${ic('link')}</button><button type="button" class="icon" data-act="rename" data-id="${l.id}" title="名前を変更" aria-label="名前を変更">${ic('edit')}</button><button type="button" class="icon go" data-act="open" data-id="${l.id}" aria-label="開く">${ic('next')}</button></span></div>`;
   }).join('');
   return header(ic('list','') + '動画リスト整理', 'YouTubeのリンクをまとめて、リンクを知っている友達にだけ共有できます。') +
-    (creating ? `<form class="newlist" data-act="create"><input id="newName" placeholder="新しいリストの名前" maxlength="60" aria-label="新しいリストの名前"><button class="primary" type="submit">作成</button><button type="button" data-act="newcancel">キャンセル</button></form>` : `<div class="newlist"><button type="button" class="primary" data-act="newopen">${ic('plus')}新しいリストを作る</button></div>`) +
-    (db.lists.length > 1 ? `<div class="search">${ic('search')}<input id="q" type="search" value="${esc(q)}" placeholder="リスト名・動画タイトルで検索" aria-label="リストを検索" autocomplete="off"></div>` : '') +
-    (cards ? `<div class="stack${q ? ' filtering' : ''}">${cards}</div><p class="empty" id="noHit" ${!q.trim() || db.lists.some(l => norm(l.name + ' ' + l.items.map(x => x.t).join(' ')).includes(norm(q.trim()))) ? 'hidden' : ''}>該当するリストがありません。</p>` : `<div class="empty">まだリストがありません。名前をつけて作成してください。</div>`) +
-    `<section class="card share" style="margin-top:28px"><h2>バックアップ</h2>
+    (creating ? `<form class="newlist" data-act="create"><input id="newName" placeholder="新しいリストの名前" maxlength="60" aria-label="新しいリストの名前"><button class="primary" type="submit">作成</button><button type="button" data-act="newcancel">キャンセル</button></form>` : `<div class="newlist"><button type="button" class="primary" data-act="newopen">${ic('plus')}新しいリストを作る</button><button type="button" class="bk-btn" data-act="bktoggle" aria-expanded="${bkOpen}" aria-controls="bk">${ic('save')}バックアップ</button></div>`) +
+    `<section class="card share" id="bk" aria-label="バックアップ" style="margin:0 0 18px" ${bkOpen ? '' : 'hidden'}>
       <p class="muted" style="margin:0">リストはこのブラウザの中にだけ保存されます。</p>
       <div class="row">
         <button type="button" data-act="export" ${db.lists.length?'':'disabled'}>${ic('down2')}ファイルに書き出す</button>
@@ -286,7 +288,9 @@ function renderHome(){
         <button type="button" data-act="backuplink" ${db.lists.length?'':'disabled'}>${ic('link')}復元リンクをコピー</button>
       </div>
       <p class="muted" id="backupInfo" style="margin:0" hidden></p>
-    </section>`;
+    </section>` +
+    (db.lists.length > 1 ? `<div class="search">${ic('search')}<input id="q" type="search" value="${esc(q)}" placeholder="リスト名・動画タイトルで検索" aria-label="リストを検索" autocomplete="off"></div>` : '') +
+    (cards ? `<div class="stack${q ? ' filtering' : ''}">${cards}</div><p class="empty" id="noHit" ${!q.trim() || db.lists.some(l => norm(l.name + ' ' + l.items.map(x => x.t).join(' ')).includes(norm(q.trim()))) ? 'hidden' : ''}>該当するリストがありません。</p>` : `<div class="empty">まだリストがありません。名前をつけて作成してください。</div>`);
 }
 
 function itemHtml(it, i, ro){
@@ -464,6 +468,7 @@ document.addEventListener('click', async e => {
       const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
       a.download = 'video-lists-' + new Date().toISOString().slice(0,10) + '.json'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
       toast('ファイルに書き出しました'); break; }
+    case 'bktoggle': bkOpen = !bkOpen; $('#bk').hidden = !bkOpen; el.setAttribute('aria-expanded', bkOpen); break;
     case 'backuplink': {
       const url = location.href.split('#')[0] + '#b=' + await pack({l:db.lists.map(toShare)});
       let ok = false; try{ await navigator.clipboard.writeText(url); ok = true; }catch(err){}
