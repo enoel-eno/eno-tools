@@ -32,29 +32,41 @@ h1{font-family:var(--font-display);font-weight:800;font-size:clamp(24px,4vw,32px
 header p{margin:4px 0 0;color:var(--muted)}
 .card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:20px}
 .drop{display:grid;place-items:center;gap:6px;text-align:center;padding:36px 16px;border:1.5px dashed var(--line);border-radius:12px;background:var(--soft);cursor:pointer;transition:border-color .15s}
-.drop:hover,.drop.over,.drop:focus-visible{border-color:var(--accent);outline:none}
+.drop:hover,.card.over .drop,.drop:focus-visible{border-color:var(--accent);outline:none}
+.card.over{border-color:var(--accent)}
 .drop b{font-size:16px}
 .drop small{color:var(--muted)}
-.row{display:flex;flex-wrap:wrap;gap:16px 24px;align-items:flex-end}
+.pick{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-bottom:14px}
+.fields{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:16px}
+.acts #saveAs:not(.sub){order:-1}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
 .field{display:flex;flex-direction:column;gap:4px}
-.field label{font-size:13px;font-weight:700;letter-spacing:.06em;color:var(--muted)}
-.field input{width:130px;padding:8px 10px;font:inherit;font-family:var(--font-mono);color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:8px}
+.field label{font-size:12px;color:var(--muted)}
+.field input{width:100%;min-width:0;padding:8px 10px;font:inherit;font-family:var(--font-mono);color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:8px}
 .field input:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
 button{font:inherit;font-weight:700;padding:10px 20px;border-radius:8px;border:1px solid var(--accent);background:var(--accent);color:var(--accent-ink);cursor:pointer}
 button:disabled{opacity:.4;cursor:not-allowed}
 button.sub{background:transparent;color:var(--ink);border-color:var(--line)}
+button.sub:hover:not(:disabled){border-color:var(--accent)}
+button.small{padding:7px 14px;font-size:14px;font-weight:500}
+button.icon{display:inline-grid;place-items:center;width:44px;height:44px;padding:0;border-radius:50%}
+button.icon svg{display:block;width:18px;height:18px}
+.i-stop,.playing .i-play{display:none}.playing .i-stop{display:block}
 button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 canvas{touch-action:pan-y;width:100%;height:120px;display:block;border-radius:8px;background:var(--soft);cursor:pointer}
 .player{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;align-items:center}
 .player .pos{font-family:var(--font-mono);font-size:13px;color:var(--muted);margin-left:auto}
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:14px}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:16px}
+@media (max-width:720px){.fields,.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:520px){.card{padding:16px}.acts button{flex:1 1 auto}}
+@media (pointer:coarse){.field input{font-size:16px}}
 .stats div{background:var(--soft);border-radius:8px;padding:10px 12px}
 .stats span{display:block;font-size:12px;color:var(--muted);letter-spacing:.06em}
 .stats b{font-family:var(--font-mono);font-size:16px}
-.fname{font-family:var(--font-mono);font-size:13px;word-break:break-all;margin:0 0 12px;color:var(--muted)}
-.msg{min-height:1.6em;margin:12px 0 0;font-size:14px}
+.fname{font-size:13px;word-break:break-all;color:var(--muted)}
+.msg{margin:12px 0 0;font-size:14px}
+.msg:empty{display:none}
 .msg.err{color:var(--err)}.msg.ok{color:var(--ok)}
-.note{font-size:13px;color:var(--muted);margin:0}
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -77,50 +89,57 @@ canvas{touch-action:pan-y;width:100%;height:120px;display:block;border-radius:8p
     <p>音楽ファイルの前後の無音部分を切り取ります。</p>
   </header>
 
-  <div class="card">
+  <div class="card" id="card">
     <div class="drop" id="drop" tabindex="0" role="button" aria-label="音楽ファイルを選択">
       <b>ここにファイルをドロップ、またはクリックして選択</b>
-      <small>mp3 / wav に対応。音声はアップロードされず、ブラウザ内だけで処理されます。</small>
+      <small>mp3 / wav（音声は外部に送信されません）</small>
     </div>
     <input type="file" id="file" accept=".mp3,.wav,audio/mpeg,audio/wav,audio/x-wav" hidden>
-  </div>
 
-  <div class="card" id="work" hidden>
-    <p class="fname" id="fname"></p>
-    <div class="row">
-      <div class="field"><label for="buf">バッファ（秒）</label><input id="buf" type="number" min="0" step="0.5" value="2"></div>
-      <div class="field"><label for="thr">無音のしきい値（dB）</label><input id="thr" type="number" max="-10" min="-100" step="1" value="-50"></div>
-    </div>
-    <p class="note" style="margin-top:10px">しきい値より小さい音を無音とみなします。ノイズで無音が検出されない場合は、値を大きく（例: -40）してください。</p>
-    <div style="margin:16px 0 0"><canvas id="wave"></canvas></div>
-    <div class="player">
-      <button class="sub" id="play" type="button">▶ 再生</button>
-      <button class="sub" id="pHead" type="button">開始位置から</button>
-      <button class="sub" id="pTail" type="button">終了の5秒前から</button>
-      <span class="pos" id="pos"></span>
-    </div>
-    <audio id="audio" preload="auto" hidden></audio>
-    <div class="stats">
-      <div><span>元の長さ</span><b id="sOrig">-</b></div>
-      <div><span>切り取り後</span><b id="sNew">-</b></div>
-      <div><span>先頭を削除</span><b id="sHead">-</b></div>
-      <div><span>末尾を削除</span><b id="sTail">-</b></div>
-    </div>
-    <div class="row" style="margin-top:16px">
-      <button id="save" disabled>元のファイルに上書き保存</button>
+    <div id="work" hidden>
+      <div class="pick"><button class="sub small" id="change" type="button">ファイルを変える</button><span class="fname" id="fname"></span></div>
+      <canvas id="wave" role="img" aria-label="波形。両端のつまみで切り取る位置を変えられます"></canvas>
+      <div class="player">
+        <button class="sub icon" id="play" type="button" aria-label="再生">
+          <span class="i-play"><svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="6 3 20 12 6 21 6 3"/></svg></span><span class="i-stop"><svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="5" y="5" rx="1"/></svg></span>
+        </button>
+        <button class="sub small" id="pHead" type="button">開始から</button>
+        <button class="sub small" id="pTail" type="button">終了の5秒前から</button>
+        <span class="pos" id="pos"></span>
+      </div>
+      <audio id="audio" preload="auto" hidden></audio>
+      <div class="fields">
+        <div class="field"><label for="tStart">開始</label><input id="tStart" type="text" autocomplete="off"></div>
+        <div class="field"><label for="tEnd">終了</label><input id="tEnd" type="text" autocomplete="off"></div>
+        <div class="field"><label for="buf">残す余白（秒）</label><input id="buf" type="text" inputmode="decimal" autocomplete="off" value="2"></div>
+        <div class="field"><label for="thr">無音とみなす音量（dB）</label><input id="thr" type="text" autocomplete="off" value="-50"></div>
+      </div>
+      <div class="stats">
+        <div><span>元の長さ</span><b id="sOrig">-</b></div>
+        <div><span>切り取り後</span><b id="sNew">-</b></div>
+        <div><span>先頭を削除</span><b id="sHead">-</b></div>
+        <div><span>末尾を削除</span><b id="sTail">-</b></div>
+      </div>
+      <div class="acts">
+        <button id="save" type="button" disabled>上書き保存</button>
+        <button class="sub" id="saveAs" type="button" disabled>別名で保存</button>
+        <button class="sub" id="undo" type="button" hidden>上書きを取り消す</button>
+      </div>
     </div>
     <p class="msg" id="msg" role="status"></p>
-    <p class="note">Chrome / Edge では同じ名前で直接上書きします。それ以外のブラウザでは、同じファイル名でダウンロードされます。</p>
   </div>
 </div>
 
 <script>
 (() => {
 const $ = id => document.getElementById(id);
-const drop = $('drop'), fileInput = $('file'), work = $('work'), msg = $('msg'), saveBtn = $('save');
+const drop = $('drop'), fileInput = $('file'), work = $('work'), msg = $('msg'), saveBtn = $('save'), saveAsBtn = $('saveAs'), card = $('card');
 const canvas = $('wave');
 const audio = $('audio'); let audioUrl = null;
-let state = null; // {file, handle, bytes, kind, duration, peaks, first, last, start, end}
+let state = null; // {file, handle, bytes, kind, duration, rate, chans, peaks, start, end}
+let undo = null;  // 直前の上書き {handle, file, start, end}
+const CAN_PICK = !!window.showSaveFilePicker;
+if (!CAN_PICK) saveAsBtn.textContent = '保存する';
 
 const fmt = s => { const m = Math.floor(s / 60); return m + ':' + (s % 60).toFixed(2).padStart(5, '0'); };
 const say = (t, cls = '') => { msg.textContent = t; msg.className = 'msg ' + cls; };
@@ -128,14 +147,18 @@ const say = (t, cls = '') => { msg.textContent = t; msg.className = 'msg ' + cls
 drop.addEventListener('click', openPicker);
 drop.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openPicker(); } });
 fileInput.addEventListener('change', () => { if (fileInput.files[0]) load(fileInput.files[0], null); fileInput.value = ''; });
-['dragenter', 'dragover'].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.add('over'); }));
-['dragleave', 'drop'].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.remove('over'); }));
-drop.addEventListener('drop', async e => {
-  const item = e.dataTransfer.items && e.dataTransfer.items[0];
+$('change').addEventListener('click', openPicker);
+// 枠の外に落としてもページから離れないよう、画面全体で受け取る
+['dragenter', 'dragover'].forEach(t => document.addEventListener(t, e => { e.preventDefault(); card.classList.add('over'); }));
+document.addEventListener('dragleave', e => { if (!e.relatedTarget) card.classList.remove('over'); });
+document.addEventListener('drop', async e => {
+  e.preventDefault(); card.classList.remove('over');
+  const item = [...e.dataTransfer.items].find(i => i.kind === 'file'), plain = e.dataTransfer.files[0];
   let handle = null;
   if (item && item.getAsFileSystemHandle) { try { handle = await item.getAsFileSystemHandle(); } catch {} }
-  const file = handle && handle.kind === 'file' ? await handle.getFile() : e.dataTransfer.files[0];
-  if (file) load(file, handle && handle.kind === 'file' ? handle : null);
+  if (handle && handle.kind !== 'file') { say('フォルダは読み込めません。ファイルを選んでください。', 'err'); return; }
+  const file = handle ? await handle.getFile() : plain;
+  if (file) load(file, handle);
 });
 
 async function openPicker() {
@@ -149,42 +172,47 @@ async function openPicker() {
   } else fileInput.click();
 }
 
-async function load(file, handle) {
-  work.hidden = false;
-  saveBtn.disabled = true;
-  $('fname').textContent = file.name;
-  const ext = file.name.split('.').pop().toLowerCase();
-  const kind = ext === 'mp3' ? 'mp3' : ext === 'wav' ? 'wav' : null;
-  if (!kind) { state = null; say('mp3 または wav ファイルを選んでください。', 'err'); return; }
+let loading = 0;
+async function load(file, handle, range) { // 読み込めなかったときは、前の曲をそのまま残す
+  const id = ++loading, ext = file.name.split('.').pop().toLowerCase();
+  const kind = ext === 'mp3' || ext === 'wav' ? ext : null;
+  if (!kind) { say(`「${file.name}」は読み込めません。mp3 か wav を選んでください。`, 'err'); return false; }
   say('解析中…');
   try {
     const bytes = new Uint8Array(await file.arrayBuffer());
     const ctx = new (window.AudioContext || window.webkitAudioContext)();
-    const buf = await ctx.decodeAudioData(bytes.slice().buffer);
-    ctx.close();
+    let buf; try { buf = await ctx.decodeAudioData(bytes.slice().buffer); } finally { ctx.close(); }
+    if (id !== loading) return false; // 途中で別のファイルが選ばれた
     const chans = Array.from({ length: buf.numberOfChannels }, (_, i) => buf.getChannelData(i));
-    const n = buf.length, B = 1000, per = Math.max(1, Math.floor(n / B));
+    const n = buf.length, B = 1000;
     const peaks = new Float32Array(B);
     for (const c of chans) for (let b = 0; b < B; b++) {
-      let m = 0; const e = Math.min(n, (b + 1) * per);
-      for (let i = b * per; i < e; i++) { const v = Math.abs(c[i]); if (v > m) m = v; }
+      let m = 0; const e = Math.floor((b + 1) * n / B);
+      for (let i = Math.floor(b * n / B); i < e; i++) { const v = Math.abs(c[i]); if (v > m) m = v; }
       if (m > peaks[b]) peaks[b] = m;
     }
-    state = { file, handle, bytes, kind, duration: buf.duration, rate: buf.sampleRate, chans, peaks };
     audio.pause();
+    state = { file, handle, bytes, kind, duration: buf.duration, rate: buf.sampleRate, chans, peaks };
     if (audioUrl) URL.revokeObjectURL(audioUrl);
     audioUrl = URL.createObjectURL(file);
     audio.src = audioUrl;
-    recompute();
+    undo = null;
+    $('fname').textContent = file.name;
+    drop.hidden = true; work.hidden = false;
+    // 上書きできるときは上書きを、できないときはもう一方を主なボタンにする
+    saveBtn.classList.toggle('sub', !handle); saveAsBtn.classList.toggle('sub', !!handle);
+    if (range) { state.start = range.start; state.end = range.end; refresh(); say(''); } else recompute();
+    return true;
   } catch (e) {
-    state = null; say('読み込めませんでした: ' + e.message, 'err');
+    if (id === loading) say(`「${file.name}」を読み込めませんでした。ファイルが壊れているか、対応していない形式です。`, 'err');
+    return false;
   }
 }
 
+const auto = { buf: 2, thr: -50 }; // 残す余白（秒）と、無音とみなす音量（dB）
 function recompute() {
   if (!state) return;
-  const thr = Math.pow(10, (parseFloat($('thr').value) || -50) / 20);
-  const buffer = Math.max(0, parseFloat($('buf').value) || 0);
+  const thr = Math.pow(10, auto.thr / 20), buffer = auto.buf;
   const { chans, rate, duration } = state;
   const n = chans[0].length;
   let first = -1, last = -1;
@@ -192,27 +220,32 @@ function recompute() {
   for (let i = n - 1; i >= 0 && last < 0; i--) for (const c of chans) if (Math.abs(c[i]) > thr) { last = i; break; }
   if (first < 0) {
     state.start = 0; state.end = duration; refresh();
-    say('しきい値を超える音が見つかりませんでした。スライダーで手動調整もできます。', 'err'); return;
+    say('音が見つかりませんでした。開始と終了を自分で決めることもできます。', 'err'); return;
   }
   state.start = Math.max(0, first / rate - buffer);
   state.end = Math.min(duration, (last + 1) / rate + buffer);
   refresh();
-  say(isCutting() ? '' : '切り取れる無音部分がありません（バッファ内に収まっています）。');
+  // 無音はあるのに余白より短くて切らないときは、その理由を出す
+  const quiet = [['先頭', first / rate], ['末尾', duration - (last + 1) / rate]].filter(([, t]) => t > 0.05);
+  const kept = quiet.filter(([, t]) => t <= buffer).map(([n, t]) => `${n}の無音は${t.toFixed(1)}秒`);
+  say(kept.length ? `${kept.join('、')}で、残す余白（${buffer}秒）より短いため切り取りません。`
+    : isCutting() ? '' : '切り取れる無音がありません。雑音が入っている曲は「無音とみなす音量」を -40 などに上げてください。');
 }
 
 const isCutting = () => state.start > 0.01 || state.end < state.duration - 0.01;
 function refresh() {
-  saveBtn.disabled = !isCutting();
+  saveBtn.disabled = saveAsBtn.disabled = !isCutting();
+  $('undo').hidden = !undo;
   draw(); stats();
 }
 /* 波形上のハンドルをドラッグして切り取り位置を調整 */
-const HIT = 12;
+const hit = e => e.pointerType === 'touch' ? 24 : 12;
 let drag = null;
 const xOf = t => t / state.duration * canvas.clientWidth;
 function hitHandle(e) {
   const x = e.clientX - canvas.getBoundingClientRect().left;
   const ds = Math.abs(x - xOf(state.start)), de = Math.abs(x - xOf(state.end));
-  if (Math.min(ds, de) > HIT) return null;
+  if (Math.min(ds, de) > hit(e)) return null;
   return ds <= de ? 's' : 'e';
 }
 canvas.addEventListener('pointerdown', e => {
@@ -233,20 +266,49 @@ const endDrag = () => { drag = null; };
 canvas.addEventListener('pointerup', endDrag);
 canvas.addEventListener('pointercancel', endDrag);
 
+/* 開始と終了を数字で決める（1:23.45 でも 83.45 でもよい） */
+const readTime = v => {
+  const p = v.normalize('NFKC').replace(/[^\d:.]/g, '').split(':');
+  if (!p.join('') || p.length > 3) return NaN;
+  return p.reduce((t, x) => t * 60 + (parseFloat(x) || 0), 0);
+};
+for (const [id, k] of [['tStart', 'start'], ['tEnd', 'end']]) {
+  const f = $(id);
+  const put = t => {
+    if (!state || isNaN(t)) return;
+    const old = state[k];
+    state[k] = k === 'start' ? Math.max(0, Math.min(t, state.end - 0.1)) : Math.min(state.duration, Math.max(t, state.start + 0.1));
+    if (state[k] !== old) { refresh(); say(''); }
+  };
+  const commit = () => { if (!state) return; if (f.value !== fmt(state[k])) put(readTime(f.value)); f.value = fmt(state[k]); };
+  f.addEventListener('change', commit);
+  f.addEventListener('blur', commit);
+  f.addEventListener('focus', () => f.select());
+  f.addEventListener('keydown', e => {
+    if (e.isComposing) return;
+    const d = e.key === 'ArrowUp' ? 1 : e.key === 'ArrowDown' ? -1 : 0;
+    if (e.key === 'Enter') { commit(); f.select(); }
+    else if (d) { e.preventDefault(); commit(); put(state[k] + d * (e.shiftKey ? 1 : 0.1)); f.value = fmt(state[k]); }
+  });
+}
+
 /* ---------- 再生 ---------- */
 function playFrom(t) {
   if (!state) return;
   audio.currentTime = Math.min(Math.max(t, state.start), state.end - 0.05);
-  audio.play(); tick();
+  audio.play().catch(() => {}); loop();
 }
+let raf = 0;
+const loop = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(tick); }; // 何度押しても1つだけ動かす
 function tick() {
   if (!state) return;
   if (!audio.paused && audio.currentTime >= state.end) { audio.pause(); audio.currentTime = state.start; }
   draw();
-  if (!audio.paused) requestAnimationFrame(tick);
+  if (!audio.paused) loop();
 }
-audio.addEventListener('pause', () => { $('play').textContent = '▶ 再生'; if (state) draw(); });
-audio.addEventListener('play', () => { $('play').textContent = '■ 停止'; });
+const playUi = on => { $('play').classList.toggle('playing', on); $('play').setAttribute('aria-label', on ? '停止' : '再生'); };
+audio.addEventListener('pause', () => { playUi(false); if (state) draw(); });
+audio.addEventListener('play', () => { playUi(true); });
 $('play').addEventListener('click', () => {
   if (!state) return;
   if (!audio.paused) { audio.pause(); return; }
@@ -267,6 +329,7 @@ function stats() {
   $('sNew').textContent = fmt(end - start);
   $('sHead').textContent = fmt(start);
   $('sTail').textContent = fmt(duration - end);
+  for (const [id, v] of [['tStart', start], ['tEnd', end]]) if (document.activeElement !== $(id)) $(id).value = fmt(v);
 }
 
 function draw() {
@@ -286,12 +349,13 @@ function draw() {
   g.fillRect(end / duration * w, 0, w - end / duration * w, h);
   const hc = cs.getPropertyValue('--err');
   g.fillStyle = hc;
-  for (const x of [start / duration * w, end / duration * w]) {
+  const grip = [start / duration * w, end / duration * w].map(x => Math.max(5, Math.min(w - 5, x))); // 端でもつまみが欠けないように
+  for (const x of grip) {
     g.fillRect(Math.round(x) - 1, 0, 2, h);
     g.fillRect(Math.round(x) - 5, h / 2 - 14, 10, 28);
   }
   g.fillStyle = cs.getPropertyValue('--surface');
-  for (const x of [start / duration * w, end / duration * w]) g.fillRect(Math.round(x) - 0.5, h / 2 - 8, 1, 16);
+  for (const x of grip) g.fillRect(Math.round(x) - 0.5, h / 2 - 8, 1, 16);
   const t = audio.currentTime;
   if (t > 0) {
     g.fillStyle = cs.getPropertyValue('--ok');
@@ -300,8 +364,27 @@ function draw() {
   $('pos').textContent = fmt(t) + ' / ' + fmt(duration);
 }
 window.addEventListener('resize', () => state && draw());
-$('buf').addEventListener('input', recompute);
-$('thr').addEventListener('input', recompute);
+/* 全角（ー４０ など）でも受け付ける。音量は 40 と打っても -40 とみなす */
+const readNum = v => parseFloat(v.normalize('NFKC').replace(/[ー−‐‑–—―]/g, '-').replace(/。/g, '.').replace(/[^\d.-]/g, ''));
+for (const [id, step, fix] of [['buf', 0.5, v => Math.max(0, v)], ['thr', 1, v => Math.max(-100, -Math.abs(v))]]) {
+  const f = $(id), show = () => { f.value = String(auto[id]); };
+  const apply = (v, force) => {
+    if (isNaN(v)) return;
+    v = +fix(v).toFixed(2) || 0;
+    if (v === auto[id] && !force) return;
+    auto[id] = v; recompute();
+  };
+  f.addEventListener('input', e => { if (!e.isComposing) apply(readNum(f.value), true); });
+  f.addEventListener('compositionend', () => apply(readNum(f.value), true));
+  f.addEventListener('blur', () => { apply(readNum(f.value)); show(); });
+  f.addEventListener('focus', () => f.select());
+  f.addEventListener('keydown', e => {
+    if (e.isComposing) return;
+    const d = e.key === 'ArrowUp' ? 1 : e.key === 'ArrowDown' ? -1 : 0;
+    if (e.key === 'Enter') { apply(readNum(f.value), true); show(); f.select(); } // 手で動かしたあとでも、ここで計算し直せる
+    else if (d) { e.preventDefault(); apply(Math.min(id === 'thr' ? 0 : Infinity, auto[id] + d * step), true); show(); }
+  });
+}
 
 /* ---------- 切り出し ---------- */
 function trimMp3(b, start, end) {
@@ -327,19 +410,49 @@ function trimMp3(b, start, end) {
   }
   if (!frames.length) throw new Error('mp3 のフレームを解析できませんでした。');
   const tail = b.subarray(p); // ID3v1 など
-  // 先頭の Xing/Info フレームは長さ情報が狂うので除く
-  const f0 = frames[0], hdr = String.fromCharCode(...b.subarray(f0[0] + 4, f0[0] + 4 + 40));
-  const audio = /Xing|Info/.test(hdr) ? frames.slice(1) : frames;
+  // 先頭の Xing/Info は長さの情報なので、曲には数えない
+  const f0 = frames[0], at0 = f0[0], side = (v, m) => v === 3 ? (m === 3 ? 17 : 32) : (m === 3 ? 9 : 17);
+  const ver = (b[at0 + 1] >> 3) & 3, tagAt = at0 + 4 + side(ver, b[at0 + 3] >> 6);
+  const tagged = /^(Xing|Info)$/.test(String.fromCharCode(...b.subarray(tagAt, tagAt + 4)));
+  const audio = tagged ? frames.slice(1) : frames;
+  if (!audio.length) throw new Error('音の部分が見つかりませんでした。');
+  let lead = 0; // 再生時に飛ばされる先頭の余白（LAME の情報から）
+  if (tagged) {
+    const fl = b[tagAt + 7], x = tagAt + 8 + (fl & 1 ? 4 : 0) + (fl & 2 ? 4 : 0) + (fl & 4 ? 100 : 0) + (fl & 8 ? 4 : 0);
+    if (/^(LAME|Lavc|Lavf)/.test(String.fromCharCode(...b.subarray(x, x + 4)))) lead = ((b[x + 21] << 4 | b[x + 22] >> 4) + 529) / rate;
+  }
   const dur = spf / rate;
-  const a = Math.max(0, Math.floor(start / dur) - 2); // bit reservoir 対策で2フレーム前から
-  const z = Math.min(audio.length, Math.ceil(end / dur));
+  const a = Math.min(audio.length - 1, Math.max(0, Math.floor((start + lead) / dur) - 2)); // bit reservoir 対策で2フレーム前から
+  const z = Math.max(a + 1, Math.min(audio.length, Math.ceil((end + lead) / dur)));
   const sel = audio.slice(a, z);
-  const total = head.length + sel.reduce((s, f) => s + f[1], 0) + tail.length;
+  const info = lengthFrame(sel);
+  const total = head.length + info.length + sel.reduce((s, f) => s + f[1], 0) + tail.length;
   const out = new Uint8Array(total); let o = 0;
   out.set(head, o); o += head.length;
+  out.set(info, o); o += info.length;
   for (const [off, len] of sel) { out.set(b.subarray(off, off + len), o); o += len; }
   out.set(tail, o);
   return out;
+
+  // 切り取り後の長さを書いた先頭フレーム。無いと、音質が途中で変わる mp3 で長さやシーク位置がずれる
+  function lengthFrame(list) {
+    const h = b.subarray(list[0][0], list[0][0] + 4), v = (h[1] >> 3) & 3, off = 4 + side(v, h[3] >> 6);
+    const size = i => Math.floor((v === 3 ? 144000 : 72000) * (v === 3 ? BR1 : BR2)[i] / rate);
+    let bi = 1; while (bi < 14 && size(bi) < off + 116) bi++;
+    const f = new Uint8Array(size(bi)), dv = new DataView(f.buffer);
+    f.set([0xFF, h[1] | 1, bi << 4 | (h[2] & 0x0C), h[3]]);
+    const vbr = list.some(([p]) => b[p + 2] >> 4 !== h[2] >> 4);
+    f.set([...(vbr ? 'Xing' : 'Info')].map(c => c.charCodeAt(0)), off);
+    dv.setUint32(off + 4, 7); // フレーム数・バイト数・目次あり
+    const bytes = f.length + list.reduce((s, x) => s + x[1], 0);
+    dv.setUint32(off + 8, list.length); dv.setUint32(off + 12, bytes);
+    let pos = f.length, k = 0;
+    for (let i = 0; i < 100; i++) {
+      const to = Math.floor(i * list.length / 100); while (k < to) pos += list[k++][1];
+      f[off + 16 + i] = Math.min(255, Math.floor(pos / bytes * 256));
+    }
+    return f;
+  }
 }
 
 function trimWav(b, start, end) {
@@ -368,32 +481,52 @@ function trimWav(b, start, end) {
   return out;
 }
 
-saveBtn.addEventListener('click', async () => {
-  if (!state) return;
-  saveBtn.disabled = true; say('保存中…');
-  try {
-    const { file, handle, bytes, kind, start, end } = state;
-    const out = (kind === 'mp3' ? trimMp3 : trimWav)(bytes, start, end);
-    let wrote = false;
-    if (handle) {
-      try {
-        if ((await handle.queryPermission({ mode: 'readwrite' })) !== 'granted' &&
-            (await handle.requestPermission({ mode: 'readwrite' })) !== 'granted') throw new Error('書き込みが許可されませんでした。');
-        const w = await handle.createWritable(); await w.write(out); await w.close(); wrote = true;
-      } catch (e) { say('上書きできなかったため、ダウンロードに切り替えます。(' + e.message + ')', 'err'); }
-    }
-    if (!wrote) {
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(new Blob([out], { type: file.type || (kind === 'mp3' ? 'audio/mpeg' : 'audio/wav') }));
-      a.download = file.name; document.body.appendChild(a); a.click(); a.remove();
-      setTimeout(() => URL.revokeObjectURL(a.href), 10000);
-    }
-    // 以降の再編集に備えて、保存後の内容を読み込み直す
-    const saved = new File([out], file.name, { type: file.type, lastModified: Date.now() });
-    await load(saved, wrote ? handle : null);
-    say(wrote ? `「${file.name}」を上書き保存しました。` : `「${file.name}」をダウンロードしました。`, 'ok');
-  } catch (e) { say('保存に失敗しました: ' + e.message, 'err'); saveBtn.disabled = false; }
-});
+const trimmed = () => (state.kind === 'mp3' ? trimMp3 : trimWav)(state.bytes, state.start, state.end);
+const mime = () => state.file.type || (state.kind === 'mp3' ? 'audio/mpeg' : 'audio/wav');
+async function write(handle, data) {
+  if (handle.queryPermission && (await handle.queryPermission({ mode: 'readwrite' })) !== 'granted' &&
+      (await handle.requestPermission({ mode: 'readwrite' })) !== 'granted') throw new Error('書き込みが許可されませんでした。');
+  const w = await handle.createWritable(); await w.write(data); await w.close();
+}
+async function busy(job) {
+  const all = [saveAsBtn, saveBtn, $('undo'), $('change')];
+  all.forEach(b => b.disabled = true);
+  try { await job(); }
+  catch (e) { say(e.name === 'AbortError' ? '' : '保存できませんでした。' + e.message, 'err'); }
+  finally { all.forEach(b => b.disabled = false); refresh(); }
+}
+
+saveAsBtn.addEventListener('click', () => state && busy(async () => {
+  const name = state.file.name.replace(/(\.[^.]+)$/, '_cut$1'), type = mime(), ext = '.' + state.kind;
+  if (CAN_PICK) {
+    const h = await window.showSaveFilePicker({ suggestedName: name, types: [{ description: '音楽ファイル', accept: { [state.kind === 'mp3' ? 'audio/mpeg' : 'audio/wav']: [ext] } }] });
+    await write(h, trimmed());
+    say(`「${h.name}」に保存しました。`, 'ok');
+  } else {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([trimmed()], { type }));
+    a.download = name; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+    say(`「${name}」をダウンロードしました。`, 'ok');
+  }
+}));
+
+saveBtn.addEventListener('click', () => state && (!state.handle ? say('このブラウザでは元のファイルに上書きできません。パソコンの Chrome か Edge で開くと使えます。', 'err') : busy(async () => {
+  const { file, handle, bytes, start, end } = state, out = trimmed(), type = mime();
+  await write(handle, out);
+  const back = { handle, start, end, file: new File([bytes], file.name, { type }) };
+  // 続けて編集できるように、保存後の内容を読み込み直す
+  await load(new File([out], file.name, { type }), handle);
+  undo = back;
+  say(`「${file.name}」に上書き保存しました。`, 'ok');
+})));
+
+$('undo').addEventListener('click', () => undo && busy(async () => {
+  const { handle, file, start, end } = undo;
+  await write(handle, file);
+  await load(file, handle, { start, end });
+  say(`「${file.name}」を元の内容に戻しました。`, 'ok');
+}));
 })();
 </script>
 </body>
