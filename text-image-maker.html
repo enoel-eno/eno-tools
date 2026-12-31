@@ -33,30 +33,50 @@ header p{margin:0; color:var(--muted)}
   .preview{order:-1; flex:1 1 100%; z-index:5; background:var(--bg); padding-block:8px; gap:8px; box-shadow:0 1px 0 var(--line)}
   .preview .stage{height:min(30vh, 260px)}
   .preview canvas{max-height:calc(min(30vh, 260px) - 24px)}
-  .preview .bar small{display:none}
-  .preview .bar{justify-content:flex-end}
+  .controls .tabs{top:calc(var(--bar) + var(--pv-h, 0px))}   /* プレビューのすぐ下に留める */
+  .status:empty{display:none}
 }
 fieldset{border:0; margin:0; padding:0; display:flex; flex-direction:column; gap:10px; min-width:0}
-.sec{border-top:1px solid var(--line); padding-top:4px}
-.sec:first-child{border-top:0; padding-top:0}
-.sec > summary{list-style:none; display:flex; align-items:center; justify-content:space-between; gap:8px; min-height:44px; cursor:pointer; font-size:13px; font-weight:700; letter-spacing:.12em; color:var(--fg); border-radius:6px}
-.sec > summary::-webkit-details-marker{display:none}
-.sec > summary::after{content:""; width:8px; height:8px; border-right:1.5px solid var(--muted); border-bottom:1.5px solid var(--muted); margin-right:4px; transform:rotate(45deg); transition:transform .15s}
-.sec:not([open]) > summary::after{transform:rotate(-45deg)}
-.sec > summary:focus-visible{outline:2px solid var(--accent); outline-offset:2px}
-.sec > fieldset{padding-bottom:14px}
+[hidden]{display:none!important}
+.tabs{display:flex; gap:4px; padding:4px 0 6px; position:sticky; top:var(--bar); background:var(--panel); z-index:2}
+.tabs button{flex:1; white-space:nowrap; padding-inline:2px; min-height:44px; font:inherit; font-size:14px; font-weight:700; color:var(--muted); background:transparent; border:0; border-bottom:2px solid var(--line); cursor:pointer}
+.tabs button[aria-selected="true"]{color:var(--fg); border-bottom-color:var(--accent)}
+[role=tabpanel]{display:flex; flex-direction:column; gap:12px; padding:8px 0 14px}
+.sub-ctl{display:flex; flex-direction:column; gap:10px; padding-bottom:4px}
+/* オンオフと色を1行に置く */
+.opt{display:flex; align-items:center; gap:6px; min-height:44px}
+.opt > label{flex:1; font-size:14px; color:var(--fg); min-height:44px; justify-content:center; cursor:pointer}
+.opt + .opt, .sub-ctl + .opt, .opt + .opt-end, .sub-ctl + .opt-end{border-top:1px solid var(--line)}
+.opt-end{display:flex; flex-direction:column; gap:10px; padding-top:12px}
+[role=tabpanel].tight{gap:0}
+/* フォントの一覧。入力した文字をそのフォントで見せる */
+.fonts{display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:8px}
+.fonts button{display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; min-width:0; min-height:62px; padding:6px 8px; border:1px solid var(--line); border-radius:8px; background:var(--bg); color:var(--fg); cursor:pointer}
+.fonts button:hover{border-color:var(--accent)}
+.fonts button[aria-pressed="true"]{border-color:var(--accent); box-shadow:inset 0 0 0 1px var(--accent)}
+.fonts b{max-width:100%; overflow:hidden; white-space:nowrap; font-size:20px; line-height:1.5}
+.fonts small{max-width:100%; overflow:hidden; white-space:nowrap; font:500 11px/1.4 var(--f-ui); color:var(--muted)}
 .row{display:flex; gap:10px}
 .row > label{flex:1 1 0; min-width:0}
 label{display:flex; flex-direction:column; gap:4px; font-size:12px; color:var(--muted)}
-label.inline{flex-direction:row; align-items:center; justify-content:space-between; gap:10px}
-textarea, select{font:inherit; font-size:14px; color:var(--fg); background:var(--bg); border:1px solid var(--line); border-radius:6px; padding:8px 10px; min-height:40px; width:100%}
+label:has(> span){display:grid; grid-template-columns:minmax(0, 1fr) auto; gap:4px 8px}   /* 数値は項目名と同じ行の右端 */
+label > span{font-variant-numeric:tabular-nums; color:var(--fg)}
+label:has(> span) > input{grid-column:1/-1}
+textarea{font:inherit; font-size:14px; color:var(--fg); background:var(--bg); border:1px solid var(--line); border-radius:6px; padding:8px 10px; min-height:40px; width:100%}
 textarea{resize:vertical; min-height:84px; line-height:1.5}
-textarea:focus-visible, select:focus-visible, button:focus-visible, input:focus-visible{outline:2px solid var(--accent); outline-offset:2px}
+textarea:focus-visible, button:focus-visible, input:focus-visible{outline:2px solid var(--accent); outline-offset:2px}
 input[type=range]{width:100%; accent-color:var(--accent)}
-input[type=color]{width:56px; height:36px; padding:2px; border:1px solid var(--line); border-radius:6px; background:var(--bg); cursor:pointer}
-input[type=checkbox]{width:18px; height:18px; accent-color:var(--accent)}
+input[type=color]{flex:none; width:40px; height:44px; padding:8px; border:0; background:transparent; cursor:pointer; appearance:none; -webkit-appearance:none}
+input[type=color]::-webkit-color-swatch-wrapper{padding:0}
+input[type=color]::-webkit-color-swatch{box-sizing:border-box; height:24px; margin-block:2px; border:1px solid var(--muted); border-radius:50%}
+input[type=color]::-moz-color-swatch{box-sizing:border-box; height:24px; border:1px solid var(--muted); border-radius:50%}
+input[type=color]:hover::-webkit-color-swatch{border-color:var(--accent)}
+input[type=checkbox]{flex:none; width:20px; height:20px; margin:0 10px; accent-color:var(--accent); cursor:pointer}
 .seg{display:flex; flex-wrap:wrap; border:1px solid var(--line); border-radius:8px; overflow:hidden}
 .seg button{flex:1 1 20%; min-height:40px; border:0; background:var(--bg); color:var(--fg); font:inherit; font-size:13px; cursor:pointer}
+.seg button{display:inline-flex; align-items:center; justify-content:center}
+.row > .seg{flex:1 1 0; min-width:0; flex-wrap:nowrap}
+#alignSeg.v svg{transform:rotate(90deg)}
 .seg button + button{border-left:1px solid var(--line)}
 .seg button[aria-pressed="true"]{background:var(--fg); color:var(--bg)}
 .stage{display:flex; align-items:center; justify-content:center; overflow:hidden; min-height:240px; background:repeating-conic-gradient(var(--line) 0 25%, transparent 0 50%) 0 0/16px 16px; border-radius:8px; border:1px solid var(--line); padding:12px}
@@ -64,7 +84,40 @@ input[type=checkbox]{width:18px; height:18px; accent-color:var(--accent)}
 .stage.dark{background:#111}
 canvas{display:block; max-width:100%; max-height:calc(100vh - 268px); min-height:0; width:auto; height:auto; object-fit:contain; margin:auto; box-shadow:0 0 0 1px rgba(128,128,128,.25)}
 .bar{display:flex; flex-wrap:wrap; gap:10px; align-items:center; justify-content:space-between}
-.bar small{color:var(--muted)}
+.bar small{color:var(--muted); font-variant-numeric:tabular-nums}
+.view-ctl{display:flex; align-items:center; gap:2px}
+.view-ctl button{display:grid; place-items:center; width:36px; height:40px; padding:0; border:0; background:transparent; cursor:pointer}
+.view-ctl i{width:24px; height:24px; border-radius:50%; border:1px solid var(--muted)}
+.view-ctl button:hover i{border-color:var(--accent)}
+.view-ctl button[aria-pressed="true"] i{outline:2px solid var(--accent); outline-offset:2px}
+.view-ctl [data-v=check] i{background:repeating-conic-gradient(#c9ced4 0 25%, #fff 0 50%) 0 0/10px 10px}
+.view-ctl [data-v=light] i{background:#fff}
+.view-ctl [data-v=dark] i{background:#111}
+.view-ctl small{margin-left:8px; white-space:nowrap}
+.bar .btns .btn{display:inline-flex; align-items:center; justify-content:center; gap:8px}
+.bar .btn.ghost{padding:0 14px; font-size:14px; letter-spacing:.02em}
+.bar .btns.acts{position:relative; margin-left:auto}
+.menu{display:flex; gap:8px}
+.btns.acts{gap:8px}
+.bar .btns.acts #menuBtn{display:none}
+/* プレビューの幅が狭いときはアイコンだけにし、もっと狭いときは全部を「…」にまとめる */
+.preview{container-type:inline-size}
+@container (min-width:481px) and (max-width:739px){
+  .bar{flex-wrap:nowrap}
+  .menu .btn span{display:none}
+  .menu .btn:has(span){width:44px; padding:0}
+}
+@container (max-width:580px){
+  .bar small{display:none}
+}
+@container (max-width:480px){
+  .bar{flex-wrap:nowrap}
+  .bar .btns.acts #menuBtn{display:inline-flex; width:44px; padding:0}
+  .menu{display:none; position:absolute; right:0; top:calc(100% + 6px); z-index:10; width:200px; padding:8px; flex-direction:column; gap:6px; background:var(--panel); border:1px solid var(--accent); border-radius:10px}
+  .menu.open{display:flex}
+  .bar .menu .btn{justify-content:flex-start}
+  .bar .menu #save{order:-1; justify-content:center}
+}
 .btns{display:flex; flex-wrap:wrap; gap:10px}
 .btn{min-height:44px; padding:0 22px; border-radius:8px; border:0; background:var(--accent); color:var(--accent-fg); font:inherit; font-weight:700; font-size:15px; letter-spacing:.06em; cursor:pointer}
 .btn:disabled{opacity:.45; cursor:not-allowed}
@@ -81,7 +134,6 @@ canvas{display:block; max-width:100%; max-height:calc(100vh - 268px); min-height
 .actual .view.light{background:#fff}
 .actual .view.dark{background:#111}
 .actual .view img{display:block; max-width:none; margin:auto}
-.sub{font-size:12px; color:var(--muted); margin:0}
 .status{min-height:1.6em; color:var(--muted); font-size:13px; margin:0}
 @media (prefers-reduced-motion: reduce){ *{transition:none!important} }
 </style>
@@ -106,108 +158,103 @@ canvas{display:block; max-width:100%; max-height:calc(100vh - 268px); min-height
 
   <div class="grid">
     <form class="controls" id="form" autocomplete="off" onsubmit="return false">
-      <details class="sec" open>
-        <summary>文字</summary>
-        <fieldset aria-label="文字">
-          <label for="text">テキスト（改行できます）
-            <textarea id="text" spellcheck="false" placeholder="ここにテキストを入力"></textarea>
-          </label>
-          <label for="font">フォント
-            <select id="font"></select>
-          </label>
+      <div class="tabs" role="tablist" aria-label="設定の種類">
+        <button type="button" role="tab" id="tab-text" aria-controls="panel-text" aria-selected="true">文字</button>
+        <button type="button" role="tab" id="tab-deco" aria-controls="panel-deco" aria-selected="false" tabindex="-1">飾り</button>
+        <button type="button" role="tab" id="tab-back" aria-controls="panel-back" aria-selected="false" tabindex="-1">背景</button>
+      </div>
+
+      <div role="tabpanel" id="panel-text" aria-labelledby="tab-text">
+        <textarea id="text" spellcheck="false" aria-label="テキスト" placeholder="ここにテキストを入力"></textarea>
+        <div class="row">
           <div class="seg" role="group" aria-label="書字方向" id="dirSeg">
             <button type="button" data-v="h">横書き</button>
             <button type="button" data-v="v">縦書き</button>
           </div>
           <div class="seg" role="group" aria-label="揃え" id="alignSeg">
-            <button type="button" data-v="left">左</button>
-            <button type="button" data-v="center">中央</button>
-            <button type="button" data-v="right">右</button>
+            <button type="button" data-v="left"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 6H3"/><path d="M15 12H3"/><path d="M17 18H3"/></svg></button>
+            <button type="button" data-v="center"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 6H3"/><path d="M17 12H7"/><path d="M19 18H5"/></svg></button>
+            <button type="button" data-v="right"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 6H3"/><path d="M21 12H9"/><path d="M21 18H7"/></svg></button>
           </div>
-          <label for="size">大きさ <span id="sizeVal"></span>
-            <input type="range" id="size" min="16" max="400" step="1">
+        </div>
+        <label for="size">大きさ <span id="sizeVal"></span>
+          <input type="range" id="size" min="16" max="400" step="1">
+        </label>
+        <div class="row">
+          <label for="ls">字間 <span id="lsVal"></span>
+            <input type="range" id="ls" min="-20" max="100" step="1">
           </label>
-          <div class="row">
-            <label for="ls">字間 <span id="lsVal"></span>
-              <input type="range" id="ls" min="-20" max="100" step="1">
-            </label>
-            <label for="lh">行間 <span id="lhVal"></span>
-              <input type="range" id="lh" min="80" max="250" step="5">
-            </label>
-          </div>
-        </fieldset>
-      </details>
+          <label for="lh">行間 <span id="lhVal"></span>
+            <input type="range" id="lh" min="80" max="250" step="5">
+          </label>
+        </div>
+        <div class="fonts" id="fonts" role="group" aria-label="フォント"></div>
+      </div>
 
-      <details class="sec" open>
-        <summary>色・フチ・影</summary>
-        <fieldset aria-label="色・フチ・影">
-          <label class="inline" for="fill">文字色 <input type="color" id="fill"></label>
-          <label class="inline" for="strokeOn">フチをつける <input type="checkbox" id="strokeOn"></label>
-          <label for="stroke">フチの太さ <span id="strokeVal"></span>
+      <div role="tabpanel" class="tight" id="panel-deco" aria-labelledby="tab-deco" hidden>
+        <div class="opt"><label for="fill">文字の色</label><input type="color" id="fill"></div>
+        <div class="opt"><label for="strokeOn">フチ</label><input type="color" id="strokeColor" aria-label="フチの色" data-on="strokeOn"><input type="checkbox" id="strokeOn"></div>
+        <div class="sub-ctl" data-on="strokeOn">
+          <label for="stroke">太さ <span id="strokeVal"></span>
             <input type="range" id="stroke" min="1" max="60" step="1">
           </label>
-          <label class="inline" for="strokeColor">フチの色 <input type="color" id="strokeColor"></label>
-          <label class="inline" for="shadowOn">影をつける <input type="checkbox" id="shadowOn"></label>
-          <label for="shadowBlur">影のぼかし <span id="shadowBlurVal"></span>
+        </div>
+        <div class="opt"><label for="shadowOn">影</label><input type="color" id="shadowColor" aria-label="影の色" data-on="shadowOn"><input type="checkbox" id="shadowOn"></div>
+        <div class="sub-ctl" data-on="shadowOn">
+          <label for="shadowBlur">ぼかし <span id="shadowBlurVal"></span>
             <input type="range" id="shadowBlur" min="0" max="40" step="1">
           </label>
           <div class="row">
-            <label for="shadowX">影の左右 <span id="shadowXVal"></span>
+            <label for="shadowX">左右 <span id="shadowXVal"></span>
               <input type="range" id="shadowX" min="-40" max="40" step="1">
             </label>
-            <label for="shadowY">影の上下 <span id="shadowYVal"></span>
+            <label for="shadowY">上下 <span id="shadowYVal"></span>
               <input type="range" id="shadowY" min="-40" max="40" step="1">
             </label>
           </div>
-          <label class="inline" for="shadowColor">影の色 <input type="color" id="shadowColor"></label>
-        </fieldset>
-      </details>
+        </div>
+      </div>
 
-      <details class="sec" open>
-        <summary>背景・余白</summary>
-        <fieldset aria-label="背景・余白">
-          <label class="inline" for="bgOn">背景（OFFなら透過） <input type="checkbox" id="bgOn"></label>
-          <label class="inline" for="bgColor">背景の色 <input type="color" id="bgColor"></label>
-          <label class="inline" for="borderOn">枠線 <input type="checkbox" id="borderOn"></label>
-          <label class="inline" for="borderColor">枠線の色 <input type="color" id="borderColor"></label>
-          <label for="bgBorder">枠線の太さ <span id="bgBorderVal"></span>
+      <div role="tabpanel" class="tight" id="panel-back" aria-labelledby="tab-back" hidden>
+        <div class="opt"><label for="bgOn">背景の色</label><input type="color" id="bgColor" aria-label="背景の色を選ぶ" data-on="bgOn"><input type="checkbox" id="bgOn"></div>
+        <div class="opt"><label for="borderOn">枠線</label><input type="color" id="borderColor" aria-label="枠線の色" data-on="borderOn"><input type="checkbox" id="borderOn"></div>
+        <div class="sub-ctl" data-on="borderOn">
+          <label for="bgBorder">太さ <span id="bgBorderVal"></span>
             <input type="range" id="bgBorder" min="1" max="60" step="1">
           </label>
+        </div>
+        <div class="opt-end">
           <div class="seg" role="group" aria-label="形" id="shapeSeg">
-            <button type="button" data-v="rect">四角</button>
-            <button type="button" data-v="round">角丸</button>
+            <button type="button" data-v="rect" aria-label="四角" title="四角"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v14H4z"/></svg></button>
+            <button type="button" data-v="round" aria-label="角丸" title="角丸"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="14" rx="5"/></svg></button>
           </div>
-          <label for="radius">角の丸み <span id="radiusVal"></span>
+          <label for="radius" id="radiusRow">角の丸み <span id="radiusVal"></span>
             <input type="range" id="radius" min="1" max="200" step="1">
           </label>
           <label for="pad">余白 <span id="padVal"></span>
             <input type="range" id="pad" min="0" max="200" step="1">
           </label>
-        </fieldset>
-      </details>
-
-      <details class="sec" open>
-        <summary>プレビュー表示</summary>
-        <fieldset aria-label="プレビュー表示">
-          <p class="sub">画像には影響しません。見やすい下地を選べます。</p>
-          <div class="seg" role="group" aria-label="プレビューの下地" id="stageSeg">
-            <button type="button" data-v="check">市松</button>
-            <button type="button" data-v="light">白</button>
-            <button type="button" data-v="dark">黒</button>
-          </div>
-        </fieldset>
-      </details>
-      <div class="sec" style="padding:12px 0 8px"><button type="button" class="btn ghost" id="reset" style="width:100%">初期値に戻す</button></div>
+        </div>
+      </div>
     </form>
 
     <section class="preview" aria-label="プレビュー">
       <div class="stage" id="stage"><canvas id="cv" width="10" height="10"></canvas></div>
       <div class="bar">
-        <small id="dims"></small>
-        <div class="btns">
-          <button type="button" class="btn ghost" id="actualBtn">実際のサイズを確認</button>
-          <button type="button" class="btn ghost" id="copy">コピー</button>
-          <button type="button" class="btn" id="save">PNGで保存</button>
+        <div class="view-ctl" role="group" aria-label="プレビューの下地" id="stageSeg">
+          <button type="button" data-v="check" aria-label="下地を市松にする" title="下地：市松"><i></i></button>
+          <button type="button" data-v="light" aria-label="下地を白にする" title="下地：白"><i></i></button>
+          <button type="button" data-v="dark" aria-label="下地を黒にする" title="下地：黒"><i></i></button>
+          <small id="dims"></small>
+        </div>
+        <div class="btns acts">
+          <button type="button" class="btn ghost" id="menuBtn" aria-label="そのほかの操作" aria-expanded="false" aria-controls="menu"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg></button>
+          <div class="menu" id="menu">
+            <button type="button" class="btn ghost" id="reset">初期値に戻す</button>
+            <button type="button" class="btn ghost" id="actualBtn" aria-label="実際のサイズを確認" title="実際のサイズを確認"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></svg><span>実際のサイズ</span></button>
+            <button type="button" class="btn ghost" id="copy" aria-label="画像をコピー" title="画像をコピー"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg><span>コピー</span></button>
+            <button type="button" class="btn" id="save">PNGで保存</button>
+          </div>
         </div>
       </div>
       <p class="status" id="status" role="status" aria-live="polite"></p>
@@ -261,39 +308,70 @@ canvas{display:block; max-width:100%; max-height:calc(100vh - 268px); min-height
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
 
   // ---- controls ----
-  FONTS.forEach((o, i) => { const op = document.createElement("option"); op.value = i; op.textContent = o.n; op.style.fontFamily = `"${o.f}"`; $("font").append(op); });
+  const fontBtns = FONTS.map((o, i) => {
+    const b = document.createElement("button"), t = document.createElement("b"), n = document.createElement("small");
+    b.type = "button"; n.textContent = o.n; t.style.fontFamily = `"${o.f}", "Hiragino Sans", "Yu Gothic", sans-serif`; t.style.fontWeight = o.w;
+    b.append(t, n); b.addEventListener("click", () => { S.font = i; change(); });
+    $("fonts").append(b);
+    return b;
+  });
+  // タブ
+  const TABS = ["text", "deco", "back"];
+  const showTab = k => TABS.forEach(t => {
+    const on = t === k; $("panel-" + t).hidden = !on;
+    $("tab-" + t).setAttribute("aria-selected", on); $("tab-" + t).tabIndex = on ? 0 : -1;
+  });
+  TABS.forEach((t, i) => {
+    $("tab-" + t).addEventListener("click", () => showTab(t));
+    $("tab-" + t).addEventListener("keydown", e => {
+      const d = {ArrowRight:1, ArrowLeft:-1}[e.key]; if (!d) return;
+      const k = TABS[(i + d + TABS.length) % TABS.length]; showTab(k); $("tab-" + k).focus(); e.preventDefault();
+    });
+  });
+  const pv = document.querySelector(".preview");
+  new ResizeObserver(() => document.documentElement.style.setProperty("--pv-h", pv.offsetHeight + "px")).observe(pv);
   const ranges = {size:"", ls:"", lh:"%", stroke:"", shadowBlur:"", shadowX:"", shadowY:"", bgBorder:"", radius:"", pad:""};
   const checks = ["strokeOn", "shadowOn", "bgOn", "borderOn"], colors = ["fill", "strokeColor", "shadowColor", "bgColor", "borderColor"];
   const applyUi = () => {
-    $("text").value = S.text; $("font").value = S.font;
+    $("text").value = S.text;
     for (const k in ranges) $(k).value = S[k];
     checks.forEach(k => $(k).checked = S[k]);
     colors.forEach(k => $(k).value = S[k]);
   };
   applyUi();
 
+  const rounded = () => S.shape === "round" && (S.bgOn || S.borderOn);   // 背景も枠線もないときは形が出ない
   function syncUi() {
     for (const k in ranges) $(k + "Val").textContent = S[k] + (ranges[k] || "px");
     for (const [id, key] of [["dirSeg", "dir"], ["alignSeg", "align"], ["shapeSeg", "shape"], ["stageSeg", "stage"]])
       $(id).querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b.dataset.v === S[key]));
+    $("alignSeg").classList.toggle("v", S.dir === "v");
     $("alignSeg").querySelectorAll("button").forEach(b => {
-      b.textContent = {left:S.dir === "v" ? "上" : "左", center:"中央", right:S.dir === "v" ? "下" : "右"}[b.dataset.v];
+      const n = {left:S.dir === "v" ? "上" : "左", center:"中央", right:S.dir === "v" ? "下" : "右"}[b.dataset.v] + "揃え";
+      b.title = n; b.setAttribute("aria-label", n);
     });
+    const sample = split(S.text.trim().split("\n")[0].trim() || "あア亜Aa").slice(0, 8).join("");
+    fontBtns.forEach((b, i) => { b.setAttribute("aria-pressed", i === S.font); if (b.firstChild.textContent !== sample) b.firstChild.textContent = sample; });
     $("stage").className = "stage" + (S.stage === "check" ? "" : " " + S.stage);
-    $("stroke").disabled = $("strokeColor").disabled = !S.strokeOn;
-    ["shadowBlur", "shadowX", "shadowY", "shadowColor"].forEach(k => $(k).disabled = !S.shadowOn);
-    $("bgColor").disabled = !S.bgOn;
-    $("borderColor").disabled = $("bgBorder").disabled = !S.borderOn;
-    $("radius").disabled = S.shape !== "round";
+    // 使っていない設定は出さない
+    document.querySelectorAll("[data-on]").forEach(el => el.hidden = !S[el.dataset.on]);
+    $("shapeSeg").hidden = !S.bgOn && !S.borderOn;
+    $("radiusRow").hidden = !rounded();
   }
 
   $("text").addEventListener("input", e => { S.text = e.target.value; change(); });
-  $("font").addEventListener("change", e => { S.font = +e.target.value; change(); });
   for (const k in ranges) $(k).addEventListener("input", e => { S[k] = +e.target.value; change(); });
   checks.forEach(k => $(k).addEventListener("change", e => { S[k] = e.target.checked; change(); }));
   colors.forEach(k => $(k).addEventListener("input", e => { S[k] = e.target.value; change(); }));
   for (const [id, key] of [["dirSeg", "dir"], ["alignSeg", "align"], ["shapeSeg", "shape"], ["stageSeg", "stage"]])
     $(id).addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; S[key] = b.dataset.v; change(); });
+
+  // 狭いときの「…」メニュー。外側を押すか、選ぶか、Esc で閉じる
+  const openMenu = on => { $("menu").classList.toggle("open", on); $("menuBtn").setAttribute("aria-expanded", on); };
+  $("menuBtn").addEventListener("click", () => openMenu(!$("menu").classList.contains("open")));
+  $("menu").addEventListener("click", e => { if (e.target.closest("button")) openMenu(false); });
+  document.addEventListener("pointerdown", e => { if (!e.target.closest(".acts")) openMenu(false); });
+  document.addEventListener("keydown", e => { if (e.key === "Escape" && $("menu").classList.contains("open")) { openMenu(false); $("menuBtn").focus(); } });
 
   // in-page dialog instead of confirm(), which embedded browsers may block
   $("reset").addEventListener("click", () => $("resetDlg").showModal());
@@ -304,6 +382,12 @@ canvas{display:block; max-width:100%; max-height:calc(100vh - 268px); min-height
   // ---- rendering ----
   const ROTATE = new Set([..."ー―—–…〜～−－-=＝()（）[]［］「」『』【】〈〉《》〔〕｛｝{}<>＜＞→←↑↓"]);
   const SHIFT = new Set([..."、。，．,."]);
+  const SMALL = new Set([..."ぁぃぅぇぉっゃゅょゎゕゖァィゥェォッャュョヮヵヶㇰㇱㇲㇳㇴㇵㇶㇷㇸㇹㇺㇻㇼㇽㇾㇿ"]);   // 縦書きでは右上に寄せる
+  // 組み合わせの絵文字や濁点つきの文字を、見た目の1文字ずつに分ける
+  const seg = window.Intl && Intl.Segmenter ? new Intl.Segmenter("ja", {granularity:"grapheme"}) : null;
+  const split = t => seg ? Array.from(seg.segment(t), x => x.segment) : [...t];
+  const layer = document.createElement("canvas"), lx = layer.getContext("2d");
+  const setReady = on => { cv.hidden = !on; $("save").disabled = $("copy").disabled = $("actualBtn").disabled = !on; if (!on) $("dims").textContent = ""; };
   let token = 0, raf = 0;
   function schedule() { cancelAnimationFrame(raf); raf = requestAnimationFrame(render); }
 
@@ -314,83 +398,81 @@ canvas{display:block; max-width:100%; max-height:calc(100vh - 268px); min-height
     try { await document.fonts.load(font, S.text || "あ"); } catch (e) {}
     if (my !== token) return;
 
+    $("status").textContent = "";
+    if (!S.text.trim()) { setReady(false); return; }
     const lines = S.text.split("\n");
     const vertical = S.dir === "v";
     const size = S.size, ls = S.ls, lineStep = size * S.lh / 100;
     ctx.font = font;
     const adv = ch => vertical ? size + ls : ctx.measureText(ch).width + ls;
-    const chars = lines.map(l => [...l]);
+    const chars = lines.map(split);
     const lens = chars.map(cs => Math.max(0, cs.reduce((a, c) => a + adv(c), 0) - (cs.length ? ls : 0)));
     const longest = Math.max(size, ...lens);
     const n = lines.length;
 
     const edge = (S.strokeOn ? S.stroke : 0) + (S.shadowOn ? S.shadowBlur * 1.5 + Math.max(Math.abs(S.shadowX), Math.abs(S.shadowY)) : 0);
-    const round = S.shape === "round";
+    const round = rounded();
     const bw = S.borderOn ? S.bgBorder : 0;
     const inset = S.pad + Math.ceil(edge) + bw + (round ? Math.ceil(S.radius * 0.29) : 0);
     const bodyW = vertical ? (n - 1) * lineStep + size : longest;
     const bodyH = vertical ? longest : (n - 1) * lineStep + size;
-    const W = Math.max(1, Math.ceil(bodyW + inset * 2)), H = Math.max(1, Math.ceil(bodyH + inset * 2));
-    if (W * H > 64e6) { $("status").textContent = "画像が大きすぎます。大きさを小さくしてください。"; return; }
+
+    // 1文字ずつの置き場所。(x, y) は本文の枠の左上から測る
+    const glyphs = [];
+    lines.forEach((_, li) => {
+      const cs = chars[li], len = lens[li];
+      let p = S.align === "left" ? 0 : S.align === "right" ? longest - len : (longest - len) / 2;
+      cs.forEach(c => {
+        if (c.trim()) {
+          if (vertical) {
+            // マスの真ん中に置く。句読点と小さいかなは右上へ、長音や括弧は回す
+            let x = bodyW - size / 2 - li * lineStep, y = p + size / 2 + size * 0.04;
+            if (SHIFT.has(c)) { x += size * 0.5; y -= size * 0.5; }
+            if (SMALL.has(c)) { x += size * 0.1; y -= size * 0.1; }
+            glyphs.push({c, x, y, turn: ROTATE.has(c)});
+          } else glyphs.push({c, x: p, y: li * lineStep + size * 0.86});
+        }
+        p += adv(c);
+      });
+    });
+    const place = c => { c.font = font; c.lineJoin = "round"; c.miterLimit = 2; c.textAlign = vertical ? "center" : "left"; c.textBaseline = vertical ? "middle" : "alphabetic"; };
+
+    // 「g」の下側のように枠からはみ出す分を測り、余白に収まらないときだけ画像を広げる
+    place(ctx);
+    let x0 = 0, y0 = 0, x1 = bodyW, y1 = bodyH;
+    glyphs.forEach(g => {
+      const m = ctx.measureText(g.c), l = m.actualBoundingBoxLeft, r = m.actualBoundingBoxRight, a = m.actualBoundingBoxAscent, d = m.actualBoundingBoxDescent;
+      const [bl, bt, br, bb] = g.turn ? [d, l, a, r] : [l, a, r, d];
+      x0 = Math.min(x0, g.x - bl); x1 = Math.max(x1, g.x + br); y0 = Math.min(y0, g.y - bt); y1 = Math.max(y1, g.y + bb);
+    });
+    const room = over => inset + (over > S.pad ? Math.ceil(over - S.pad) + 1 : 0);
+    const left = room(-x0), top = room(-y0);
+    const W = Math.max(1, Math.ceil(bodyW + left + room(x1 - bodyW))), H = Math.max(1, Math.ceil(bodyH + top + room(y1 - bodyH)));
+    if (W * H > 64e6 || Math.max(W, H) > 32767) { setReady(false); $("status").textContent = "画像が大きすぎます。文字を小さくするか、改行してください。"; return; }
     cv.width = W; cv.height = H;
     ctx.clearRect(0, 0, W, H);
     const r = round ? Math.min(S.radius, W / 2, H / 2) : 0;
     const box = (o, rad) => { ctx.beginPath(); ctx.roundRect(o, o, W - o * 2, H - o * 2, Math.max(0, rad)); };
     if (S.bgOn) { box(0, r); ctx.fillStyle = S.bgColor; ctx.fill(); }
     if (bw) { box(bw / 2, r - bw / 2); ctx.strokeStyle = S.borderColor; ctx.lineWidth = bw; ctx.stroke(); }
-    ctx.font = font; ctx.lineJoin = "round"; ctx.miterLimit = 2; ctx.textBaseline = "alphabetic";
 
-    // glyph placement list, shared by every paint pass
-    const glyphs = [];
-    lines.forEach((_, li) => {
-      const cs = chars[li], len = lens[li];
-      const off = S.align === "left" ? 0 : S.align === "right" ? longest - len : (longest - len) / 2;
-      let p = off;
-      cs.forEach(c => {
-        if (vertical) {
-          const cx = inset + bodyW - size / 2 - li * lineStep, cy = inset + p + size / 2;
-          glyphs.push({c, cx, cy});
-        } else {
-          glyphs.push({c, x: inset + p, base: inset + li * lineStep});
-        }
-        p += adv(c);
-      });
+    // 文字とフチを別の面に描き、まとめて1枚として影をつける（影が隣の文字に重ならないように）
+    layer.width = W; layer.height = H; place(lx);
+    const draw = fn => glyphs.forEach(g => {
+      lx.save(); lx.translate(left + g.x, top + g.y);
+      if (g.turn) lx.rotate(Math.PI / 2);
+      fn(g.c); lx.restore();
     });
+    if (S.strokeOn) { lx.strokeStyle = S.strokeColor; lx.lineWidth = S.stroke * 2; draw(c => lx.strokeText(c, 0, 0)); }
+    lx.fillStyle = S.fill; draw(c => lx.fillText(c, 0, 0));
+    ctx.save();
+    if (S.shadowOn) { ctx.shadowColor = S.shadowColor; ctx.shadowBlur = S.shadowBlur; ctx.shadowOffsetX = S.shadowX; ctx.shadowOffsetY = S.shadowY; }
+    ctx.drawImage(layer, 0, 0);
+    ctx.restore();
+    layer.width = layer.height = 1;   // 使い終わった面のメモリを放す
 
-    const draw = (fn) => glyphs.forEach(g => {
-      if (g.c === " " || g.c === "　") return;
-      ctx.save();
-      if (vertical) {
-        // centre the glyph in its square cell; some marks rotate or shift to the cell's upper right
-        ctx.textAlign = "center"; ctx.textBaseline = "middle";
-        let x = g.cx, y = g.cy + size * 0.04;
-        if (SHIFT.has(g.c)) { x += size * 0.5; y -= size * 0.5; }
-        ctx.translate(x, y);
-        if (ROTATE.has(g.c)) ctx.rotate(Math.PI / 2);
-        fn(g.c, 0, 0);
-      } else {
-        ctx.textAlign = "left"; ctx.textBaseline = "alphabetic";
-        fn(g.c, g.x, g.base + size * 0.86);
-      }
-      ctx.restore();
-    });
-
-    const strokeW = S.strokeOn ? S.stroke * 2 : 0;
-    if (S.shadowOn) {
-      ctx.shadowColor = S.shadowColor; ctx.shadowBlur = S.shadowBlur;
-      ctx.shadowOffsetX = S.shadowX; ctx.shadowOffsetY = S.shadowY;
-    }
-    if (strokeW > 0) {
-      ctx.strokeStyle = S.strokeColor; ctx.lineWidth = strokeW;
-      draw((c, x, y) => ctx.strokeText(c, x, y));
-      ctx.shadowColor = "transparent"; ctx.shadowBlur = 0; ctx.shadowOffsetX = ctx.shadowOffsetY = 0;
-    }
-    ctx.fillStyle = S.fill;
-    draw((c, x, y) => ctx.fillText(c, x, y));
-
+    setReady(true);
     $("dims").textContent = `${W} × ${H} px`;
-    $("status").textContent = "";
-    $("save").disabled = $("copy").disabled = $("actualBtn").disabled = !S.text.trim();
   }
 
   // ---- output ----
