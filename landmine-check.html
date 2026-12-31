@@ -37,21 +37,30 @@ input[type=text].bad{border-color:var(--mine)}
 label.cap{font-size:13px;font-weight:700;letter-spacing:.08em;color:var(--muted)}
 input[type=text]{font:inherit;width:100%;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px 12px}
 input[type=text]:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.progress{position:sticky;top:calc(var(--bar) + 8px);z-index:2;display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:10px 14px;margin-bottom:20px;background:var(--surface);border:1px solid var(--line);border-radius:10px;font-size:13px}
+.progress{position:sticky;top:calc(var(--bar) + 8px);z-index:2;display:flex;align-items:center;gap:8px;padding:8px;margin-bottom:20px;background:var(--surface);border:1px solid var(--line);border-radius:10px;font-size:13px}
+.progress .btn{padding:6px 10px;min-height:34px;white-space:nowrap}
+.progress .cnt{white-space:nowrap}
 .progress b{font-family:var(--f-mono);font-weight:700}
-.bar{flex:1;min-width:80px;height:4px;background:var(--soft);border-radius:2px;overflow:hidden}
+.bar{flex:1;min-width:0;margin:0 4px;height:4px;background:var(--soft);border-radius:2px;overflow:hidden}
 .bar i{display:block;height:100%;width:0;background:var(--accent);transition:width .2s}
-.cat{margin-bottom:22px}
+.cats{display:grid;gap:22px 20px;align-items:start}
+#list{display:contents}
+.cat{min-width:0}
+@media (min-width:900px){.cats{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .cat h2{font-family:var(--f-display);font-weight:800;font-size:18px;letter-spacing:.06em;margin:0 0 8px}
 .items{background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden}
-.item{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 14px;align-items:center;padding:11px 14px;border-top:1px solid var(--line)}
+.item{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;align-items:center;padding:7px 8px 7px 14px;border-top:1px solid var(--line)}
 .item:first-child{border-top:0}
-.item .t{min-width:0;overflow-wrap:anywhere}
-.item .t small{display:block;color:var(--muted);font-size:12px;line-height:1.5}
-.opts{display:flex;gap:6px}
+.item .t{min-width:0;overflow-wrap:anywhere;line-height:1.5}
+.item.look{background:var(--soft)}
+.opts{display:flex}
+.opt{position:relative}
 .opt input{position:absolute;opacity:0;pointer-events:none}
-.opt span{display:inline-block;min-width:4.6em;text-align:center;font-size:13px;font-weight:700;padding:5px 10px;border:1px solid var(--line);border-radius:8px;cursor:pointer;color:var(--muted);background:var(--surface);user-select:none}
-.opt span:hover{border-color:var(--accent);color:var(--ink)}
+.opt span{display:grid;place-items:center;min-width:52px;min-height:34px;font-size:13px;font-weight:700;padding:0 4px;border:1px solid var(--line);cursor:pointer;color:var(--muted);background:var(--surface);user-select:none}
+.opt + .opt span{margin-left:-1px}
+.opt:first-child span{border-radius:8px 0 0 8px}.opt:last-child span{border-radius:0 8px 8px 0}
+.opt span:hover{color:var(--ink);background:var(--soft)}
+.opt input:checked+span,.opt input:focus-visible+span{position:relative;z-index:1}
 .opt input:focus-visible+span{outline:2px solid var(--accent);outline-offset:2px}
 .opt.mine input:checked+span{background:var(--mine-soft);border-color:var(--mine);color:var(--mine)}
 .opt.ok input:checked+span{background:var(--ok-soft);border-color:var(--ok);color:var(--ok)}
@@ -68,17 +77,21 @@ button.btn.primary:hover{filter:brightness(1.1);color:var(--bg)}
 .out h2{font-family:var(--f-display);font-weight:800;font-size:20px;letter-spacing:.06em;margin:0 0 12px}
 .actions{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
 .actions .sp{flex:1}
-pre{margin:0 0 14px;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px 14px;font-family:var(--f-mono);font-size:13px;line-height:1.7;white-space:pre-wrap;overflow-wrap:anywhere}
-canvas{display:block;max-width:100%;height:auto;border:1px solid var(--line);border-radius:10px}
-.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);background:var(--accent);color:var(--bg);padding:8px 16px;border-radius:8px;font-size:13px;font-weight:700;opacity:0;pointer-events:none;transition:.2s}
-.toast.on{opacity:1;transform:translate(-50%,0)}
+canvas{display:block;width:100%;max-width:720px;height:auto;border:1px solid var(--line);border-radius:10px}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);background:var(--accent);color:var(--bg);padding:8px 16px;border-radius:8px;font-size:13px;font-weight:700;display:flex;align-items:center;gap:14px;width:max-content;max-width:92vw;z-index:9;opacity:0;pointer-events:none;transition:.2s}
+.toast button{font:inherit;color:inherit;background:none;border:1px solid currentColor;border-radius:6px;padding:3px 10px;cursor:pointer;white-space:nowrap}
+.toast.on{pointer-events:auto;opacity:1;transform:translate(-50%,0)}
+@media (max-width:640px){.progress .lb{display:none}}
 @media (max-width:520px){
-  .item{grid-template-columns:1fr}
-  .opts{width:100%}.opt{flex:1}.opt span{display:block;min-width:0}
+  .item{gap:6px 8px;padding:6px 6px 6px 12px}
+  .opt span{min-width:46px;min-height:42px;padding:0 2px}
+  .progress .btn{min-height:40px}
+  .actions .btn{flex:1 1 40%;justify-content:center;min-height:42px}.actions .sp{display:none}
+  input[type=text]{font-size:16px}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
-<meta property="og:type" content="website"><meta property="og:site_name" content="TRPGツール"><meta property="og:title" content="地雷チェック"><meta property="og:description" content="地雷になりうる内容を一覧から選んで、結果をテキストや画像でコピーできます。"><meta name="description" content="地雷になりうる内容を一覧から選んで、結果をテキストや画像でコピーできます。"><meta name="robots" content="noindex, nofollow"><link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png"><link rel="icon" href="favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta property="og:type" content="website"><meta property="og:site_name" content="TRPGツール"><meta property="og:title" content="地雷チェック"><meta property="og:url" content="https://enoel-eno.github.io/eno-tools/landmine-check.html"><meta property="og:image" content="https://enoel-eno.github.io/eno-tools/ogp/landmine-check.png"><meta name="twitter:card" content="summary_large_image"><meta property="og:description" content="地雷になりうる内容を一覧から選んで、結果をテキストや画像でコピーできます。"><meta name="description" content="地雷になりうる内容を一覧から選んで、結果をテキストや画像でコピーできます。"><meta name="robots" content="noindex, nofollow"><link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png"><link rel="icon" href="favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="apple-touch-icon.png">
 <style>
 /* 上部バー（ツール一覧へ戻る） */
 :root{--bar:calc(48px + env(safe-area-inset-top,0px));padding-top:var(--bar);scroll-padding-top:calc(var(--bar) + 8px)}
@@ -96,7 +109,7 @@ canvas{display:block;max-width:100%;height:auto;border:1px solid var(--line);bor
   <header>
     <p class="eyebrow">LANDMINE CHECK</p>
     <h1><svg class="i" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>地雷チェック</h1>
-    <p>それぞれの内容が「地雷」かどうかを選んでください。終わったら、結果をテキストか画像でコピーできます。</p>
+    <p>地雷や好きな内容を選んで、結果をテキストか画像で共有できます。</p>
   </header>
 
   <div class="name-row">
@@ -106,31 +119,34 @@ canvas{display:block;max-width:100%;height:auto;border:1px solid var(--line);bor
   </div>
 
   <div class="progress" id="progress">
-    <span>回答 <b id="pDone">0</b> / <b id="pAll">0</b></span>
+    <button class="btn" id="next" type="button" title="次の未回答へ">回答 <span><b id="pDone">0</b> / <b id="pAll">0</b></span><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></svg></button>
     <span class="bar"><i id="pBar"></i></span>
-    <span>地雷 <b id="pMine">0</b></span>
+    <span class="cnt">地雷 <b id="pMine">0</b></span>
+    <button class="btn" data-copy="text" type="button" aria-label="テキストをコピー" title="テキストをコピー"><svg class="i" viewBox="0 0 24 24"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg><span class="lb">テキスト</span></button>
+    <button class="btn" data-copy="image" type="button" aria-label="画像をコピー" title="画像をコピー"><svg class="i" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/></svg><span class="lb">画像</span></button>
   </div>
 
-  <div id="list"></div>
-
-  <div class="cat">
-    <h2>自分で追加</h2>
-    <div class="add">
-      <input type="text" id="addIn" placeholder="追加したい項目を入力" autocomplete="off" maxlength="60">
-      <button class="btn" id="addBtn" type="button"><svg class="i" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M12 5v14"/></svg>追加</button>
-    </div>
+  <div class="cats" id="cats">
+    <div id="list"></div>
+    <section class="cat">
+      <h2>自分で追加</h2>
+      <div class="items" id="own" hidden></div>
+      <div class="add">
+        <input type="text" id="addIn" placeholder="追加したい項目" aria-label="追加したい項目" autocomplete="off" maxlength="60">
+        <button class="btn" id="addBtn" type="button"><svg class="i" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M12 5v14"/></svg>追加</button>
+      </div>
+    </section>
   </div>
 
   <section class="out">
     <h2>結果</h2>
     <div class="actions">
-      <button class="btn primary" id="copyText" type="button"><svg class="i" viewBox="0 0 24 24"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>テキストをコピー</button>
-      <button class="btn primary" id="copyImg" type="button"><svg class="i" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/></svg>画像をコピー</button>
+      <button class="btn primary" data-copy="text" type="button"><svg class="i" viewBox="0 0 24 24"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>テキストをコピー</button>
+      <button class="btn primary" data-copy="image" type="button"><svg class="i" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/></svg>画像をコピー</button>
       <button class="btn" id="saveImg" type="button"><svg class="i" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg>画像を保存</button>
       <span class="sp"></span>
       <button class="btn" id="reset" type="button"><svg class="i" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>回答をリセット</button>
     </div>
-    <pre id="preview"></pre>
     <canvas id="cv" aria-label="結果の画像プレビュー"></canvas>
   </section>
 </div>
@@ -156,30 +172,20 @@ const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
 const $=id=>document.getElementById(id);
 const ICON_X='<svg class="i" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>';
 
-function allCats(){
-  const c=CATS.slice();
-  if(st.custom.length)c.push({n:"自分で追加した項目",items:st.custom,custom:true});
-  return c;
-}
+function allCats(){return CATS.concat([{n:"",items:st.custom,custom:true}])}
 function esc(s){return s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
 
 function render(){
-  const root=$("list");root.innerHTML="";
   let n=0;
-  allCats().forEach(cat=>{
-    const sec=document.createElement("section");sec.className="cat";
-    let h='<h2>'+esc(cat.n)+'</h2><div class="items">';
-    cat.items.forEach(it=>{
-      const id="q"+(n++), cur=st.ans[it];
-      h+='<div class="item"><div class="t">'+esc(it)+(cat.custom?'<button class="del" type="button" data-del="'+esc(it)+'" aria-label="「'+esc(it)+'」を削除">'+ICON_X+'</button>':'')+'</div>'
-        +'<div class="opts" role="radiogroup" aria-label="'+esc(it)+'">'
-        +'<label class="opt mine"><input type="radio" name="'+id+'" value="mine" data-k="'+esc(it)+'"'+(cur==="mine"?' checked':'')+'><span>地雷</span></label>'
-        +'<label class="opt ok"><input type="radio" name="'+id+'" value="ok" data-k="'+esc(it)+'"'+(cur==="ok"?' checked':'')+'><span>大丈夫</span></label>'
-        +'<label class="opt like"><input type="radio" name="'+id+'" value="like" data-k="'+esc(it)+'"'+(cur==="like"?' checked':'')+'><span>好き</span></label>'
-        +'</div></div>';
-    });
-    sec.innerHTML=h+'</div>';root.appendChild(sec);
-  });
+  const row=(it,custom)=>{
+    const id="q"+(n++), cur=st.ans[it], k=esc(it);
+    return '<div class="item"><div class="t">'+k+(custom?'<button class="del" type="button" data-del="'+k+'" aria-label="「'+k+'」を削除" title="削除">'+ICON_X+'</button>':'')+'</div>'
+      +'<div class="opts" role="radiogroup" aria-label="'+k+'">'
+      +[["mine","地雷"],["ok","大丈夫"],["like","好き"]].map(([v,l])=>'<label class="opt '+v+'"><input type="radio" name="'+id+'" value="'+v+'" data-k="'+k+'"'+(cur===v?' checked':'')+'><span>'+l+'</span></label>').join('')
+      +'</div></div>';
+  };
+  $("list").innerHTML=CATS.map(c=>'<section class="cat"><h2>'+esc(c.n)+'</h2><div class="items">'+c.items.map(it=>row(it)).join('')+'</div></section>').join('');
+  $("own").innerHTML=st.custom.map(it=>row(it,true)).join('');$("own").hidden=!st.custom.length;
   update();
 }
 function groups(){
@@ -196,6 +202,7 @@ function textOut(){
     t.push("");t.push("■"+n+"（"+a.length+"）");
     t.push(...(a.length?a.map(x=>"・"+x):["なし"]));
   });
+  if(g.none.length){t.push("");t.push("※未回答 "+g.none.length+"項目")}
   return t.join("\n");
 }
 
@@ -203,75 +210,74 @@ function update(){
   const g=groups(),total=g.mine.length+g.ok.length+g.like.length+g.none.length,done=total-g.none.length;
   $("pDone").textContent=done;$("pAll").textContent=total;$("pMine").textContent=g.mine.length;
   $("pBar").style.width=(total?done/total*100:0)+"%";
-  $("preview").textContent=textOut();
   drawImage();
 }
 
 /* 画像（常にライト配色で描画） */
 function drawImage(){
-  const g=groups(),cv=$("cv"),S=2,W=720,P=36;
+  const g=groups(),cv=$("cv"),S=2,W=720,P=36,MAX=W-P*2,CH=32,LH=21,GAP=8;
   const F='"Zen Kaku Gothic New","Hiragino Sans","Yu Gothic",sans-serif', D='"Shippori Mincho B1","Hiragino Mincho ProN","Yu Mincho",serif';
-  const meas=document.createElement("canvas").getContext("2d");
-  meas.font='700 15px '+F;
-  const chipLayout=(items)=>{ // pillを折り返して配置
-    const rows=[];let row=[],x=0;const maxW=W-P*2;
-    items.forEach(t=>{const w=Math.ceil(meas.measureText(t).width)+26;
-      if(x+w>maxW&&row.length){rows.push(row);row=[];x=0}
-      row.push({t,w,x});x+=w+8});
-    if(row.length)rows.push(row);return rows;
+  const sp=(c,v)=>{if(c.letterSpacing!==undefined)c.letterSpacing=v};
+  const wrap=(c,t)=>{ // 長い項目は枠の中で折り返す
+    const out=[];let l="";
+    for(const ch of t){if(l&&c.measureText(l+ch).width>MAX-26){out.push(l);l=""}l+=ch}
+    out.push(l);return out;
   };
   const secs=[
-    {title:"地雷",items:g.mine,fg:"#9a4a44",bg:"#f5e6e4",bd:"#9a4a44"},
-    {title:"好き",items:g.like,fg:"#4a6a8a",bg:"#e5ecf4",bd:"#4a6a8a"}
+    {title:"地雷",items:g.mine,fg:"#9a4a44",bg:"#f5e6e4"},
+    {title:"好き",items:g.like,fg:"#4a6a8a",bg:"#e5ecf4"}
   ];
-  secs.forEach(s=>s.rows=chipLayout(s.items));
-  const CH=32,GAP=8;
-  let H=P+(st.who?112:84);
-  secs.forEach(s=>{H+=36+(s.rows.length?s.rows.length*(CH+GAP):28)+18});
-  H+=P-10;
-  cv.width=W*S;cv.height=H*S;
-  const c=cv.getContext("2d");c.scale(S,S);
-  c.fillStyle="#f6f7f9";c.fillRect(0,0,W,H);
-  c.fillStyle="#ffffff";c.strokeStyle="#dde1e5";c.lineWidth=1;
-  rr(c,12.5,12.5,W-25,H-25,12);c.fill();c.stroke();
-  let y=P+10;
-  c.textBaseline="alphabetic";
-  c.fillStyle="#6b7178";c.font='500 12px '+F;
-  if(c.letterSpacing!==undefined)c.letterSpacing="3px";
-  c.fillText("LANDMINE CHECK",P+48,y+4);
-  c.fillStyle="#1f2328";c.fillRect(P,y,36,1.5);
-  y+=40;
-  if(c.letterSpacing!==undefined)c.letterSpacing="2px";
-  c.fillStyle="#1f2328";c.font='800 30px '+D;c.fillText("地雷チェック",P,y);
-  if(c.letterSpacing!==undefined)c.letterSpacing="0px";
-  if(st.who){y+=30;c.fillStyle="#6b7178";c.font='500 15px '+F;c.fillText(st.who,P,y)}
-  y+=26;
-  secs.forEach(s=>{
-    c.fillStyle="#1f2328";c.font='800 18px '+D;
-    if(c.letterSpacing!==undefined)c.letterSpacing="1px";
-    c.fillText(s.title,P,y+10);
-    const tw=c.measureText(s.title).width;
-    c.fillStyle="#6b7178";c.font='700 14px "JetBrains Mono",monospace';
-    if(c.letterSpacing!==undefined)c.letterSpacing="0px";
-    c.fillText(String(s.items.length),P+tw+10,y+10);
+  const paint=(c,H)=>{ // 描いた高さを返す。1回目は高さを測るため、2回目が本番
+    c.fillStyle="#f6f7f9";c.fillRect(0,0,W,H);
+    c.fillStyle="#ffffff";c.strokeStyle="#dde1e5";c.lineWidth=1;
+    rr(c,12.5,12.5,W-25,Math.max(40,H-25),12);c.fill();c.stroke();
+    let y=P+10;
+    c.textBaseline="alphabetic";
+    c.fillStyle="#6b7178";c.font='500 12px '+F;sp(c,"3px");
+    c.fillText("LANDMINE CHECK",P+48,y+4);
+    c.fillStyle="#1f2328";c.fillRect(P,y,36,1.5);
+    y+=40;
+    sp(c,"2px");c.font='800 30px '+D;c.fillText("地雷チェック",P,y);sp(c,"0px");
+    if(st.who){y+=30;c.fillStyle="#6b7178";c.font='500 15px '+F;c.fillText(st.who,P,y)}
     y+=26;
-    if(!s.rows.length){c.fillStyle="#6b7178";c.font='500 14px '+F;c.fillText("なし",P,y+16);y+=28}
-    s.rows.forEach(r=>{
-      r.forEach(p=>{
-        c.fillStyle=s.bg;c.strokeStyle=s.bd;c.lineWidth=1;
-        rr(c,P+p.x+.5,y+.5,p.w-1,CH-1,8);c.fill();c.stroke();
-        c.fillStyle=s.fg;c.font='700 15px '+F;c.fillText(p.t,P+p.x+13,y+21);
+    secs.forEach((s,i)=>{
+      if(i)y+=18;
+      c.fillStyle="#1f2328";c.font='800 18px '+D;sp(c,"1px");
+      c.fillText(s.title,P,y+10);
+      const tw=c.measureText(s.title).width;
+      c.fillStyle="#6b7178";c.font='700 14px "JetBrains Mono",monospace';sp(c,"0px");
+      c.fillText(String(s.items.length),P+tw+10,y+10);
+      y+=26;
+      if(!s.items.length){c.font='500 14px '+F;c.fillText("なし",P,y+16);y+=28;return}
+      c.font='700 15px '+F;
+      let x=0,rowH=0;
+      s.items.forEach(t=>{
+        const ls=wrap(c,t),w=Math.ceil(Math.max(...ls.map(l=>c.measureText(l).width)))+26,h=CH+(ls.length-1)*LH;
+        if(x&&x+w>MAX){x=0;y+=rowH+GAP;rowH=0}
+        c.fillStyle=s.bg;c.strokeStyle=s.fg;c.lineWidth=1;
+        rr(c,P+x+.5,y+.5,w-1,h-1,8);c.fill();c.stroke();
+        c.fillStyle=s.fg;ls.forEach((l,j)=>c.fillText(l,P+x+13,y+21+j*LH));
+        x+=w+GAP;rowH=Math.max(rowH,h);
       });
-      y+=CH+GAP;
+      y+=rowH+GAP;
     });
-    y+=18;
-  });
+    if(g.none.length){y+=16;c.fillStyle="#6b7178";c.font='500 13px '+F;c.fillText("※未回答 "+g.none.length+"項目",P,y+10);y+=16}
+    return Math.ceil(y+P-8);
+  };
+  const H=paint(document.createElement("canvas").getContext("2d"),100);
+  cv.width=W*S;cv.height=H*S;
+  const c=cv.getContext("2d");c.scale(S,S);paint(c,H);
 }
 function rr(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
 
 /* コピー・保存 */
 let tt;
-function toast(m){const e=$("toast");e.textContent=m;e.classList.add("on");clearTimeout(tt);tt=setTimeout(()=>e.classList.remove("on"),2000)}
+function toast(m,label,fn){
+  const e=$("toast");e.textContent=m;clearTimeout(tt);
+  if(label){const b=document.createElement("button");b.type="button";b.textContent=label;b.onclick=()=>{e.classList.remove("on");fn()};e.append(b)}
+  e.classList.add("on");tt=setTimeout(()=>e.classList.remove("on"),label?8000:2600);
+}
+const left=()=>{const n=groups().none.length;return n?"（未回答 "+n+"項目）":""};
 function legacyCopy(text){
   const ta=document.createElement("textarea");ta.value=text;ta.style.cssText="position:fixed;opacity:0";
   document.body.appendChild(ta);ta.select();let ok=false;try{ok=document.execCommand("copy")}catch(e){}
@@ -282,36 +288,53 @@ function needName(){
   $("whoHint").hidden=false;$("who").classList.add("bad");$("who").focus();$("who").scrollIntoView({block:"center"});
   toast("名前を入力してください");return false;
 }
-$("copyText").onclick=async()=>{
-  if(!needName())return;
-  const t=textOut();
-  try{await navigator.clipboard.writeText(t);toast("テキストをコピーしました")}
-  catch(e){toast(legacyCopy(t)?"テキストをコピーしました":"コピーできませんでした")}
-};
+async function copyText(){
+  const t=textOut();let ok=true;
+  try{await navigator.clipboard.writeText(t)}catch(e){ok=legacyCopy(t)}
+  toast(ok?"テキストをコピーしました"+left():"コピーできませんでした");
+}
 const blob=()=>new Promise(r=>$("cv").toBlob(r,"image/png"));
 function download(b){
-  const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="landmine-check.png";
+  const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="地雷チェック_"+st.who.replace(/[\\/:*?"<>|]/g,"_")+".png";
   document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
 }
-$("copyImg").onclick=async()=>{
-  if(!needName())return;
+async function copyImage(){
   try{
     if(!window.ClipboardItem||!navigator.clipboard||!navigator.clipboard.write)throw 0;
     await navigator.clipboard.write([new ClipboardItem({"image/png":blob()})]);
-    toast("画像をコピーしました");
-  }catch(e){toast("画像のコピーに対応していないため、保存しました");const b=await blob();download(b)}
-};
-$("saveImg").onclick=async()=>{if(!needName())return;download(await blob());toast("画像を保存しました")};
+    toast("画像をコピーしました"+left());
+  }catch(e){toast("画像をコピーできませんでした。「画像を保存」を使ってください")}
+}
+document.querySelectorAll("[data-copy]").forEach(b=>b.onclick=()=>{if(needName())b.dataset.copy==="text"?copyText():copyImage()});
+$("saveImg").onclick=async()=>{if(!needName())return;download(await blob());toast("画像を保存しました"+left())};
 
 /* 入力 */
-$("list").addEventListener("change",e=>{
+$("cats").addEventListener("change",e=>{
   const k=e.target.dataset&&e.target.dataset.k;if(!k)return;
   st.ans[k]=e.target.value;save();update();
 });
-$("list").addEventListener("click",e=>{
-  const b=e.target.closest("[data-del]");if(!b)return;
-  const k=b.dataset.del;st.custom=st.custom.filter(x=>x!==k);delete st.ans[k];save();render();
+$("cats").addEventListener("click",e=>{
+  const r=e.target; // 選んである回答をもう一度押すと、未回答に戻す
+  if(r.type==="radio"&&st.ans[r.dataset.k]===r.value){r.checked=false;delete st.ans[r.dataset.k];save();update();return}
+  const b=r.closest("[data-del]");if(!b)return;
+  const k=b.dataset.del,i=st.custom.indexOf(k),a=st.ans[k];if(i<0)return;
+  st.custom.splice(i,1);delete st.ans[k];save();render();
+  toast("項目を削除しました","元に戻す",()=>{
+    if(st.custom.includes(k))return;
+    st.custom.splice(i,0,k);if(a)st.ans[k]=a;save();render();
+  });
 });
+/* 次の未回答へ（今見ている位置より下から探し、無ければ上に戻る） */
+let looked=null;
+$("next").onclick=()=>{
+  const open=[...document.querySelectorAll(".item")].filter(x=>!x.querySelector("input:checked"));
+  if(!open.length){document.querySelector(".out").scrollIntoView({behavior:"smooth"});return}
+  const from=looked&&looked.isConnected?open.find(x=>looked.compareDocumentPosition(x)&4):open.find(x=>x.getBoundingClientRect().top>$("progress").getBoundingClientRect().bottom);
+  const it=from||open[0];
+  document.querySelectorAll(".look").forEach(x=>x.classList.remove("look"));
+  it.classList.add("look");looked=it;it.scrollIntoView({block:"center",behavior:"smooth"});
+};
+addEventListener("wheel",()=>looked=null,{passive:true});addEventListener("touchmove",()=>looked=null,{passive:true});
 $("who").value=st.who;
 $("who").addEventListener("input",e=>{st.who=e.target.value.trim();if(st.who){$("whoHint").hidden=true;$("who").classList.remove("bad")}save();update()});
 function addItem(){
@@ -323,8 +346,9 @@ function addItem(){
 $("addBtn").onclick=addItem;
 $("addIn").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.isComposing)addItem()});
 $("reset").onclick=()=>{
-  if(!confirm("すべての回答をリセットします。よろしいですか？"))return;
+  const old=st.ans;if(!Object.keys(old).length){toast("まだ回答がありません");return}
   st.ans={};save();render();
+  toast("回答をリセットしました","元に戻す",()=>{st.ans=Object.assign(old,st.ans);save();render()});
 };
 
 render();
