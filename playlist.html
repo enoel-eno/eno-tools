@@ -25,13 +25,11 @@
   --bg:#15171a; --surface:#1e2125; --ink:#e6e8ea; --muted:#9aa0a6; --line:#30343a; --accent:#d5d9de; --accent-ink:#15171a; --soft:#272b30; --crit:#d9958d; color-scheme:dark}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.7}
-.wrap{max-width:1100px;margin:0 auto;padding:40px max(16px,env(safe-area-inset-right,0px)) calc(64px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
-header{margin-bottom:28px}
-.eyebrow{display:flex;align-items:center;gap:12px;font-size:12px;letter-spacing:.24em;color:var(--muted);margin:0 0 10px}
-.eyebrow::before{content:"";width:36px;height:1.5px;background:var(--ink)}
-h1{font-family:var(--f-display);font-weight:800;font-size:clamp(26px,5.5vw,40px);letter-spacing:.06em;margin:0;line-height:1.3;overflow-wrap:anywhere}
+.wrap{max-width:1100px;margin:0 auto;padding:28px max(16px,env(safe-area-inset-right,0px)) calc(64px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+header{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 18px;margin-bottom:22px}
+h1{font-family:var(--f-display);font-weight:800;font-size:clamp(26px,4vw,34px);letter-spacing:.04em;margin:0;line-height:1.6;overflow-wrap:anywhere}
 h1 svg{width:.85em;height:.85em;vertical-align:-.08em;margin-right:.3em}
-header p{margin:10px 0 0;color:var(--muted)}
+header p{margin:0;color:var(--muted);font-size:14px}
 .ico{width:1.1em;height:1.1em;vertical-align:-.17em;flex:none}
 a{color:inherit}
 .back{display:inline-block;margin-bottom:14px;font-size:13px;color:var(--muted);text-decoration:none;background:none;border:0;padding:0;min-height:0;cursor:pointer;font-family:inherit}
@@ -263,8 +261,8 @@ function toast(msg, label, fn){
 function currentItems(){ return view.kind === 'backup' ? [] : view.kind === 'list' ? (db.lists.find(l => l.id === view.id)?.items || []) : (view.list?.items || []); }
 
 /* ---------- 描画 ---------- */
-function header(eyebrow, titleHtml, desc){
-  return `<header><p class="eyebrow">${eyebrow}</p><h1>${titleHtml}</h1>${desc ? `<p>${desc}</p>` : ''}</header>`;
+function header(titleHtml, desc){
+  return `<header><h1>${titleHtml}</h1>${desc ? `<p>${desc}</p>` : ''}</header>`;
 }
 
 function renderHome(){
@@ -276,7 +274,7 @@ function renderHome(){
       <span><p class="nm">${esc(l.name)}</p><span class="muted">${l.items.length} 本</span></span>
       <span class="row" style="flex-wrap:nowrap"><button type="button" class="icon" data-act="sharelist" data-id="${l.id}" title="共有リンクをコピー" aria-label="共有リンクをコピー" ${l.items.length?'':'disabled'}>${ic('link')}</button><button type="button" class="icon" data-act="rename" data-id="${l.id}" title="名前を変更" aria-label="名前を変更">${ic('edit')}</button><button type="button" class="icon go" data-act="open" data-id="${l.id}" aria-label="開く">${ic('next')}</button></span></div>`;
   }).join('');
-  return header('PLAYLIST', ic('list','') + '動画リスト整理', 'YouTubeのリンクをまとめて、リンクを知っている友達にだけ共有できます。') +
+  return header(ic('list','') + '動画リスト整理', 'YouTubeのリンクをまとめて、リンクを知っている友達にだけ共有できます。') +
     (creating ? `<form class="newlist" data-act="create"><input id="newName" placeholder="新しいリストの名前" maxlength="60" aria-label="新しいリストの名前"><button class="primary" type="submit">作成</button><button type="button" data-act="newcancel">キャンセル</button></form>` : `<div class="newlist"><button type="button" class="primary" data-act="newopen">${ic('plus')}新しいリストを作る</button></div>`) +
     (db.lists.length > 1 ? `<div class="search">${ic('search')}<input id="q" type="search" value="${esc(q)}" placeholder="リスト名・動画タイトルで検索" aria-label="リストを検索" autocomplete="off"></div>` : '') +
     (cards ? `<div class="stack${q ? ' filtering' : ''}">${cards}</div><p class="empty" id="noHit" ${!q.trim() || db.lists.some(l => norm(l.name + ' ' + l.items.map(x => x.t).join(' ')).includes(norm(q.trim()))) ? 'hidden' : ''}>該当するリストがありません。</p>` : `<div class="empty">まだリストがありません。名前をつけて作成してください。</div>`) +
@@ -311,7 +309,7 @@ function renderList(){
   if(!l){ view = {kind:'home'}; return renderHome(); }
   const items = l.items.map((it,i) => itemHtml(it,i,false)).join('');
   return [`<button type="button" class="back" data-act="home">← リスト一覧</button>
-    ${header('PLAYLIST', ic('list','') + esc(l.name), `${l.items.length} 本の動画`)}
+    ${header(ic('list','') + esc(l.name), `${l.items.length} 本の動画`)}
     <div class="row acts"><button type="button" class="primary" data-act="sharelist" data-id="${l.id}" ${l.items.length?'':'disabled'}>${ic('link')}共有リンクをコピー</button></div>`,
     `<div class="card adder">
       <label class="muted" for="urls">YouTubeのリンク（複数まとめて貼れます）</label>
@@ -324,20 +322,20 @@ function renderList(){
 
 function renderShared(){
   const l = view.list;
-  if(!l) return `<button type="button" class="back" data-act="home">← 自分のリスト</button>${header('PLAYLIST','共有リンクを開けませんでした','リンクが途中で切れているか、壊れている可能性があります。送ってくれた人にもう一度リンクを確認してください。')}`;
+  if(!l) return `<button type="button" class="back" data-act="home">← 自分のリスト</button>${header('共有リンクを開けませんでした','リンクが途中で切れているか、壊れている可能性があります。送ってくれた人にもう一度リンクを確認してください。')}`;
   const items = l.items.map((it,i) => itemHtml(it,i,true)).join('');
   return [`<button type="button" class="back" data-act="home">← 自分のリスト</button>
-    ${header('SHARED PLAYLIST', ic('list','') + esc(l.name), `${l.items.length} 本の動画（閲覧専用）`)}
+    ${header(ic('list','') + esc(l.name), `${l.items.length} 本の動画（閲覧専用）`)}
     <div class="row acts"><button type="button" data-act="import">${ic('save')}自分のリストに保存</button></div>`,
     items ? `<ul class="items">${items}</ul>` : `<div class="empty">動画がありません。</div>`];
 }
 
 function renderBackup(){
   const ls = view.lists;
-  if(!ls) return `<button type="button" class="back" data-act="home">← 自分のリスト</button>${header('BACKUP','復元リンクを開けませんでした','リンクが途中で切れているか、壊れている可能性があります。')}`;
+  if(!ls) return `<button type="button" class="back" data-act="home">← 自分のリスト</button>${header('復元リンクを開けませんでした','リンクが途中で切れているか、壊れている可能性があります。')}`;
   const rows = ls.map(l => `<div class="card pl" style="grid-template-columns:96px minmax(0,1fr)"><span class="th">${l.items[0] ? `<img src="${thumb(l.items[0].v)}" alt="" loading="lazy">` : ic('film')}</span><span><p class="nm">${esc(l.name)}</p><span class="muted">${l.items.length} 本</span></span></div>`).join('');
   return `<button type="button" class="back" data-act="home">← 自分のリスト</button>
-    ${header('BACKUP', ic('save','') + 'バックアップの復元', `${ls.length} 件のリストが入っています。いまのリストはそのまま残り、これらが追加されます。`)}
+    ${header(ic('save','') + 'バックアップの復元', `${ls.length} 件のリストが入っています。いまのリストはそのまま残り、これらが追加されます。`)}
     <div class="row" style="margin-bottom:18px"><button type="button" class="primary" data-act="restore">${ic('save')}自分のリストに追加する</button></div>
     <div class="stack">${rows}</div>`;
 }
