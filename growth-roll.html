@@ -44,17 +44,18 @@ input[type=checkbox]{accent-color:var(--accent)}
 .tag.sample{color:var(--warn);background:var(--warn-bg)}
 .results{display:flex;flex-direction:column;gap:18px;min-width:0}
 .pc{background:var(--surface);border:1px solid var(--line);border-radius:10px;overflow:hidden}
-.pc-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 14px;padding:12px 16px;border-bottom:1px solid var(--line)}
+.pc-head{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:10px 16px;border-bottom:1px solid var(--line)}
 .pc-head h2{font-family:var(--f-display);font-weight:800;font-size:20px;margin:0;letter-spacing:.03em}
+.pc-head .tools{margin-left:auto}
 .pc-head .meta{font-size:12px;font-weight:700;color:var(--grow);background:var(--grow-bg);border-radius:99px;padding:2px 10px}
 .tbl-wrap{overflow-x:auto}
-table{width:100%;min-width:600px;table-layout:fixed;border-collapse:collapse;font-size:14px}
-td{height:40px;box-sizing:border-box}
-.val-text{display:inline-block;width:54px;font-family:var(--f-mono);font-size:14px;text-align:right;padding:3px 6px;color:var(--muted)}
+table{width:100%;table-layout:fixed;border-collapse:collapse;font-size:14px}
+td{height:33px;box-sizing:border-box}
+.val-text{display:inline-block;font-family:var(--f-mono);font-size:14px;text-align:right;padding:3px 6px;color:var(--muted)}
 .roll .d{font-family:var(--f-mono)}
 button:disabled{opacity:.45;cursor:default}
-th{font-size:11px;font-weight:500;color:var(--muted);text-align:left;padding:7px 10px;letter-spacing:.06em;border-bottom:1px solid var(--line);white-space:nowrap}
-td{padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
+th{font-size:11px;font-weight:500;color:var(--muted);text-align:left;padding:4px 8px;letter-spacing:.06em;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:2px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
 tr:last-child td{border-bottom:none}
 .num{font-family:var(--f-mono);font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
 .skill{font-weight:700}
@@ -74,15 +75,19 @@ tr.r-none td:first-child{border-left-color:var(--line)}
 .roll .ok{color:var(--grow);font-weight:700}
 .ng{color:var(--muted);font-size:13px}
 .gain{display:inline-block;background:var(--grow-bg);color:var(--grow);border-radius:4px;padding:0 8px;font-weight:700;font-family:var(--f-mono);font-size:14px}
-.sum{padding:10px 16px;border-top:1px solid var(--line);background:var(--soft)}
-.sum-t{font-size:12px;font-weight:700;color:var(--muted);margin-bottom:6px}
-.sum ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}
-.sum li{display:grid;grid-template-columns:minmax(0,200px) 80px 64px minmax(0,1fr);align-items:center;gap:4px 16px}
-.sum .sum-h,.sum .sum-h .num,.sum .sum-h .ex-n{font-family:var(--f-body);font-size:11px;color:var(--muted);letter-spacing:.06em}
-.sum .gain{justify-self:start}
-.expr{font-family:var(--f-mono);font-size:12px;color:var(--muted);margin-left:8px;white-space:nowrap}
-.pc-foot{display:flex;flex-wrap:wrap;gap:8px;padding:10px 16px;border-top:1px solid var(--line)}
-details.ex{padding:8px 16px 12px;font-size:13px;color:var(--muted);border-top:1px dashed var(--line)}
+.sum{margin:14px 16px;border:2px solid var(--accent);border-radius:8px;overflow:hidden}
+.sum h3{margin:0;padding:7px 16px;background:var(--accent);color:var(--accent-ink);font-family:var(--f-display);font-weight:800;font-size:16px;letter-spacing:.06em}
+.sum p{margin:0;padding:12px 16px;font-size:14px}
+.sum ul{list-style:none;margin:0;padding:0}
+.sum li{display:grid;grid-template-columns:minmax(0,200px) 116px 64px minmax(0,1fr);align-items:center;gap:4px 16px;padding:8px 16px;font-size:16px}
+.sum li+li{border-top:1px solid var(--line)}
+.sum-v{font-family:var(--f-mono);font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--muted)}
+.sum-v i{font-style:normal;margin:0 6px}
+.sum-v b{font-size:19px;color:var(--ink)}
+.sum .gain{justify-self:start;font-size:15px}
+.sum-n{font-size:12px;color:var(--muted)}
+.sum+.tbl-wrap{border-top:1px solid var(--line)}
+details.ex{padding:6px 16px;font-size:13px;color:var(--muted);border-top:1px dashed var(--line)}
 details.ex summary{cursor:pointer}
 details.ex button{font-size:12px;padding:2px 8px}
 .roll .tag2{font-size:11px;color:var(--warn);background:var(--warn-bg);border-radius:3px;padding:0 4px;margin-right:3px;font-family:var(--f-body)}
@@ -238,6 +243,28 @@ body.shared .res-head{margin-top:8px}
 .stage iframe{border:none;border-radius:0;height:100%}
 .stage p{position:absolute;inset:0;margin:0;display:grid;place-items:center;background:#121212;color:#9aa0a6;font-size:14px}
 .results{margin-top:14px}
+/* 探索者の切り替えタブ */
+.pc-tabs{display:flex;flex-wrap:wrap;gap:0 4px;border-bottom:1px solid var(--line)}
+.pc-tabs button{display:inline-flex;align-items:center;gap:8px;max-width:100%;padding:9px 14px;margin-bottom:-1px;border:1px solid transparent;border-bottom:2px solid transparent;border-radius:6px 6px 0 0;background:none;color:var(--muted);font-size:15px;font-weight:700;text-align:left}
+.pc-tabs button:hover{color:var(--ink);border-color:transparent}
+.pc-tabs button[aria-pressed=true]{color:var(--ink);border-bottom-color:var(--accent)}
+.pc-tabs small{font-family:var(--f-mono);font-size:12px;font-weight:400;white-space:nowrap}
+.pc-tabs small.up{color:var(--grow);background:var(--grow-bg);border-radius:4px;padding:0 6px;font-weight:700}
+.c-skill{width:200px}
+@media (max-width:860px){.c-skill{width:auto}}
+.t-dice{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.t-x{padding:0 6px 0 0;text-align:right}
+.x{display:inline-grid;place-items:center;width:28px;height:28px;padding:0;border-color:transparent;background:none;color:var(--muted)}
+.x:hover{color:var(--ink)}
+.x svg{width:15px;height:15px}
+details.none{background:var(--surface);border:1px solid var(--line);border-radius:10px;font-size:13px;color:var(--muted)}
+details.none>summary{padding:11px 16px;cursor:pointer}
+.none-pc{padding:10px 0 0;border-top:1px solid var(--line)}
+.none-pc>b{display:block;padding:0 16px 8px;color:var(--ink);font-size:14px}
+#ask{width:min(400px,calc(100vw - 32px));box-sizing:border-box;padding:22px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink)}
+#ask::backdrop{background:rgba(0,0,0,.4)}
+#ask p{margin:0 0 18px}
+#ask .tools{justify-content:flex-end}
 body:not(.loaded):not(.shared) .after,body.loaded .drop,body.shared .drop,body.shared .bar,body.shared .gm{display:none!important}
 @media (max-width:600px){
   .picker{grid-template-columns:minmax(0,1fr)}
@@ -252,19 +279,23 @@ body:not(.loaded):not(.shared) .after,body.loaded .drop,body.shared .drop,body.s
   .row{grid-template-columns:minmax(0,1fr);gap:4px}.row>.k{line-height:1.6}
   .tabs button{flex:1;justify-content:center;padding:10px 6px}
   .sec-head .tools,.sec-head .tools button,.res-head .tools,.res-head .tools button{flex:1 1 auto}
+  .sum{margin:12px}.sum li{grid-template-columns:minmax(0,1fr) auto 52px;gap:0 10px;padding:8px 12px}.sum h3,.sum p{padding-inline:12px}.sum-n{grid-column:1/-1}
+  .pc-head .tools{flex-basis:100%;margin:0}.pc-head .tools button{flex:1 1 auto}.pc-head .tools [data-roll]{flex-basis:100%;padding-block:9px}
   .tbl-wrap table,.tbl-wrap tbody{display:block;min-width:0}
   .tbl-wrap colgroup,.tbl-wrap thead{display:none}
-  .tbl-wrap tr{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:2px 10px;padding:9px 16px;border-bottom:1px solid var(--line)}
+  .tbl-wrap tr{display:flex;flex-wrap:wrap;align-items:center;gap:2px 10px;position:relative;padding:7px 46px 7px 16px;border-bottom:1px solid var(--line)}
   .tbl-wrap tr:last-child{border-bottom:none}
   .tbl-wrap td{display:block;height:auto;padding:0;border:0!important}
-  /* 見出し行がないので、値の前に項目名を付ける */
-  .t-val::before{content:"技能値";font-family:var(--f-body);font-size:11px;color:var(--muted)}
-  .t-roll::before{content:"成長判定";font-size:11px;color:var(--muted);margin-right:8px}
-  .t-gain::before{content:"成長値";font-size:11px;color:var(--muted);margin-right:8px}
+  /* 1段目に技能・技能値・成長値、2段目にダイス結果と成長判定を並べる */
+  .t-dice{order:2}.t-roll{order:3}
+  .t-val{flex:1;text-align:left}
+  .tbl-wrap tr::after{content:"";order:1;flex-basis:100%;height:0}
+  .t-roll::before{content:"→";color:var(--muted);margin-right:8px}
   .t-roll .roll{display:inline}
-  .tbl-wrap td:nth-child(3){grid-column:1/-1}
-  .tbl-wrap tr:not([class^=r-]) .t-roll,.tbl-wrap tr:not([class^=r-]) .t-gain{display:none}
-  .sum li{grid-template-columns:minmax(0,1fr) 80px 56px}.sum li .ex-n{display:none}
+  .tbl-wrap .t-x{position:absolute;right:8px;top:50%;transform:translateY(-50%)}
+  .shared .tbl-wrap tr{padding-right:16px}
+  .tbl-wrap tr:not([class^=r-]) .t-roll,.tbl-wrap tr:not([class^=r-]) .t-gain,.tbl-wrap .r-none .t-gain{display:none}
+  .tbl-wrap .x{width:36px;height:36px}
 }
 </style>
 <style>@media (max-width:520px){header h1{font-size:calc((100vw - 32px)/15);white-space:nowrap}}</style><style>
@@ -364,11 +395,12 @@ body:not(.loaded):not(.shared) .after,body.loaded .drop,body.shared .drop,body.s
       </div>
     </details>
     <div class="res-head"><h2>成長一覧</h2>
-      <div class="tools"><button type="button" id="copyAll">全員の判定用コマンドをコピー</button><button type="button" class="primary gm" id="shareBtn" title="PLがリンクを開くと、その場で成長判定を振れます。ログの原文は含まれません">PL共有リンクをコピー</button></div>
+      <div class="tools"><button type="button" class="gm" id="rollAll">全員の判定を振る</button><button type="button" id="sumAll">全員の結果をコピー</button><button type="button" id="copyAll">全員の判定用コマンドをコピー</button><button type="button" class="primary gm" id="shareBtn" title="PLがリンクを開くと、その場で成長判定を振れます。ログの原文は含まれません">PL共有リンクをコピー</button></div>
     </div>
     <div class="results" id="results" aria-live="polite"></div>
   </section>
 </div>
+<dialog id="ask" aria-labelledby="askMsg"><form method="dialog"><p id="askMsg"></p><div class="tools"><button value="">やめる</button><button class="primary" id="askOk" value="ok"></button></div></form></dialog>
 
 <script>
 const $ = s => document.querySelector(s);
@@ -379,6 +411,14 @@ const CMD = /(S?)(CCB|CC)(?:\(?[-+]?\d+\)?)?\s*<=\s*([^\s(（【]+)/i;
 // state
 let include = {};     // key -> bool (manual override)
 let rolls = {};       // key -> {d100, ok, gain}
+let dropped = new Set();   // 一覧から外した行の key
+let pcTab = '';   // 成長一覧で開いている探索者
+function showPc(name){
+  pcTab = name;
+  document.querySelectorAll('.pc').forEach(x => { x.hidden = x.dataset.name !== name; });
+  document.querySelectorAll('[data-pc]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.pc === name)));
+}
+const hasRolls = () => Object.keys(rolls).length > 0;
 
 function d(n){ const a = new Uint32Array(1); crypto.getRandomValues(a); return a[0] % n + 1; }
 
@@ -404,6 +444,33 @@ function toEntries(text){
     return plain([...doc.querySelectorAll('p')].map(p => p.textContent.replace(/\s+/g,' ').trim()));
   }
   return plain(text.split(/\r?\n/).map(s => s.replace(/\s+/g,' ').trim()));
+}
+
+const catOf = t => /致命的失敗|ファンブル/.test(t) ? 'fumble' : /決定的成功|クリティカル/.test(t) ? 'crit' : /失敗/.test(t) ? 'fail'
+  : /スペシャル/.test(t) ? 'special' : /成功/.test(t) ? 'success' : null;
+
+// 組み合わせロール「CBRB(70,40) 【目星＋聞き耳】」は、横に書かれた技能名を目標値と順に対応させ、技能ごとに分ける。
+// 名前の数が目標値と合わないときは分けない
+const COMBO = /S?CBRB?\s*[(（][^)）]*[)）]/i;
+function comboSkills(text, n){
+  const clean = x => x.replace(/[【】〈〉《》「」『』＜＞\[\]]/g, ' ').trim().replace(/\s*[(（]?\d+\s*[%％]?[)）]?$/, '').trim();
+  const tags = [...text.matchAll(/[【〈《「『＜\[]([^】〉》」』＞\]]+)[】〉》」』＞\]]/g)].map(m => m[1]);
+  const tries = [tags];
+  for(const src of [...(tags.length === 1 ? tags : []), text])
+    for(const sep of [/[+＋,，、&＆\/／×✕*＊|｜]/, /[・･]/, /\s+/, /と/]) tries.push(src.split(sep));
+  return tries.map(t => t.map(clean).filter(Boolean)).find(t => t.length === n) || null;
+}
+function parseRolls(line){
+  const r = parseRoll(line); if(!r) return [];
+  const cmd = COMBO.exec(line), target = /\(1D100\s*<=\s*(\d+(?:\s*,\s*\d+)+)\)/i.exec(line);
+  if(!cmd || !target || cmd.index > target.index) return [r];
+  const values = target[1].split(',').map(Number);
+  // 「99[致命的失敗,失敗] ＞ 失敗」のように、技能ごとの結果が付くことがある
+  const each = ((line.slice(target.index).match(/\d+\s*\[([^\]]+)\]/) || [])[1] || '').split(/[,、]/).map(catOf);
+  const before = line.slice(0, cmd.index).replace(/^\s*\[[^\]]*\]\s*/, '').replace(/^.*?\s[:：]\s*/, '');
+  const names = comboSkills(before + ' ' + line.slice(cmd.index + cmd[0].length, target.index), values.length);
+  if(!names) return [{...r, cat: each[0] || r.cat}];
+  return names.map((skill, i) => ({...r, skill, value: values[i], cat: each[i] || r.cat}));
 }
 
 function parseRoll(line){
@@ -436,12 +503,7 @@ function parseRoll(line){
   const vm = line.match(/\(1D100\s*<=\s*(\d+)(?:\s*,\s*\d+)*\)/i);
   const value = vm ? +vm[1] : (parseInt(m[3]) || 0);
   const die = parseInt(parts[parts.length-2]);
-  let cat = null;
-  if(/致命的失敗|ファンブル/.test(result)) cat = 'fumble';
-  else if(/決定的成功|クリティカル/.test(result)) cat = 'crit';
-  else if(/失敗/.test(result)) cat = 'fail';
-  else if(/スペシャル/.test(result)) cat = 'special';
-  else if(/成功/.test(result)) cat = 'success';
+  const cat = catOf(result);
   if(!cat) return null;
   return {name, skill, value, die: isNaN(die) ? '?' : die, cat, result, sys: m[2].toUpperCase()==='CCB' ? 6 : 7, secret: m[1].toUpperCase()==='S'};
 }
@@ -465,7 +527,9 @@ function diffEntries(a, b){
 
 function analyze(){
   if(shared) return analyzeShared();
-  const A =toEntries($('#logA').value), B = toEntries($('#logB').value);
+  const A = toEntries($('#logA').value), B = toEntries($('#logB').value);
+  // 絞り込みや比較を変えても、判定結果が同じ行に残るようにログ上の位置を覚えておく
+  A.forEach((e, i) => { e.id = 'a' + i; }); B.forEach((e, i) => { e.id = 'b' + i; });
   let entries = A, mode = 'single', note = '';
   if(A.length && B.length){
     const r = diffEntries(A, B);
@@ -478,24 +542,26 @@ function analyze(){
   const tabs = new Map();   // タブ名 -> 技能ロール件数（除外前）
   const pcNames = new Map();   // 探索者名 -> 技能ロール件数（除外前）
   const period = getPeriod(), times = [];   // times: 技能ロールの日時（期間で絞る前）
-  entries.flatMap(e => expandRepeats(e.s).map(line => ({line, t: e.t}))).forEach(({line, t}) => {
-    const r = parseRoll(line); if(!r) return;
-    if(t !== null) times.push(t);
-    if(period && !inPeriod(t, period)) return;
-    const ch = (line.match(/^\s*\[([^\]]*)\]/) || [])[1];
-    r.ch = ch || '';
-    if(ch !== undefined) tabs.set(ch, (tabs.get(ch)||0) + 1);
-    if(ch !== undefined && exTabs.has(ch)) return;
-    if(r.secret && !secretOk) return;
-    pcNames.set(r.name, (pcNames.get(r.name)||0) + 1);
-    if(exPcs.has(r.name)) return;
-    rollCount++; sysVotes[r.sys]++;
-    if(!pcs.has(r.name)) pcs.set(r.name, new Map());
-    const sk = pcs.get(r.name);
-    if(!sk.has(r.skill)) sk.set(r.skill, {values:new Map(), rolls:[]});
-    const s = sk.get(r.skill);
-    s.values.set(r.value, (s.values.get(r.value)||0)+1);
-    s.rolls.push(r);
+  entries.flatMap(e => expandRepeats(e.s).map((line, n) => ({line, t: e.t, id: e.id + '.' + n}))).forEach(({line, t, id}) => {
+    parseRolls(line).forEach(r => {
+      r.id = id;
+      if(t !== null) times.push(t);
+      if(period && !inPeriod(t, period)) return;
+      const ch = (line.match(/^\s*\[([^\]]*)\]/) || [])[1];
+      r.ch = ch || '';
+      if(ch !== undefined) tabs.set(ch, (tabs.get(ch)||0) + 1);
+      if(ch !== undefined && exTabs.has(ch)) return;
+      if(r.secret && !secretOk) return;
+      pcNames.set(r.name, (pcNames.get(r.name)||0) + 1);
+      if(exPcs.has(r.name)) return;
+      rollCount++; sysVotes[r.sys]++;
+      if(!pcs.has(r.name)) pcs.set(r.name, new Map());
+      const sk = pcs.get(r.name);
+      if(!sk.has(r.skill)) sk.set(r.skill, {values:new Map(), rolls:[]});
+      const s = sk.get(r.skill);
+      s.values.set(r.value, (s.values.get(r.value)||0)+1);
+      s.rolls.push(r);
+    });
   });
   return {pcs, mode, note, rollCount, lines: entries.length, cats, tabs, pcNames, times, period, rules};
 }
@@ -605,7 +671,7 @@ function readTime(s){
 }
 function setWhen(id, v){
   $('#' + id).value = v; picked = null; manual = !!($('#from').value || $('#to').value);
-  rolls = {}; render();
+  render();
 }
 $('#when').addEventListener('click', e => {
   const b = e.target.closest('button'); if(!b) return;
@@ -682,19 +748,18 @@ function render(){
   // 設定を閉じているときに見せる要約
   const pcsOn = [...R.pcNames.keys()].filter(n => !exPcs.has(n)).length;
   $('#setupNow').textContent = [document.querySelector('[data-preset][aria-pressed=true] b').textContent, `${pcsOn}人`, R.period ? '期間を指定' : '全期間', $('#moreNow').textContent].join(' ／ ');
-  $('#copyAll').disabled = $('#shareBtn').disabled = true;
+  ['#rollAll','#sumAll','#copyAll','#shareBtn'].forEach(b => { $(b).disabled = true; });
 
   const box = $('#results');
   if(!R.rollCount){
     box.innerHTML = `<div class="empty">${R.period && !R.tabs.size && !R.pcNames.size ? (R.period.length ? 'この期間に技能ロールはありません。' : '期間を1つ以上選んでください。') : R.lines ? (R.pcNames.size || R.tabs.size ? '判定するタブと探索者を1つ以上選んでください。' : '技能ロール（CCB&lt;=〇〇 / CC&lt;=〇〇）が見つかりませんでした。') : '新しく増えた発言はありません。'}</div>`;
     return;
   }
-  let html = '';
-  let idx = 0;
+  let html = '', tabs = '', none = '';   // none: 成長候補がない探索者（末尾にまとめる）
   const LABEL = {crit:'決定的成功', fumble:'致命的失敗', special:'スペシャル', success:'成功', fail:'失敗'};
   R.items = {};
   for(const [name, skills] of R.pcs){
-    const rows = [], excluded = [];
+    const rows = [], excluded = [], out = [];
     for(const [skill, s] of skills){
       const key = name + '\u0001' + skill;
       const hits = s.rolls.map((x, i) => ({x, i})).filter(o => shared || isTarget(R.rules, o.x));
@@ -705,46 +770,62 @@ function render(){
       const base = pv;
       const others = [...s.values.keys()].filter(v => v !== pv);
       hits.forEach((o, n) => {
-        const rowKey = key + '\u0002' + o.i;
+        const rowKey = key + '\u0002' + (o.x.id ?? o.i);
         // 判定は、その技能のログ上の技能値で行う（同じ技能の先の成長は反映しない）
-        rows.push({rowKey, key, skill, roll: o.x, first: n === 0, base, rowVal: base, others, rl: rolls[rowKey]});
+        const rl = rolls[rowKey];
+        const row = {rowKey, key, skill, roll: o.x, first: n === 0, base, rowVal: base, others, rl: rl && (rl.v ?? base) === base ? rl : undefined};   // 技能値が変わったら振り直し
+        (dropped.has(rowKey) ? out : rows).push(row);
       });
     }
-    if(!rows.length && !excluded.length) continue;
+    if(!rows.length && !excluded.length && !out.length) continue;
     R.items[name] = rows;
-    const pid = 'pc' + (idx++);
-    const done = rows.some(r => r.rl);
-    html += `<article class="pc" data-name="${esc(name)}"><div class="pc-head"><h2>${esc(name)}</h2><span class="meta">成長候補 ${rows.length} 件</span></div>`;
+    const done = rows.some(r => r.rl), rest = rows.some(r => !r.rl);
+    const dice = (x) => `<span class="chip c-${x.cat} hit"><b>${x.die}</b>${LABEL[x.cat]}</span>${tabHtml(x)}`;
+    let sub = '';
+    if(excluded.length){
+      const exCount = excluded.reduce((n, x) => n + x.hits.length, 0);
+      sub += `<details class="ex" data-d="${esc(name)}:ex"><summary>通常は成長しない技能 ${exCount} 件（${excluded.length} 技能）</summary><ul class="ex-list">${excluded.map(x => `<li><span class="skill">${esc(x.skill)}</span><span class="num">${x.value}</span><span class="ex-dice">${x.hits.map(o => dice(o.x)).join('')}</span><span class="ex-n">${x.hits.length}件</span><button type="button" data-add="${esc(x.key)}">一覧に追加</button></li>`).join('')}</ul></details>`;
+    }
+    if(out.length) sub += `<details class="ex" data-d="${esc(name)}:out"><summary>一覧から外した行 ${out.length} 件</summary><ul class="ex-list">${out.map(r => `<li><span class="skill">${esc(r.skill)}</span><span class="num">${r.base}</span><span class="ex-dice">${dice(r.roll)}</span><span class="ex-n"></span><button type="button" data-back="${esc(r.rowKey)}">一覧に戻す</button></li>`).join('')}</ul></details>`;
+    if(!rows.length){ none += `<div class="none-pc"><b>${esc(name)}</b>${sub}</div>`; continue; }
+    const up = rows.reduce((n, r) => n + (r.rl ? r.rl.gain : 0), 0);
+    tabs += `<button type="button" data-pc="${esc(name)}">${esc(name)}${done ? `<small class="up">+${up}</small>` : `<small>${rows.length}件</small>`}</button>`;
+    html += `<article class="pc" data-name="${esc(name)}"><div class="pc-head"><h2>${esc(name)}</h2><span class="meta">成長候補 ${rows.length} 件</span><div class="tools"><button type="button" class="${rest ? 'primary' : ''}" data-roll="${esc(name)}" ${shared && done ? 'disabled' : ''}>${shared || !done ? 'ここで成長判定を振る' : rest ? '残りの判定を振る' : '振り直す'}</button><button type="button" data-cmd="${esc(name)}">判定用コマンドをコピー</button><button type="button" data-sum="${esc(name)}" ${done ? '' : 'disabled'}>結果をコピー</button></div></div>`;
+    if(done){
+      const grown = summarize(rows).filter(s => s.total > 0);
+      html += `<section class="sum"><h3>成長まとめ</h3>${grown.length ? `<ul>${grown.map(s =>
+        `<li><span class="skill">${esc(s.skill)}</span><span class="sum-v">${s.from}<i>→</i><b>${s.from + s.total}</b></span><span class="gain">+${s.total}</span><span class="sum-n">${s.n}回中${s.g}回成長</span></li>`).join('')}</ul>` : '<p>成長した技能はありません。</p>'}</section>`;
+    }
     if(rows.length){
-      html += `<div class="tbl-wrap"><table><colgroup><col><col style="width:84px"><col style="width:190px"><col style="width:140px"><col style="width:140px"></colgroup><thead><tr><th>技能</th><th class="num">技能値</th><th>ダイス結果</th><th>成長判定</th><th>成長値</th></tr></thead><tbody>`;
+      html += `<div class="tbl-wrap"><table><colgroup><col class="c-skill"><col style="width:64px"><col style="width:200px"><col style="width:140px"><col><col style="width:44px"></colgroup><thead><tr><th>技能</th><th class="num">技能値</th><th>ダイス結果</th><th>成長判定</th><th>成長値</th><th></th></tr></thead><tbody>`;
       rows.forEach((r, ri) => {
         const rl = r.rl;
         const valCell = `<span class="val-text">${r.rowVal}</span>`;
         html += `<tr class="${rl ? (rl.gain > 0 ? 'r-grow' : 'r-none') : ''}">
           <td><span class="skill">${esc(r.skill)}</span>${r.first && r.others.length ? `<span class="hint">ログ上の他の値：${r.others.join(', ')}</span>` : ''}</td>
           <td class="num t-val">${valCell}</td>
-          <td><span class="chip c-${r.roll.cat} hit"><b>${r.roll.die}</b>${LABEL[r.roll.cat]}</span>${tabHtml(r.roll)}</td>
-          <td class="t-roll">${rollHtml(rl)}</td><td class="t-gain">${gainHtml(rl)}</td></tr>`;
+          <td class="t-dice">${dice(r.roll)}</td>
+          <td class="t-roll">${rollHtml(rl)}</td><td class="t-gain">${gainHtml(rl)}</td><td class="t-x">${shared ? '' : `<button type="button" class="x" data-drop="${esc(r.rowKey)}" title="一覧から外す" aria-label="${esc(r.skill)}（${r.roll.die}）を一覧から外す"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>`}</td></tr>`;
       });
       html += `</tbody></table></div>`;
     }
-    if(excluded.length){
-      const exCount = excluded.reduce((n, x) => n + x.hits.length, 0);
-      html += `<details class="ex"><summary>通常は成長しない技能 ${exCount} 件（${excluded.length} 技能）</summary><ul class="ex-list">${excluded.map(x => `<li><span class="skill">${esc(x.skill)}</span><span class="num">${x.value}</span><span class="ex-dice">${x.hits.map(o => `<span class="chip c-${o.x.cat} hit"><b>${o.x.die}</b>${LABEL[o.x.cat]}</span>${tabHtml(o.x)}`).join('')}</span><span class="ex-n">${x.hits.length}件</span><button type="button" data-add="${esc(x.key)}">一覧に追加</button></li>`).join('')}</ul></details>`;
-    }
-    if(done){
-      const grown = summarize(rows).filter(s => s.total > 0);
-      html += `<div class="sum"><div class="sum-t">成長まとめ（技能ごとの合計）</div>${grown.length ? `<ul><li class="sum-h"><span>技能</span><span class="num">技能値</span><span>成長値</span><span class="ex-n">回数</span></li>${grown.map(s =>
-        `<li><span class="skill">${esc(s.skill)}</span><span class="num">${s.from}→${s.from + s.total}</span><span class="gain">+${s.total}</span><span class="ex-n">${s.n}回中${s.g}回成長</span></li>`).join('')}</ul>` : '<span class="ng">成長した技能はありません</span>'}</div>`;
-    }
-    if(rows.length) html += `<div class="pc-foot"><button type="button" class="primary" data-roll="${esc(name)}" ${shared && done ? 'disabled' : ''}>ここで成長判定を振る</button><button type="button" data-cmd="${esc(name)}">判定用コマンドをコピー</button><button type="button" data-sum="${esc(name)}" ${done ? '' : 'disabled'}>結果をコピー</button></div>`;
+    html += sub;
     html += '</article>';
   }
-  $('#copyAll').disabled = $('#shareBtn').disabled = !Object.values(R.items).some(rows => rows.length);
+  const names = Object.keys(R.items).filter(n => R.items[n].length);
+  if(names.length > 1) html = `<div class="pc-tabs" role="group" aria-label="探索者の切り替え">${tabs}</div>` + html;
+  if(none) html += `<details class="none" data-d="none"><summary>成長候補がない探索者 ${Object.values(R.items).filter(rows => !rows.length).length} 人</summary>${none}</details>`;
+  const all = Object.values(R.items).flat(), rolled = all.filter(r => r.rl).length;
+  $('#rollAll').disabled = $('#copyAll').disabled = $('#shareBtn').disabled = !all.length;
+  $('#sumAll').disabled = !rolled;
+  $('#rollAll').textContent = !rolled ? '全員の判定を振る' : rolled < all.length ? '残りの判定を振る' : '全員振り直す';
   if(shared){
     $('#guide').innerHTML = guideHtml(R.cats); $('#guide').hidden = false;
   }
+  const opened = new Set([...box.querySelectorAll('details[open]')].map(x => x.dataset.d));
   box.innerHTML = html || `<div class="empty">${R.cats.size || R.rules.fxVals.trim() ? '成長ルールの対象になる出目はありませんでした。' : '成長ルールがすべて「対象外」になっています。'}</div>`;
+  showPc(names.includes(pcTab) ? pcTab : names[0]);
+  box.querySelectorAll('details').forEach(x => { x.open = opened.has(x.dataset.d); });
 }
 
 const CATS = ['crit','fumble','special','success','fail'];
@@ -773,9 +854,21 @@ function renderRules(R){
   $('#cf-on').closest('.rr').classList.toggle('is-off', !R.cfOn);
 }
 function choosePreset(k){
+  const wasOwn = ownMode;
   if(k === 'own'){ if(!ownMode && ownRules) setRules(ownRules); ownMode = true; }
   else { ownMode = false; setRules(PRESETS[k]); }
-  saveRules(); rolls = {}; render();
+  applyRules(wasOwn);
+}
+// ルールが変わると判定をやり直す必要がある。結果があるときは確認し、やめたら元のルールに戻す
+async function applyRules(wasOwn = ownMode){
+  const before = last.rules;
+  if(hasRolls() && JSON.stringify(before) !== JSON.stringify(getRules())){
+    if(!await ask('成長ルールを変えると、振った判定の結果が消えます。', '変える')){
+      ownMode = wasOwn; setRules(before); return render();
+    }
+    rolls = {};
+  }
+  saveRules(); render();
 }
 function setRules(p){
   $('#fx-vals').value = p.fxVals ?? ''; $('#fx-amt').value = p.fxAmt;
@@ -839,7 +932,7 @@ function rollHtml(rl){
 }
 function gainHtml(rl){
   if(!rl || rl.kind === 'none') return '<span class="ng">-</span>';
-  return rl.gain > 0 ? `<span class="gain">+${rl.gain}</span>${/d/i.test(rl.expr || '') ? `<span class="expr">${esc(rl.expr)}</span>` : ''}` : '<span class="ng">-</span>';
+  return rl.gain > 0 ? `<span class="gain" title="${esc(rl.expr || '')}">+${rl.gain}</span>` : '<span class="ng">-</span>';
 }
 // コピー用：探索者ごとに「判定コマンド（元のダイス結果）」を1行ずつ並べる。複数人ぶんは空行で区切る
 const CAT_LABEL = {crit:'決定的成功', fumble:'致命的失敗', special:'スペシャル', success:'成功', fail:'失敗'};
@@ -868,6 +961,14 @@ function toast(msg){
   const t = document.createElement('div'); t.className = 'copied'; t.textContent = msg;
   document.body.appendChild(t); setTimeout(()=>t.remove(), 1600);
 }
+// 確認のダイアログ。実行するなら true
+function ask(msg, ok){
+  const dlg = $('#ask');
+  $('#askMsg').textContent = msg; $('#askOk').textContent = ok;
+  dlg.returnValue = ''; dlg.showModal();
+  return new Promise(res => dlg.addEventListener('close', () => res(dlg.returnValue === 'ok'), {once: true}));
+}
+window.addEventListener('beforeunload', e => { if(!shared && hasRolls()) e.preventDefault(); });
 async function copy(text){
   try{ await navigator.clipboard.writeText(text); toast('コピーしました'); }
   catch(e){
@@ -883,13 +984,29 @@ const shareText = (names, url) => [`### [成長判定リンク](<${url}>)`,
   ...names.map(n => '・' + mdEsc(n)),
   `-# 全${names.length}人　リンク名を押すと開きます`].map(s => '> ' + s).join('\n');
 
-document.addEventListener('click', e => {
+// まだ振っていない行だけを振る。全部振ってあれば、確認してから振り直す
+async function rollFor(names, who){
+  const items = names.flatMap(n => last.items[n] || []), rest = items.filter(it => !it.rl), R = getRules();
+  if(!rest.length && !await ask(`${who}の判定をすべて振り直します。今の結果は消えます。`, '振り直す')) return;
+  (rest.length ? rest : items).forEach(it => { rolls[it.rowKey] = {...judge(it.roll, it.base, R), v: it.base}; });
+  render();
+  if(shared) saveSharedRolls();
+}
+function sumText(name){
+  const lines = summarize(last.items[name] || []).filter(s => s.total > 0)
+    .map(s => `【${s.skill}】${s.from}→${s.from + s.total}（+${s.total}）`);
+  return `${name}\n` + (lines.length ? lines.join('\n') : '成長した技能なし');
+}
+
+document.addEventListener('click', async e => {
   const t = e.target.closest('button'); if(!t) return;
-  if(t.dataset.roll){
-    const items = last.items[t.dataset.roll] || [], R = getRules();
-    items.forEach(it => { rolls[it.rowKey] = judge(it.roll, it.base, R); });
-    render();
-    if(shared) saveSharedRolls();
+  if(t.dataset.roll){ rollFor([t.dataset.roll], t.dataset.roll);
+  } else if(t.id === 'rollAll'){ rollFor(Object.keys(last.items), '全員');
+  } else if(t.dataset.pc !== undefined){ showPc(t.dataset.pc);
+  } else if(t.dataset.drop){ dropped.add(t.dataset.drop); render(); toast('一覧から外しました');
+  } else if(t.dataset.back){ dropped.delete(t.dataset.back); render();
+  } else if(t.id === 'sumAll'){
+    copy(Object.keys(last.items).filter(n => last.items[n].some(r => r.rl)).map(sumText).join('\n\n'));
   } else if(t.dataset.cmd){
     const text = cmdText([t.dataset.cmd]);
     if(!text) return toast('対象の技能がありません');
@@ -900,20 +1017,20 @@ document.addEventListener('click', e => {
     const data = shareData();
     packShare(data).then(p => copy(shareText(data.pcs.map(x => x.n), location.href.split('#')[0] + '#s=' + p)));
   } else if(t.dataset.sum){
-    const lines = summarize(last.items[t.dataset.sum] || []).filter(s => s.total > 0)
-      .map(s => `【${s.skill}】${s.from}→${s.from + s.total}（+${s.total}）`);
-    copy(`${t.dataset.sum}\n` + (lines.length ? lines.join('\n') : '成長した技能なし'));
+    copy(sumText(t.dataset.sum));
   } else if(t.id === 'copyAll'){
     const text = cmdText(Object.keys(last.items));
     if(!text) return toast('対象の技能がありません');
     copy(text);
-  } else if(t.dataset.session){ pickSession(t.dataset.session); rolls = {}; render();
-  } else if(t.id === 'clearWhen'){ last.period ? clearPeriod() : setSessions(new Set()); rolls = {}; render();
+  } else if(t.dataset.session){ pickSession(t.dataset.session); render();
+  } else if(t.id === 'clearWhen'){ last.period ? clearPeriod() : setSessions(new Set()); render();
   } else if(t.dataset.preset){
     choosePreset(t.dataset.preset);
   } else if(t.dataset.add){
     include[t.dataset.add] = true; render();
-  } else if(t.id === 'clearA'){ setLog('', ''); $('#logB').value = ''; showPasteB(false); resetAndRender(); scrollTo(0, 0); }
+  } else if(t.id === 'clearA'){
+    if(hasRolls() && !await ask('別のログにすると、振った判定の結果が消えます。', '別のログにする')) return;
+    setLog('', ''); $('#logB').value = ''; showPasteB(false); resetAndRender(); scrollTo(0, 0); }
   else if(t.id === 'clearB'){ $('#logB').value = ''; showPasteB(false); setLogB(); }
   else if(t.id === 'togglePasteB') showPasteB($('#logB').hidden);
 
@@ -921,13 +1038,13 @@ document.addEventListener('click', e => {
 
 document.addEventListener('change', e => {
   const t = e.target;
-  if(t.closest('.rules')){ saveRules(); rolls = {}; render(); }
-  else if(t.classList.contains('tabx')){ t.checked ? exTabs.delete(t.value) : exTabs.add(t.value); saveTabs(); rolls = {}; render(); }
+  if(t.closest('.rules')) applyRules();
+  else if(t.classList.contains('tabx')){ t.checked ? exTabs.delete(t.value) : exTabs.add(t.value); saveTabs(); render(); }
   else if(t.classList.contains('pcx')){ t.checked ? exPcs.delete(t.value) : exPcs.add(t.value); savePcs(); render(); }
   else if(t.id === 'showSecret'){ render(); }
 });
 
-function resetAndRender(){ include = {}; rolls = {}; render(); }
+function resetAndRender(){ include = {}; rolls = {}; dropped = new Set(); render(); }
 function showPasteB(on){ $('#logB').hidden = !on; $('#togglePasteB').setAttribute('aria-expanded', String(on)); if(on) $('#logB').focus(); }
 // ログを差し替える。読み取れたら読み込み欄を畳んで結果を出し、だめなら理由を出す
 function setLog(text, label, log = {}){
@@ -941,7 +1058,7 @@ function setLog(text, label, log = {}){
   showErr(text.trim() && !ok ? 'ココフォリアのログとして読み取れませんでした。' : '');
 }
 // 比べるログが変わるとセッションの区切りも変わるので、期間の指定を外す
-function setLogB(){ clearPeriod(); resetAndRender(); }
+function setLogB(){ clearPeriod(); render(); }
 function showErr(msg){ $('#loadErr').hidden = !msg; $('#loadErr').textContent = msg; }
 let timer;
 $('#logA').addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(() => setLog($('#logA').value, '貼り付けたログ'), 250); });
@@ -986,6 +1103,7 @@ async function readZip(file){
 }
 
 async function openFile(f, target){
+  if(target === '#logA' && hasRolls() && !await ask('別のログを読み込むと、振った判定の結果が消えます。', '読み込む')) return;
   const zip = /\.zip$/i.test(f.name), fail = msg => { document.body.classList.contains('loaded') ? toast(msg) : showErr(msg); };
   let log = {name: f.name, assets: new Map(), others: 0};
   try{
@@ -1266,7 +1384,7 @@ function rulesNotes(R, cats){
   return notes;
 }
 const guideHtml = cats => `<div><h2>使い方</h2><ol>
-    <li>自分の探索者の「ここで成長判定を振る」を押します（1人1回）。</li>
+    <li>${last.pcs.size > 1 ? '自分の探索者の名前を選び、' : ''}「ここで成長判定を振る」を押します（1人1回）。</li>
     <li>「成長まとめ」に表示された成長値を、キャラクターシートに反映します。</li></ol></div>
   <div><h2>成長ルール</h2><ul>${rulesNotes(getRules(), cats).map(n => `<li>${esc(n)}</li>`).join('')}</ul></div>`;
 function saveSharedRolls(){ try{ localStorage.setItem(sharedKey, JSON.stringify(rolls)); }catch(e){} }
