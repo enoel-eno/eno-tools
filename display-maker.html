@@ -35,16 +35,16 @@ header p{margin:0; color:var(--muted)}
   .preview .stage{padding:6px}
   .preview canvas{min-width:0; width:auto; height:min(28vh, 240px); max-width:100%}
   .preview .fallback img{max-height:28vh; width:auto; max-width:100%}
-  .preview .bar small{display:none}
   .controls .tabs{top:calc(var(--bar) + var(--pv-h, 0px))}   /* sit just under the pinned preview */
   .preview .bar{gap:6px}
-  .preview .bar .btn{flex:1 1 100%; min-height:40px}
 }
 fieldset{border:0; margin:0; padding:0; display:flex; flex-direction:column; gap:10px; min-width:0}
 .sec{border-top:1px solid var(--line); padding-top:4px}
 .sec:first-child{border-top:0; padding-top:0}
 .sec > summary{list-style:none; display:flex; align-items:center; justify-content:space-between; gap:8px; min-height:44px; cursor:pointer; font-size:13px; font-weight:700; letter-spacing:.12em; color:var(--fg); border-radius:6px}
 .sec > summary::-webkit-details-marker{display:none}
+.sec, .stage, .bar .acts{-webkit-user-select:none; user-select:none}   /* 続けて押したときに、中身まで文字選択が広がらないように */
+.sec input, .sec textarea{-webkit-user-select:text; user-select:text}
 .sec > summary::after{content:""; width:8px; height:8px; border-right:1.5px solid var(--muted); border-bottom:1.5px solid var(--muted); margin-right:4px; transform:rotate(45deg); transition:transform .15s}
 .sec:not([open]) > summary::after{transform:rotate(-45deg)}
 .sec > summary:focus-visible{outline:2px solid var(--accent); outline-offset:2px}
@@ -54,27 +54,58 @@ fieldset{border:0; margin:0; padding:0; display:flex; flex-direction:column; gap
 [role=tabpanel][hidden]{display:none}
 .sec > fieldset{padding-bottom:14px}
 .row{display:flex; gap:10px}
+[hidden]{display:none!important}
+.ctl{display:flex; flex-direction:column; gap:10px}
 .row > label{flex:1 1 0; min-width:0}
 label{display:flex; flex-direction:column; gap:4px; font-size:12px; color:var(--muted)}
+label:not(.drop):has(> span){display:grid; grid-template-columns:minmax(0, 1fr) auto; gap:4px 8px}   /* 数値は項目名と同じ行の右端 */
+label:not(.drop) > span{font-variant-numeric:tabular-nums; color:var(--fg)}
+label:not(.drop):has(> span) > input{grid-column:1/-1}
 select{font:inherit; font-size:14px; color:var(--fg); background:var(--bg); border:1px solid var(--line); border-radius:6px; padding:8px 10px; min-height:40px; width:100%}
 input[type=color]{width:100%; height:40px; border:1px solid var(--line); border-radius:6px; background:var(--bg); padding:2px; cursor:pointer}
+/* 文字の入力欄の右に、その文字の色を丸で添える */
+.tf{display:flex; align-items:flex-end; gap:4px; min-width:0}
+.tf > label{flex:1 1 0; min-width:0}
+.row > .tf{flex:1 1 0}
+.row > .tf-ho{flex:0 0 108px}
+.tf-memo{align-items:flex-start}
+.tf-memo > input[type=color]{margin-top:23px}
+.tf > input[type=color], .ink-row > input[type=color]{flex:none; width:36px; height:40px; padding:6px; border:0; background:transparent; appearance:none; -webkit-appearance:none}
+.tf > input[type=color]::-webkit-color-swatch-wrapper, .ink-row > input[type=color]::-webkit-color-swatch-wrapper{padding:0}
+.tf > input[type=color]::-webkit-color-swatch, .ink-row > input[type=color]::-webkit-color-swatch{box-sizing:border-box; height:24px; margin-block:2px; border:1px solid var(--muted); border-radius:50%}
+.tf > input[type=color]::-moz-color-swatch, .ink-row > input[type=color]::-moz-color-swatch{box-sizing:border-box; height:24px; border:1px solid var(--muted); border-radius:50%}
+.tf > input[type=color]:hover::-webkit-color-swatch, .ink-row > input[type=color]:hover::-webkit-color-swatch{border-color:var(--accent)}
+.tf > input[type=color]:focus-visible, .ink-row > input[type=color]:focus-visible{outline:2px solid var(--accent); outline-offset:-2px}
+.ink-row{display:flex; align-items:center; gap:4px; min-height:44px}
+.ink-row > label{margin-right:auto; font-size:13px; font-weight:700; letter-spacing:.12em; color:var(--fg)}
+.ink-row > .eye{margin:0}
 textarea::placeholder{font-weight:400}
 input[type=text], textarea{font:inherit; font-weight:400; font-size:14px; color:var(--fg); background:var(--bg); border:1px solid var(--line); border-radius:6px; padding:8px 10px; min-height:40px; width:100%}
 input[type=text]:focus-visible, textarea:focus-visible, button:focus-visible, input[type=range]:focus-visible, .drop:focus-within{outline:2px solid var(--accent); outline-offset:2px}
 input[type=range]{width:100%; accent-color:var(--accent)}
-.drop{border:1.5px dashed var(--line); border-radius:8px; padding:16px; display:flex; flex-direction:column; align-items:center; gap:8px; text-align:center; color:var(--muted); cursor:pointer; transition:border-color .15s, background .15s}
+.drop{border:1.5px dashed var(--line); border-radius:8px; padding:12px; min-height:48px; display:flex; flex-direction:row; align-items:center; justify-content:center; gap:8px; text-align:center; color:var(--muted); cursor:pointer; transition:border-color .15s, background .15s}
 .drop.over{border-color:var(--accent); background:color-mix(in srgb, var(--accent) 8%, transparent)}
 .drop strong{color:var(--fg); font-size:14px; word-break:break-all}
+.drop strong:empty{display:none}
+.drop svg{flex:none}
+.drop:hover{border-color:var(--accent); color:var(--fg)}
+.shapes button{display:inline-flex; align-items:center; justify-content:center}
+.part-menu{position:fixed; z-index:50; display:flex; flex-direction:column; gap:2px; min-width:150px; padding:6px; background:var(--panel); border:1px solid var(--accent); border-radius:10px; -webkit-user-select:none; user-select:none}
+.part-menu[hidden]{display:none}
+.part-menu button{display:flex; align-items:center; gap:10px; min-height:44px; padding:0 12px; border:0; border-radius:6px; background:transparent; color:var(--fg); font:inherit; font-size:14px; cursor:pointer}
+.part-menu button:hover:not(:disabled){background:var(--bg)}
+.part-menu button:disabled{opacity:.4; cursor:default}
+.stage, .diff-item img{-webkit-touch-callout:none}
+.eye{display:inline-flex; align-items:center; justify-content:center; width:40px; height:40px; margin-left:auto; padding:0; border:0; border-radius:8px; background:transparent; color:var(--muted); cursor:pointer}
+.eye[aria-pressed=true]{color:var(--fg)}
+.eye:hover{color:var(--accent)}
+.eye .on, .eye[aria-pressed=true] .off{display:none}
+.eye[aria-pressed=true] .on{display:block}
 .drop input{position:absolute; width:1px; height:1px; opacity:0}
 .diff-list{display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:8px}
 .diff-list:empty{display:none}
 .diff-item{position:relative; aspect-ratio:1; border:1px solid var(--line); border-radius:6px; overflow:hidden; background:var(--bg)}
-.diff-item.empty{border-style:dashed; display:flex; align-items:center; justify-content:center}
-.diff-item .slot-add{width:100%; height:100%; border:0; background:transparent; color:var(--muted); font:inherit; font-size:22px; cursor:pointer}
-.diff-item .num{position:absolute; left:4px; bottom:2px; font-size:11px; line-height:1; color:#fff; background:rgba(0,0,0,.65); border-radius:3px; padding:2px 4px; pointer-events:none}
-.diff-item.empty .num{color:var(--muted); background:transparent}
 #diffBody{display:flex; flex-direction:column; gap:10px}
-#diffBody[hidden]{display:none}
 .diff-item.sel{border-color:var(--accent); box-shadow:0 0 0 2px var(--accent)}
 .diff-item img{cursor:pointer;width:100%; height:100%; object-fit:cover; object-position:top}
 .diff-item button{position:absolute; top:4px; right:4px; width:28px; height:28px; border-radius:50%; border:0; background:rgba(0,0,0,.65); color:#fff; font:inherit; font-size:15px; line-height:1; cursor:pointer}
@@ -91,14 +122,42 @@ input[type=range]{width:100%; accent-color:var(--accent)}
 .seg button + button{border-left:1px solid var(--line)}
 .seg button[aria-pressed="true"]{background:var(--fg); color:var(--bg)}
 .stage{display:flex; justify-content:center; background:repeating-conic-gradient(var(--line) 0 25%, transparent 0 50%) 0 0/16px 16px; border-radius:8px; border:1px solid var(--line); padding:12px}
+.stage{touch-action:none}
 canvas{touch-action:none; cursor:grab}
 canvas:active{cursor:grabbing}
 canvas{display:block; width:100%; max-width:calc((100vh - 218px) * var(--cv-r, .889)); min-width:240px; height:auto; aspect-ratio:var(--cv-ar, 8/9); box-shadow:0 1px 3px rgba(0,0,0,.18)}
 .bar{display:flex; flex-wrap:wrap; gap:10px; align-items:center; justify-content:space-between}
-.bar small{color:var(--muted)}
+canvas:focus-visible{outline:2px solid var(--accent); outline-offset:2px}
 .btn{min-height:44px; padding:0 22px; border-radius:8px; border:0; background:var(--accent); color:var(--accent-fg); font:inherit; font-weight:700; font-size:15px; letter-spacing:.06em; cursor:pointer}
 .btn:disabled{opacity:.45; cursor:not-allowed}
 .btn.ghost{background:transparent; color:var(--fg); border:1px solid var(--line); font-weight:500}
+.bar > .status{flex:1 1 100%; order:1}
+.bar > .status:empty{display:none}
+.acts{position:relative; flex:1 1 100%}
+.menu{display:flex; flex-wrap:wrap; align-items:center; gap:8px}
+.menu .btn.small{flex:none}
+.menu .btn small{display:none}
+#save{margin-left:auto}
+#menuBtn{display:none; min-height:40px; padding:0 14px}
+/* プレビューの幅が狭いときは「…」1つにまとめ、押すと全部のメニューを出す */
+.preview{container-type:inline-size}
+@container (max-width:500px){
+  .bar{flex-wrap:nowrap; min-height:40px}
+  .bar > .status, .bar > .status:empty{display:block; order:0; flex:1 1 0; min-width:0; font-size:12px; line-height:1.4}
+  .acts{flex:none}
+  #menuBtn{display:inline-flex; align-items:center}
+  .menu{display:none; position:absolute; right:0; top:calc(100% + 6px); z-index:10; width:min(290px, calc(100vw - 32px)); padding:8px; flex-direction:column; align-items:stretch; gap:6px; background:var(--panel); border:1px solid var(--accent); border-radius:10px}
+  .menu.open{display:flex}
+  .menu .btn.small{min-height:48px; padding:6px 14px; text-align:left; font-size:14px; line-height:1.4}
+  .menu .btn small{display:block; font-size:11px; color:var(--muted)}
+  #save{order:-1; margin:0}
+}
+.btn.small{min-height:38px; padding:0 12px; font-size:13px; letter-spacing:.02em; flex:1 1 0}
+#ask{width:min(400px, calc(100vw - 32px)); padding:22px; border:1px solid var(--line); border-radius:12px; background:var(--panel); color:var(--fg)}
+#ask::backdrop{background:rgba(0,0,0,.4)}
+#ask p{margin:0 0 18px; font-size:15px}
+#ask div{display:flex; justify-content:flex-end; gap:8px}
+#ask .btn{flex:none}
 .status{min-height:1.6em; color:var(--muted); font-size:13px; margin:0}
 .fallback img{width:100%; max-width:640px; border-radius:8px; border:1px solid var(--line)}
 @media (prefers-reduced-motion: reduce){ *{transition:none!important} }
@@ -133,104 +192,94 @@ canvas{display:block; width:100%; max-width:calc((100vh - 218px) * var(--cv-r, .
       <details class="sec" open data-sec="立ち絵">
         <summary>立ち絵</summary>
       <fieldset aria-label="立ち絵">
-        <label class="drop" id="drop" for="file">
-          <strong>立ち絵を追加・ここにドロップ</strong>
-          <span>背景透過のPNGがおすすめ（最大6枚）。プレビューに直接ドロップしてもOK</span>
-          <input type="file" id="file" accept="image/*" multiple>
+        <label class="drop" id="drop" for="file" title="立ち絵を追加">
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 5h6M19 2v6M21 11.5V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7.5"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/><circle cx="9" cy="9" r="2"/></svg>
+          <input type="file" id="file" aria-label="立ち絵を追加" accept="image/*" multiple>
         </label>
         <div class="diff-list" id="figList" aria-label="追加した立ち絵"></div>
-        <label for="zoom">選択中の立ち絵の大きさ <span id="zoomVal"></span>
-          <input type="range" id="zoom" min="20" max="400">
-        </label>
-        <div class="row">
-          <label for="posX">左右
-            <input type="range" id="posX" min="-2500" max="2500">
-          </label>
-          <label for="posY">上下
-            <input type="range" id="posY" min="-2500" max="2500">
-          </label>
-        </div>
-        <button type="button" class="btn ghost" id="resetPos">位置を既定に戻す</button>
+        <div hidden><input type="range" step="0.1" id="zoom" min="20" max="400"><input type="range" step="any" id="posX" min="-2500" max="2500"><input type="range" step="any" id="posY" min="-2500" max="2500"></div>
       </fieldset>
       </details>
 
       <details class="sec" open data-sec="背景の半透明の立ち絵">
         <summary>背景の半透明の立ち絵</summary>
       <fieldset aria-label="背景の半透明の立ち絵">
-        <label class="drop" id="bustDrop" for="bustFile">
-          <strong>半透明の立ち絵を追加・ここにドロップ</strong>
-          <span>立ち絵とは別に、最大6枚まで置けます</span>
-          <input type="file" id="bustFile" accept="image/*" multiple>
+        <label class="drop" id="bustDrop" for="bustFile" title="半透明の立ち絵を追加">
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 5h6M19 2v6M21 11.5V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7.5"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/><circle cx="9" cy="9" r="2"/></svg>
+          <input type="file" id="bustFile" aria-label="半透明の立ち絵を追加" accept="image/*" multiple>
         </label>
         <div class="diff-list" id="bustList" aria-label="追加した半透明の立ち絵"></div>
+        <div class="ctl" id="bustCtl" hidden>
         <label for="bustAlpha">選択中の不透明度 <span id="bustAlphaVal"></span>
           <input type="range" id="bustAlpha" min="3" max="60">
         </label>
-        <label for="bustZoom">選択中の大きさ <span id="bustZoomVal"></span>
-          <input type="range" id="bustZoom" min="20" max="500">
-        </label>
-        <div class="row">
-          <label for="bustX">左右
-            <input type="range" id="bustX" min="-3000" max="3000">
-          </label>
-          <label for="bustY">上下
-            <input type="range" id="bustY" min="-4000" max="4000">
-          </label>
+        <div hidden><input type="range" step="0.1" id="bustZoom" min="20" max="500"><input type="range" step="any" id="bustX" min="-3000" max="3000"><input type="range" step="any" id="bustY" min="-4000" max="4000"></div>
         </div>
       </fieldset>
       </details>
 
       <details class="sec" open data-sec="差分">
-        <summary>差分</summary>
+        <summary>差分
+          <button type="button" class="eye" id="diffEye" aria-label="差分を表示" title="差分の表示・非表示" aria-pressed="true"><svg class="on" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/></svg><svg class="off" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.747 10.747 0 0 1-1.444 2.49"/><path d="M14.084 14.158a3 3 0 0 1-4.242-4.242"/><path d="M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143"/><path d="m2 2 20 20"/></svg></button>
+        </summary>
       <fieldset aria-label="差分">
-        <div class="seg" role="group" aria-label="差分の表示">
-          <button type="button" id="diffOnBtn" aria-pressed="false">表示する</button>
-          <button type="button" id="diffOffBtn" aria-pressed="true">表示しない</button>
-        </div>
-        <div id="diffBody" hidden>
-        <label class="drop" id="diffDrop" for="diffFile">
-          <strong>差分をまとめて追加・ここにドロップ</strong>
-          <span>空いている枠に順に入ります。枠の「＋」で枠ごとに選ぶこともできます</span>
-          <input type="file" id="diffFile" accept="image/*" multiple>
+        <div id="diffBody">
+        <label class="drop" id="diffDrop" for="diffFile" title="差分を追加">
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 5h6M19 2v6M21 11.5V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7.5"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/><circle cx="9" cy="9" r="2"/></svg>
+          <input type="file" id="diffFile" aria-label="差分を追加" accept="image/*" multiple>
         </label>
-        <div class="seg" role="group" aria-label="枠の並び方">
-          <button type="button" id="diffHoriz" aria-pressed="true">横に並べる</button>
-          <button type="button" id="diffVert" aria-pressed="false">縦に並べる</button>
+        <div class="diff-list" id="diffList" aria-label="追加した差分"></div>
+        <div class="ctl" id="diffCtl" hidden>
+        <div class="seg shapes" role="group" aria-label="差分の形">
+          <button type="button" id="shape-diamond" aria-pressed="true" aria-label="菱形" title="菱形"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.5 21.5 12 12 21.5 2.5 12Z"/></svg></button>
+          <button type="button" id="shape-square" aria-pressed="false" aria-label="正方形" title="正方形"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16"/></svg></button>
+          <button type="button" id="shape-hex" aria-pressed="false" aria-label="六角形" title="六角形"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 2.5 8.2 4.75v9.5L12 21.5l-8.2-4.75v-9.5Z"/></svg></button>
+          <button type="button" id="shape-polaroid" aria-pressed="false" aria-label="ポラロイド" title="ポラロイド"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2.5" width="16" height="19"/><rect x="7" y="5.5" width="10" height="10"/></svg></button>
         </div>
-        <div class="diff-list" id="diffList" aria-label="差分の8つの枠"></div>
-        <label for="diffSize">枠の大きさ <span id="diffSizeVal"></span>
+        <p class="sub">ダブルクリック（ダブルタップ）で、枠の中の絵を動かせます。</p>
+        <label for="diffSize">すべての枠の大きさ <span id="diffSizeVal"></span>
           <input type="range" id="diffSize" min="100" max="1000">
         </label>
-        <label for="diffZoom">選択中の差分の拡大 <span id="diffZoomVal"></span>
-          <input type="range" id="diffZoom" min="50" max="900">
-        </label>
-        <div class="row">
-          <label for="diffX">選択中の差分の左右
-            <input type="range" id="diffX" min="-1500" max="1500">
-          </label>
-          <label for="diffY">選択中の差分の上下
-            <input type="range" id="diffY" min="-1500" max="1500">
-          </label>
+        <div hidden><input type="range" step="0.1" id="diffZoom" min="50" max="900"><input type="range" step="any" id="diffX" min="-1500" max="1500"><input type="range" step="any" id="diffY" min="-1500" max="1500"></div>
         </div>
-        <button type="button" class="btn ghost" id="diffClear" disabled>差分をすべて外す</button>
         </div>
       </fieldset>
       </details>
       </div>
 
       <div role="tabpanel" id="panel-text" aria-labelledby="tab-text" hidden>
+      <div class="ink-row">
+        <label for="inkColor">全体の文字色</label>
+        <button type="button" class="eye" id="tcReset" aria-label="すべての文字を全体の文字色に戻す" title="すべての文字を全体の文字色に戻す" hidden><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg></button>
+        <input type="color" id="inkColor">
+      </div>
       <details class="sec" open data-sec="シナリオ">
         <summary>シナリオ</summary>
       <fieldset aria-label="シナリオ">
-        <label for="scenario">シナリオ名
-          <input type="text" id="scenario">
-        </label>
-        <label for="reading">シナリオふりがな
-          <input type="text" id="reading">
-        </label>
-        <label for="system">システム名
-          <input type="text" id="system">
-        </label>
+        <div class="tf tf-scenario">
+          <label for="scenario">シナリオ名
+            <input type="text" id="scenario" placeholder="シナリオ名">
+          </label>
+          <input type="color" data-tc="scenario" aria-label="シナリオ名の色" title="シナリオ名の色">
+        </div>
+        <div class="tf tf-reading">
+          <label for="reading">シナリオふりがな
+            <input type="text" id="reading" placeholder="Scenario Title">
+          </label>
+          <input type="color" data-tc="reading" aria-label="シナリオふりがなの色" title="シナリオふりがなの色">
+        </div>
+        <div class="tf tf-system">
+          <label for="systemSel">システム名
+            <select id="systemSel">
+              <option value="">表示しない</option>
+              <option>Call of Cthulhu</option>
+              <option>emoklore</option>
+              <option value="*">自由入力</option>
+            </select>
+          </label>
+          <input type="color" data-tc="system" aria-label="システム名の色" title="システム名の色">
+        </div>
+        <input type="text" id="system" placeholder="システム名を入力" aria-label="システム名（自由入力）" hidden>
       </fieldset>
       </details>
 
@@ -238,100 +287,51 @@ canvas{display:block; width:100%; max-width:calc((100vh - 218px) * var(--cv-r, .
         <summary>キャラクター</summary>
       <fieldset aria-label="キャラクター">
         <div class="row">
-          <label for="ho">HO
-            <input type="text" id="ho" placeholder="1">
-          </label>
-          <label for="latin">名前ふりがな
-            <input type="text" id="latin">
-          </label>
+          <div class="tf tf-ho">
+            <label for="ho">HO
+              <input type="text" id="ho" placeholder="1">
+            </label>
+            <input type="color" data-tc="ho" aria-label="HOの色" title="HOの色">
+          </div>
+          <div class="tf tf-latin">
+            <label for="latin">名前ふりがな
+              <input type="text" id="latin" placeholder="CHARACTER">
+            </label>
+            <input type="color" data-tc="latin" aria-label="名前ふりがなの色" title="名前ふりがなの色">
+          </div>
         </div>
-        <label for="name">名前
-          <input type="text" id="name">
-        </label>
-        <label for="memo">メモ
-          <textarea id="memo" rows="3" placeholder="メモを入力"></textarea>
-        </label>
-        <label for="uid">ID
-          <input type="text" id="uid" placeholder="@your_id">
-        </label>
-      </fieldset>
-      </details>
-
-      <details class="sec" open data-sec="文字の大きさ">
-        <summary>文字の大きさ</summary>
-      <fieldset aria-label="文字の大きさ">
-        <div class="row">
-          <label for="szScenario">シナリオ名 <span id="szScenarioVal"></span>
-            <input type="range" id="szScenario" min="40" max="200">
+        <div class="tf tf-name">
+          <label for="name">名前
+            <input type="text" id="name" placeholder="キャラクター名">
           </label>
-          <label for="szReading">シナリオふりがな <span id="szReadingVal"></span>
-            <input type="range" id="szReading" min="40" max="250">
-          </label>
+          <input type="color" data-tc="name" aria-label="名前の色" title="名前の色">
         </div>
-        <div class="row">
-          <label for="szName">名前 <span id="szNameVal"></span>
-            <input type="range" id="szName" min="40" max="200">
+        <div class="tf tf-memo">
+          <label for="memo">メモ
+            <textarea id="memo" rows="3" placeholder="メモを入力"></textarea>
           </label>
-          <label for="szLatin">名前ふりがな <span id="szLatinVal"></span>
-            <input type="range" id="szLatin" min="40" max="250">
-          </label>
+          <input type="color" data-tc="memo" aria-label="メモの色" title="メモの色">
         </div>
-        <div class="row">
-          <label for="szHo">HO <span id="szHoVal"></span>
-            <input type="range" id="szHo" min="40" max="200">
+        <div class="tf tf-uid">
+          <label for="uid">ID
+            <input type="text" id="uid" placeholder="@your_id">
           </label>
-          <label for="szSystem">システム名 <span id="szSystemVal"></span>
-            <input type="range" id="szSystem" min="40" max="250">
-          </label>
-        </div>
-        <div class="row">
-          <label for="szId">ID <span id="szIdVal"></span>
-            <input type="range" id="szId" min="40" max="250">
-          </label>
-          <label for="szMemo">メモ <span id="szMemoVal"></span>
-            <input type="range" id="szMemo" min="40" max="250">
-          </label>
+          <input type="color" data-tc="uid" aria-label="IDの色" title="IDの色">
         </div>
       </fieldset>
       </details>
 
-      <details class="sec" open data-sec="文字の色">
-        <summary>文字の色</summary>
-      <fieldset aria-label="文字の色">
-        <div class="row">
-          <label for="tc-scenario">シナリオ名
-            <input type="color" id="tc-scenario" data-tc="scenario">
-          </label>
-          <label for="tc-reading">シナリオふりがな
-            <input type="color" id="tc-reading" data-tc="reading">
-          </label>
-        </div>
-        <div class="row">
-          <label for="tc-name">名前
-            <input type="color" id="tc-name" data-tc="name">
-          </label>
-          <label for="tc-latin">名前ふりがな
-            <input type="color" id="tc-latin" data-tc="latin">
-          </label>
-        </div>
-        <div class="row">
-          <label for="tc-ho">HO
-            <input type="color" id="tc-ho" data-tc="ho">
-          </label>
-          <label for="tc-system">システム名
-            <input type="color" id="tc-system" data-tc="system">
-          </label>
-        </div>
-        <div class="row">
-          <label for="tc-uid">ID
-            <input type="color" id="tc-uid" data-tc="uid">
-          </label>
-          <label for="tc-memo">メモ
-            <input type="color" id="tc-memo" data-tc="memo">
-          </label>
-        </div>
-      </fieldset>
-      </details>
+      <!-- 文字の大きさの値。プレビューで文字を選んで変える -->
+      <div hidden>
+        <input type="range" step="0.1" id="szScenario" min="40" max="200">
+        <input type="range" step="0.1" id="szReading" min="40" max="250">
+        <input type="range" step="0.1" id="szName" min="40" max="200">
+        <input type="range" step="0.1" id="szLatin" min="40" max="250">
+        <input type="range" step="0.1" id="szHo" min="40" max="200">
+        <input type="range" step="0.1" id="szSystem" min="40" max="250">
+        <input type="range" step="0.1" id="szId" min="40" max="250">
+        <input type="range" step="0.1" id="szMemo" min="40" max="250">
+      </div>
 
       <details class="sec" open data-sec="文字のふち">
         <summary>文字のふち</summary>
@@ -362,30 +362,24 @@ canvas{display:block; width:100%; max-width:calc((100vh - 218px) * var(--cv-r, .
           <label for="bgColor">背景色
             <input type="color" id="bgColor">
           </label>
-          <label for="inkColor">文字色
-            <input type="color" id="inkColor">
-          </label>
         </div>
         <p class="sub">背景画像</p>
-        <label class="drop" id="bgDrop" for="bgFile">
-          <strong id="bgTitle">背景画像を選ぶ・ここにドロップ</strong>
-          <input type="file" id="bgFile" accept="image/*">
+        <label class="drop" id="bgDrop" for="bgFile" title="背景画像を選ぶ">
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 5h6M19 2v6M21 11.5V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7.5"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/><circle cx="9" cy="9" r="2"/></svg><strong id="bgTitle"></strong>
+          <input type="file" id="bgFile" aria-label="背景画像を選ぶ" accept="image/*">
         </label>
+        <div class="ctl" id="bgCtl" hidden>
+        <p class="sub">プレビューをドラッグすると動きます。</p>
         <label for="bgAlpha">背景画像の濃さ <span id="bgAlphaVal"></span>
           <input type="range" id="bgAlpha" min="5" max="100">
         </label>
         <label for="bgZoom">背景画像の大きさ <span id="bgZoomVal"></span>
-          <input type="range" id="bgZoom" min="100" max="500">
+          <input type="range" step="0.1" id="bgZoom" min="100" max="500">
         </label>
-        <div class="row">
-          <label for="bgX">背景画像の左右
-            <input type="range" id="bgX" min="-2500" max="2500">
-          </label>
-          <label for="bgY">背景画像の上下
-            <input type="range" id="bgY" min="-2500" max="2500">
-          </label>
+        <div hidden><input type="range" step="any" id="bgX" min="-2500" max="2500"><input type="range" step="any" id="bgY" min="-2500" max="2500"></div>
+        <button type="button" class="btn ghost small" id="resetBg">位置と大きさを戻す</button>
+        <button type="button" class="btn ghost small" id="bgRemove">背景画像を外す</button>
         </div>
-        <button type="button" class="btn ghost" id="bgRemove" disabled>背景画像を外す</button>
       </fieldset>
       </details>
 
@@ -413,36 +407,26 @@ canvas{display:block; width:100%; max-width:calc((100vh - 218px) * var(--cv-r, .
             <option value="ring">円</option>
           </select>
         </label>
-        <label for="diffShape">差分の形
-          <select id="diffShape">
-            <option value="diamond">菱形</option>
-            <option value="square">正方形（1:1）</option>
-            <option value="hex">六角形</option>
-            <option value="polaroid">ポラロイド</option>
-          </select>
-        </label>
       </fieldset>
       </details>
 
       </div>
-      <details class="sec" open data-sec="既定の設定">
-        <summary>既定の設定</summary>
-      <fieldset aria-label="既定の設定">
-        <p class="sub">いまの文字・数値・見た目・立ち絵を、次に開いたときの最初の状態にします。このブラウザに保存されます。</p>
-        <button type="button" class="btn" id="saveDefault">いまの状態を既定にする</button>
-        <button type="button" class="btn ghost" id="clearDefault">保存した既定を消す</button>
-        <p class="status" id="defaultStatus" role="status"></p>
-      </fieldset>
-      </details>
     </form>
 
     <section class="preview" aria-label="プレビュー">
-      <div class="stage"><canvas id="cv" width="1600" height="1800" role="img" aria-label="ディスプレイのプレビュー"></canvas></div>
+      <div class="stage"><canvas id="cv" width="1600" height="1800" tabindex="0" role="img" aria-label="ディスプレイのプレビュー。矢印キーで選択中の絵を動かせます"></canvas></div>
       <div class="bar">
-        <small>絵をドラッグで移動、ホイール／ピンチで拡大縮小。空欄の項目は表示されません。</small>
-        <button type="button" class="btn" id="save">PNGで保存</button>
+        <p class="status" id="status" role="status"></p>
+        <div class="acts">
+          <button type="button" class="btn ghost" id="menuBtn" aria-label="保存とやり直しのメニュー" aria-expanded="false" aria-controls="menu"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg></button>
+          <div class="menu" id="menu">
+            <button type="button" class="btn ghost small" id="restart" title="いまの内容を消して、既定の状態（なければ空の状態）に戻します">最初からやり直す<small>いまの内容を消します</small></button>
+            <button type="button" class="btn ghost small" id="saveDefault" title="やり直したときに、いまの状態から始まるようにします">既定にする<small>やり直すと、この状態から始まります</small></button>
+            <button type="button" class="btn ghost small" id="clearDefault" title="保存した既定を消します" disabled>既定を消す<small>やり直すと、空の状態から始まります</small></button>
+            <button type="button" class="btn" id="save">PNGで保存</button>
+          </div>
+        </div>
       </div>
-      <p class="status" id="status" role="status"></p>
       <div class="fallback" id="fallback" hidden>
         <p class="status">この画面では直接保存できません。下の画像を長押し、または右クリックで保存してください。</p>
         <img id="fallbackImg" alt="完成したディスプレイ画像">
@@ -450,6 +434,12 @@ canvas{display:block; width:100%; max-width:calc((100vh - 218px) * var(--cv-r, .
     </section>
   </div>
 </div>
+
+  <div class="part-menu" id="partMenu" role="menu" aria-label="重なり順" hidden>
+    <button type="button" role="menuitem" id="partFront"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></svg>前へ</button>
+    <button type="button" role="menuitem" id="partBack"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></svg>後ろへ</button>
+  </div>
+<dialog id="ask" aria-labelledby="askMsg"><form method="dialog"><p id="askMsg"></p><div><button class="btn ghost small" value="">やめる</button><button class="btn small" id="askOk" value="ok"></button></div></form></dialog>
 
 <script>
 (function(){
@@ -461,7 +451,7 @@ canvas{display:block; width:100%; max-width:calc((100vh - 218px) * var(--cv-r, .
   const $ = (id) => document.getElementById(id);
 
   const THEMES = [
-    { id:'shiro',  name:'白黒', bg:'#FFFFFF', ink:'#111111', accent:'#5A5A5A', dot:'ink' },
+    { id:'shiro',  name:'白黒', bg:'#FFFFFF', ink:'#000000', accent:'#5A5A5A', dot:'ink' },
     { id:'kuro',   name:'黒白', bg:'#111111', ink:'#F3F3F3', accent:'#ABABAB', dot:'ink' }
   ];
   const FONTS = {
@@ -480,32 +470,37 @@ canvas{display:block; width:100%; max-width:calc((100vh - 218px) * var(--cv-r, .
 
   // Built-in starting state (used until the viewer saves their own)
   const FACTORY = {
-    text: { scenario:'シナリオ名', reading:'Scenario Title', system:'Call of Cthulhu', ho:'1', latin:'CHARACTER', name:'キャラクター名', uid:'', memo:'' },
+    text: { scenario:'', reading:'', system:'', ho:'', latin:'', name:'', uid:'', memo:'' },
     num:  { zoom:100, posX:0, posY:0, bustAlpha:50, bustZoom:100, bustX:0, bustY:0,
             szScenario:100, szReading:100, szName:100, szLatin:100, szHo:50, szSystem:100, szId:100, szMemo:100, haloW:2, bgAlpha:100, bgZoom:100, bgX:0, bgY:0,
             diffSize:250, diffZoom:260, diffX:0, diffY:0 },
     halo:true, haloBlur:true, haloCol:'#ffffff',
     theme:'shiro', font:'mincho', design:'double', diffShape:'diamond', ratio:'now', bust:true, image:null
   };
+  // 文字が何も入っていない間だけ、プレビューに薄く出す見本（画像には入らない）
+  const SAMPLE = { scenario:'シナリオ名', reading:'Scenario Title', system:'Call of Cthulhu', ho:'1', latin:'CHARACTER', name:'キャラクター名' };
   function loadSaved(){
     try { const raw = localStorage.getItem(STORE); return raw ? JSON.parse(raw) : null; } catch (e) { return null; }
   }
   let saved = loadSaved();
-  const defaults = () => {
-    const d = saved || FACTORY;
+  const defaults = () => fill(saved || FACTORY);
+  const fill = (d) => {
     return { text: Object.assign({}, FACTORY.text, d.text), num: Object.assign({}, FACTORY.num, d.num),
              theme: d.theme || FACTORY.theme, font: d.font || FACTORY.font,
              halo: d.halo !== undefined ? d.halo : FACTORY.halo,
              haloBlur: d.haloBlur !== undefined ? d.haloBlur : FACTORY.haloBlur, haloCol: d.haloCol !== undefined ? d.haloCol : FACTORY.haloCol,
              diffShape: d.diffShape || FACTORY.diffShape, ratio: d.ratio || FACTORY.ratio,
              design: d.design || (d.frame === false ? 'none' : FACTORY.design), bust: d.bust !== undefined ? d.bust : FACTORY.bust,
-             colors: d.colors || null, tcol: d.tcol || {}, bgImage: d.bgImage || null,
-             busts: d.busts || null,
+             colors: d.colors ? { bg: d.colors.bg, ink: d.colors.ink === '#111111' ? '#000000' : d.colors.ink } : null,   // #111111 は以前の初期値
+             tcol: d.tcol || {}, texts: d.texts || {}, bgImage: d.bgImage || null,
+             busts: d.busts || null, diffs: d.diffs || [], diffOn: !!d.diffOn || !(d.diffs || []).some(Boolean), bgName: d.bgName || '',
              images: d.images || (d.image ? [{ src: d.image }] : []) };
   };
 
   // figs: the standing figures (立ち絵), drawn in order; sel is the one the sliders and layer buttons act on
-  const st = { theme: THEMES[0], font:'mincho', design:'double', diffShape:'diamond', ratio:'now', bust:true, figs:[], sel:-1, tcol:{}, stackTop:0 };
+  const st = { theme: THEMES[0], font:'mincho', design:'double', diffShape:'diamond', ratio:'now', bust:true, figs:[], sel:-1, tcol:{}, stackTop:0, tbox:{}, tsel:'' };
+  // 文字ごとの x, y（動かした文字だけが持つ基準点）と z（重なり順）。x が無い文字は自動の配置に従う
+  st.texts = Object.fromEntries(TEXT_IDS.map(id => [id, {}]));
   const MAX_FIGS = 6;
   const num = (id) => +$(id).value;
   const sz = (id) => num(id) / 100;
@@ -515,10 +510,9 @@ canvas{display:block; width:100%; max-width:calc((100vh - 218px) * var(--cv-r, .
   const DIFF_IDS = ['diffSize','diffZoom','diffX','diffY'];
   const NUM_IDS = POS_IDS.concat(SIZE_IDS, ['haloW', 'bgAlpha', 'bgZoom', 'bgX', 'bgY'], DIFF_IDS);
   function refreshLabels(){
-    PCT_LABEL.forEach(id => { const o = $(id + 'Val'); if (o) o.textContent = $(id).value + '%'; });
+    PCT_LABEL.forEach(id => { const o = $(id + 'Val'); if (o) o.textContent = Math.round($(id).value) + '%'; });
     $('haloWVal').textContent = $('haloW').value;
     $('diffSizeVal').textContent = $('diffSize').value + 'px';
-    $('diffZoomVal').textContent = $('diffZoom').value + '%';
   }
 
   // colour pickers fire continuously while dragged: redraw at most once per frame
@@ -528,18 +522,16 @@ canvas{display:block; width:100%; max-width:calc((100vh - 218px) * var(--cv-r, .
     drawQueued = true;
     requestAnimationFrame(() => { drawQueued = false; draw(); });
   }
-  // per-text colour pickers: show the colour in effect
-  const TC_ACCENT = ['reading','latin','memo'];
-  function refreshTc(){
-    TEXT_IDS.forEach(id => {
-      document.querySelector('input[data-tc="' + id + '"]').value = st.tcol[id] || (TC_ACCENT.includes(id) ? mixHex(st.ink, st.bg, 0.31) : st.ink);
-    });
+  // 文字ごとの色。丸にはいま実際に出ている色を見せる（draw() から呼ぶ）
+  const tcBox = Object.fromEntries(TEXT_IDS.map(id => [id, document.querySelector('input[data-tc="' + id + '"]')]));
+  function showTc(colorOf){
+    $('tcReset').hidden = !Object.keys(st.tcol).length;
+    TEXT_IDS.forEach(id => { const c = colorOf(id); if (tcBox[id].value !== c.toLowerCase()) tcBox[id].value = c; });
   }
-  TEXT_IDS.forEach(id => {
-    document.querySelector('input[data-tc="' + id + '"]').addEventListener('input', e => { st.tcol[id] = e.target.value; drawSoon(); });
-  });
+  TEXT_IDS.forEach(id => tcBox[id].addEventListener('input', e => { st.tcol[id] = e.target.value; drawSoon(); }));
+  $('tcReset').addEventListener('click', () => { st.tcol = {}; draw(); $('inkColor').focus({ preventScroll: true }); });
   function setColors(bg, ink){
-    st.bg = bg; st.ink = ink; $('bgColor').value = bg; $('inkColor').value = ink; $('haloColor').value = st.haloCol || bg; refreshTc();
+    st.bg = bg; st.ink = ink; $('bgColor').value = bg; $('inkColor').value = ink; $('haloColor').value = st.haloCol || bg;
   }
   function setTheme(id){
     st.theme = THEMES.find(t => t.id === id) || THEMES[0];
@@ -560,11 +552,11 @@ canvas{display:block; width:100%; max-width:calc((100vh - 218px) * var(--cv-r, .
   }
   async function setBgImage(src, label){
     st.bgImg = await loadImg(src); st.bgSrc = src;
-    $('bgTitle').textContent = label; $('bgRemove').disabled = false; draw();
+    st.bgName = label; $('bgTitle').textContent = label; $('bgCtl').hidden = false; draw();
   }
   $('bgFile').addEventListener('change', e => { setBgFile(e.target.files[0]); e.target.value = ''; });
   $('bgRemove').addEventListener('click', () => {
-    st.bgImg = null; st.bgSrc = null; $('bgTitle').textContent = '背景画像を選ぶ・ここにドロップ'; $('bgRemove').disabled = true; draw();
+    st.bgImg = null; st.bgSrc = null; $('bgTitle').textContent = ''; $('bgCtl').hidden = true; draw();
   });
   const bgDrop = $('bgDrop');
   ['dragenter','dragover'].forEach(ev => bgDrop.addEventListener(ev, e => { e.preventDefault(); bgDrop.classList.add('over'); }));
@@ -581,8 +573,9 @@ canvas{display:block; width:100%; max-width:calc((100vh - 218px) * var(--cv-r, .
   }
   $('ratio').addEventListener('change', e => { setRatio(e.target.value); draw(); });
   function setDesign(v){ st.design = v; $('design').value = v; }
-  function setDiffShape(v){ st.diffShape = v; $('diffShape').value = v; }
-  $('diffShape').addEventListener('change', e => { setDiffShape(e.target.value); draw(); });
+  const SHAPES = ['diamond','square','hex','polaroid'];
+  function setDiffShape(v){ st.diffShape = v; setPressed(SHAPES.map(k => 'shape-' + k), 'shape-' + v); }
+  SHAPES.forEach(k => $('shape-' + k).addEventListener('click', () => { setDiffShape(k); draw(); }));
 
   $('haloOn').addEventListener('click', () => { setHalo(true); draw(); });
   $('haloOff').addEventListener('click', () => { setHalo(false); draw(); });
@@ -594,21 +587,34 @@ canvas{display:block; width:100%; max-width:calc((100vh - 218px) * var(--cv-r, .
     draw();
   });
 
+  // システム名：選択肢にない文字は「自由入力」として扱う
+  function refreshSystem(){
+    const t = $('system').value.trim(), sel = $('systemSel');
+    sel.value = !t ? '' : Array.from(sel.options).some(o => o.value === t) ? t : '*';
+    $('system').hidden = sel.value !== '*';
+  }
+  $('systemSel').addEventListener('change', e => {
+    const free = e.target.value === '*', box = $('system');
+    box.value = free ? '' : e.target.value; box.hidden = !free;
+    if (free) box.focus();
+    draw();
+  });
   TEXT_IDS.forEach(id => $(id).addEventListener('input', draw));
   NUM_IDS.forEach(id => $(id).addEventListener('input', () => { refreshLabels(); draw(); }));
   $('form').addEventListener('submit', e => e.preventDefault());
 
-  function applyPositions(){
+  function resetNums(ids){
     const d = defaults();
-    POS_IDS.forEach(id => { $(id).value = d.num[id]; });
-    refreshLabels();
+    ids.forEach(id => { $(id).value = d.num[id]; });
+    refreshLabels(); draw();
   }
-  $('resetPos').addEventListener('click', () => { applyPositions(); draw(); });
+  $('resetBg').addEventListener('click', () => resetNums(['bgZoom','bgX','bgY']));
 
-  function applyAll(){
-    const d = defaults();
+  function applyAll(d){
     TEXT_IDS.forEach(id => { $(id).value = d.text[id]; });
+    refreshSystem();
     NUM_IDS.forEach(id => { $(id).value = d.num[id]; });
+    TEXT_IDS.forEach(id => { st.texts[id] = Object.assign({}, d.texts[id]); });
     st.tcol = Object.assign({}, d.tcol); st.haloCol = d.haloCol;
     setTheme(d.theme); if (d.colors) setColors(d.colors.bg, d.colors.ink); setFont(); setHalo(d.halo); setHaloBlur(d.haloBlur); setRatio(d.ratio); setDesign(d.design); setDiffShape(d.diffShape);
     refreshLabels();
@@ -619,34 +625,118 @@ canvas{display:block; width:100%; max-width:calc((100vh - 218px) * var(--cv-r, .
     const s = { text:{}, num:{}, theme: st.theme.id, font: st.font, halo: st.halo, haloBlur: st.haloBlur, haloCol: st.haloCol, design: st.design, diffShape: st.diffShape, ratio: st.ratio, bust: st.bust, images: [], colors: { bg: st.bg, ink: st.ink }, tcol: Object.assign({}, st.tcol), bgImage: null };
     TEXT_IDS.forEach(id => { s.text[id] = $(id).value; });
     NUM_IDS.forEach(id => { s.num[id] = num(id); });
-    if (withImage && st.bgSrc) s.bgImage = st.bgSrc;
-    if (withImage) s.images = st.figs.map(f => ({ src: f.src, x: f.x, y: f.y, zoom: f.zoom }));
-    if (withImage) s.busts = st.busts.map(b => ({ src: b.src, x: b.x, y: b.y, zoom: b.zoom, alpha: b.alpha }));
+    s.texts = Object.fromEntries(TEXT_IDS.map(id => [id, Object.assign({}, st.texts[id])]));
+    s.diffOn = st.diffOn;
+    if (withImage && st.bgSrc){ s.bgImage = st.bgSrc; s.bgName = st.bgName; }
+    if (withImage) s.diffs = st.diffs.map(d => d && { src: d.src, x: d.x, y: d.y, zoom: d.zoom, ...diffFree(d) });
+    if (withImage) s.images = st.figs.map(f => ({ src: f.src, x: f.x, y: f.y, zoom: f.zoom, z: f.z }));
+    if (withImage) s.busts = st.busts.map(b => ({ src: b.src, x: b.x, y: b.y, zoom: b.zoom, alpha: b.alpha, z: b.z }));
     return s;
   }
-  $('saveDefault').addEventListener('click', () => {
-    const out = $('defaultStatus');
-    let s = snapshot(true);
-    try {
-      localStorage.setItem(STORE, JSON.stringify(s));
-      saved = s;
-      out.textContent = '保存しました。次に開いたときもこの状態から始まります。';
-    } catch (e) {
-      // image too large for browser storage: keep everything else
-      try {
-        s = snapshot(false);
-        localStorage.setItem(STORE, JSON.stringify(s));
-        saved = s;
-        out.textContent = '設定は保存しました。立ち絵は大きすぎて保存できなかったので、次回は立ち絵なしで始まります。';
-      } catch (e2) {
-        out.textContent = 'このブラウザでは保存できませんでした。';
-      }
-    }
+  // ---------- ブラウザへの保存（IndexedDB）----------
+  // 'work' が作業中の内容、'default' が既定。絵は 'img:…' に1枚ずつ置き、両方から番号で参照する
+  let db0 = null;
+  const dbReady = new Promise((res, rej) => {
+    const r = indexedDB.open('trpg-display', 1);
+    r.onupgradeneeded = () => r.result.createObjectStore('kv');
+    r.onsuccess = () => res(db0 = r.result); r.onerror = () => rej(r.error);
   });
-  $('clearDefault').addEventListener('click', () => {
+  dbReady.catch(() => {});   // 使えないブラウザでは、保存なしで動く
+  const wait = (r) => new Promise((res, rej) => { r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
+  const srcIds = new Map();   // 絵の中身 -> 番号
+  const stored = new Set();   // 保存済みの絵の番号
+  const idOf = (src) => { if (!srcIds.has(src)) srcIds.set(src, 'img:' + Date.now().toString(36) + Math.random().toString(36).slice(2)); return srcIds.get(src); };
+  const slim = (s) => {
+    const f = (o) => { if (!o) return null; const { src, ...rest } = o; return { ...rest, img: idOf(src) }; };
+    return { ...s, images: s.images.map(f), busts: s.busts.map(f), diffs: s.diffs.map(f), bgImage: s.bgImage ? idOf(s.bgImage) : null };
+  };
+  const refs = (o) => o ? [...o.images, ...o.busts, ...o.diffs].filter(Boolean).map(x => x.img).concat(o.bgImage || []) : [];
+  async function putState(key, s){
+    const db = await dbReady, o = slim(s), byId = new Map(Array.from(srcIds, ([src, id]) => [id, src]));
+    const tx = db.transaction('kv', 'readwrite'), kv = tx.objectStore('kv');
+    const done = new Promise((res, rej) => { tx.oncomplete = res; tx.onerror = tx.onabort = () => rej(tx.error); });
+    done.catch(() => {});
+    const keys = new Set(await wait(kv.getAllKeys())), used = new Set(refs(o));
+    used.forEach(id => { if (!keys.has(id)) kv.put(byId.get(id), id); });
+    kv.put(o, key);
+    refs(await wait(kv.get(key === 'work' ? 'default' : 'work'))).forEach(id => used.add(id));
+    keys.forEach(k => { if (k.startsWith('img:') && !used.has(k)){ kv.delete(k); stored.delete(k); } });   // どちらからも使われなくなった絵を消す
+    await done;
+    refs(o).forEach(id => stored.add(id));
+  }
+  async function getState(key){
+    const kv = (await dbReady).transaction('kv').objectStore('kv'), o = await wait(kv.get(key));
+    if (!o) return null;
+    const pics = new Map();
+    for (const id of new Set(refs(o))){ const src = await wait(kv.get(id)); if (src){ pics.set(id, src); srcIds.set(src, id); stored.add(id); } }
+    const f = (x) => x && pics.has(x.img) ? { ...x, src: pics.get(x.img) } : null;
+    return { ...o, images: o.images.map(f).filter(Boolean), busts: o.busts.map(f).filter(Boolean), diffs: o.diffs.map(f), bgImage: pics.get(o.bgImage) || null };
+  }
+  const delState = async (key) => wait((await dbReady).transaction('kv', 'readwrite').objectStore('kv').delete(key));
+
+  // 変更があったら、手が止まったところで保存する。開いただけのときは保存しない
+  let ready = false, lastSaved = '', saveTimer = 0;
+  const fingerprint = (s) => JSON.stringify(slim(s));
+  async function saveWork(){
+    clearTimeout(saveTimer); saveTimer = 0;
+    if (!ready) return;
+    const s = snapshot(true), fp = fingerprint(s);
+    if (fp === lastSaved) return;
+    const before = lastSaved; lastSaved = fp;
+    try { await putState('work', s); }
+    catch (e) { if (lastSaved === fp) lastSaved = before; $('status').textContent = '作業中の内容をこのブラウザに保存できませんでした。閉じる前にPNGで保存してください。'; }
+  }
+  function saveSoon(){ if (ready){ clearTimeout(saveTimer); saveTimer = setTimeout(saveWork, 400); } }
+  // 閉じる直前は返事を待てないので、書き込みだけまとめて出す（使わなくなった絵の片付けは次の保存に任せる）
+  function saveNow(){
+    if (!ready || !saveTimer || !db0) return;
+    const s = snapshot(true), fp = fingerprint(s);
+    if (fp === lastSaved) return;
+    clearTimeout(saveTimer); saveTimer = 0;
+    try {
+      const tx = db0.transaction('kv', 'readwrite'), kv = tx.objectStore('kv'), o = slim(s), used = new Set(refs(o));
+      srcIds.forEach((id, src) => { if (used.has(id) && !stored.has(id)) kv.put(src, id); });
+      kv.put(o, 'work');
+      if (tx.commit) tx.commit();
+      lastSaved = fp;
+    } catch (e) {}
+  }
+  document.addEventListener('visibilitychange', () => { if (document.hidden) saveNow(); });
+  window.addEventListener('pagehide', saveNow);
+
+  function ask(msg, ok){
+    const dlg = $('ask');
+    $('askMsg').textContent = msg; $('askOk').textContent = ok;
+    dlg.returnValue = ''; dlg.showModal();
+    return new Promise(res => dlg.addEventListener('close', () => res(dlg.returnValue === 'ok'), { once: true }));
+  }
+  // 狭いときの「…」メニュー。外側を押すか、選ぶか、Esc で閉じる
+  function openMenu(on){ $('menu').classList.toggle('open', on); $('menuBtn').setAttribute('aria-expanded', String(on)); }
+  $('menuBtn').addEventListener('click', () => openMenu(!$('menu').classList.contains('open')));
+  $('menu').addEventListener('click', e => { if (e.target.closest('button')) openMenu(false); });
+  document.addEventListener('pointerdown', e => { if (!e.target.closest('.acts')) openMenu(false); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('menu').classList.contains('open')){ openMenu(false); $('menuBtn').focus(); } });
+  $('restart').addEventListener('click', async () => {
+    if (!await ask('いまの文字・絵・設定をすべて消して、' + (saved ? '保存した既定の状態' : '最初の状態') + 'に戻します。', 'やり直す')) return;
+    ready = false; clearTimeout(saveTimer);
+    try { await delState('work'); } catch (e) {}
+    await restore(defaults());
+    $('status').textContent = '最初の状態に戻しました。';
+  });
+  $('saveDefault').addEventListener('click', async () => {
+    const out = $('status'), s = snapshot(true);
+    try {
+      await putState('default', s);
+      saved = s; $('clearDefault').disabled = false;
+      try { localStorage.removeItem(STORE); } catch (e) {}   // 以前の保存場所
+      out.textContent = '既定にしました。「最初からやり直す」を押すとこの状態に戻ります。';
+    } catch (e) { out.textContent = 'このブラウザでは保存できませんでした。'; }
+  });
+  $('clearDefault').addEventListener('click', async () => {
     try { localStorage.removeItem(STORE); } catch (e) {}
-    saved = null;
-    $('defaultStatus').textContent = '保存した既定を消しました。次に開いたときは最初の状態に戻ります。';
+    try { await delState('default'); } catch (e) {}
+    saved = null; $('clearDefault').disabled = true;
+    $('status').textContent = '保存した既定を消しました。';
   });
 
   // ---------- image loading (multiple standing figures) ----------
@@ -671,7 +761,8 @@ canvas{display:block; width:100%; max-width:calc((100vh - 218px) * var(--cv-r, .
     st.figs.forEach((f, i) => {
       const item = document.createElement('div'); item.className = 'diff-item' + (i === st.sel ? ' sel' : '');
       const im = document.createElement('img'); im.src = f.src; im.alt = '立ち絵 ' + (i + 1) + (i === st.sel ? '（選択中）' : '');
-      im.addEventListener('click', () => { selectFig(i); draw(); });
+      im.addEventListener('click', () => { selectFig(i); pin('main'); draw(); });
+        holdMenu(im, 'main', () => selectFig(i));
       const del = document.createElement('button'); del.type = 'button'; del.textContent = '×';
       del.setAttribute('aria-label', '立ち絵 ' + (i + 1) + ' を削除');
       del.addEventListener('click', () => {
@@ -709,11 +800,12 @@ canvas{display:block; width:100%; max-width:calc((100vh - 218px) * var(--cv-r, .
   }
   function renderBustList(){
     const list = $('bustList');
-    list.textContent = '';
+    list.textContent = ''; $('bustCtl').hidden = !st.busts.length;
     st.busts.forEach((b, i) => {
       const item = document.createElement('div'); item.className = 'diff-item' + (i === st.bsel ? ' sel' : '');
       const im = document.createElement('img'); im.src = b.src; im.alt = '半透明の立ち絵 ' + (i + 1) + (i === st.bsel ? '（選択中）' : '');
-      im.addEventListener('click', () => { selectBust(i); draw(); });
+      im.addEventListener('click', () => { selectBust(i); pin('bust'); draw(); });
+        holdMenu(im, 'bust', () => selectBust(i));
       const del = document.createElement('button'); del.type = 'button'; del.textContent = '×';
       del.setAttribute('aria-label', '半透明の立ち絵 ' + (i + 1) + ' を削除');
       del.addEventListener('click', () => {
@@ -802,16 +894,26 @@ canvas{display:block; width:100%; max-width:calc((100vh - 218px) * var(--cv-r, .
     } catch (e) {}
   }));
 
-  // ---------- variants (差分): 8 fixed slots, only slots holding an image are drawn ----------
-  const MAX_DIFFS = 8;
-  st.diffs = new Array(MAX_DIFFS).fill(null);
+  // ---------- variants (差分) ----------
+  // 枚数の上限はない。外した場所は null で残し（ほかの枠の自動の並びをずらさないため）、次に足した絵がそこに入る
+  st.diffs = [];
   st.dsel = -1;
-  st.diffOn = false; st.diffVert = false;
+  st.diffOn = true;
+  // 枠ごとの px, py（中心）と size は、動かしたり大きさを変えたりした枠だけが持つ。無い枠は自動の並びに従う
+  st.inner = false;   // true の間は、ドラッグで枠ではなく中の絵を動かす
+  const diffFree = (d) => ({ px: d.px, py: d.py, size: d.size, z: d.z });
+  function setInner(on){
+    if (on === st.inner) return;
+    st.inner = on;
+    $('status').textContent = on ? '枠の中の絵を動かせます。ほかの場所を押すと終わります。' : '';
+  }
+  $('diffSize').addEventListener('input', () => { st.diffs.forEach(d => { if (d) d.size = undefined; }); draw(); });
   const diffCount = () => st.diffs.filter(Boolean).length;
+  st.guides = [];   // 動かしている間に出す目安の線 [x0, y0, x1, y1]
   function setDiffOn(on){
     st.diffOn = on;
-    setPressed(['diffOnBtn','diffOffBtn'], on ? 'diffOnBtn' : 'diffOffBtn');
-    $('diffBody').hidden = !on;
+    $('diffEye').setAttribute('aria-pressed', String(on));
+    if (!on) setInner(false);
   }
   // the 枠の中 sliders show the selected slot's variant; draw() copies them back into it
   function syncDiffSel(){
@@ -819,67 +921,60 @@ canvas{display:block; width:100%; max-width:calc((100vh - 218px) * var(--cv-r, .
     if (d){ d.x = num('diffX'); d.y = num('diffY'); d.zoom = num('diffZoom'); }
   }
   function selectDiff(i){
+    setInner(false);
     st.dsel = i;
     const d = st.diffs[i];
     if (d){ $('diffX').value = d.x; $('diffY').value = d.y; $('diffZoom').value = d.zoom; }
     refreshLabels(); renderDiffList();
   }
-  async function setDiff(i, f){
+  async function setDiff(i, f){   // i が -1 なら新しく足す
     if (!f || !f.type.startsWith('image/')){ $('status').textContent = '差分には画像ファイルを選んでください。'; return; }
     try {
       const src = await readFile(f), im = await loadImg(src), n = defaults().num;
+      if (i < 0) i = st.diffs.indexOf(null);
+      if (i < 0) i = st.diffs.length;
       st.diffs[i] = { img: im, src, x: n.diffX, y: n.diffY, zoom: n.diffZoom };
-      selectDiff(i); draw();
+      setDiffOn(true); selectDiff(i); draw();
     } catch (e) { $('status').textContent = '画像を読み込めませんでした。PNG・JPG・WebPを選んでください。'; }
   }
   function renderDiffList(){
     const list = $('diffList');
     list.textContent = '';
+    let no = 0;
     st.diffs.forEach((d, i) => {
-      const item = document.createElement('div');
-      item.className = 'diff-item' + (d ? '' : ' empty') + (i === st.dsel ? ' sel' : '');
-      const badge = document.createElement('span'); badge.className = 'num'; badge.textContent = i + 1;
-      if (d){
-        const im = document.createElement('img'); im.src = d.src; im.alt = '枠 ' + (i + 1) + (i === st.dsel ? '（選択中）' : '');
-        im.addEventListener('click', () => { selectDiff(i); draw(); });
-        const del = document.createElement('button'); del.type = 'button'; del.textContent = '×';
-        del.setAttribute('aria-label', '枠 ' + (i + 1) + ' の絵を外す');
-        del.addEventListener('click', () => { st.diffs[i] = null; renderDiffList(); draw(); });
-        item.append(im, del, badge);
-      } else {
-        const inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/*'; inp.hidden = true;
-        inp.addEventListener('change', () => { setDiff(i, inp.files[0]); });
-        const add = document.createElement('button'); add.type = 'button'; add.className = 'slot-add'; add.textContent = '＋';
-        add.setAttribute('aria-label', '枠 ' + (i + 1) + ' に絵を入れる');
-        add.addEventListener('click', () => inp.click());
-        item.append(inp, add, badge);
-      }
-      // drop an image straight onto a slot
+      if (!d) return;
+      const item = document.createElement('div'), name = '差分 ' + (++no);
+      item.className = 'diff-item' + (i === st.dsel ? ' sel' : '');
+      const im = document.createElement('img'); im.src = d.src; im.alt = name + (i === st.dsel ? '（選択中）' : '');
+      im.addEventListener('click', () => { selectDiff(i); pin('diff'); draw(); });
+      holdMenu(im, 'diff', () => selectDiff(i));
+      const del = document.createElement('button'); del.type = 'button'; del.textContent = '×';
+      del.setAttribute('aria-label', name + ' を削除');
+      del.addEventListener('click', () => {
+        if (i === st.dsel) setInner(false);
+        st.diffs[i] = null;
+        while (st.diffs.length && !st.diffs[st.diffs.length - 1]) st.diffs.pop();
+        renderDiffList(); draw();
+      });
+      item.append(im, del);
+      // 一覧の絵に画像を落とすと、その絵と入れ替わる
       item.addEventListener('dragover', e => e.preventDefault());
       item.addEventListener('drop', e => { e.preventDefault(); e.stopPropagation(); setDiff(i, e.dataTransfer.files[0]); });
       list.appendChild(item);
     });
-    $('diffClear').disabled = diffCount() === 0;
+    $('diffCtl').hidden = diffCount() === 0;
   }
-  // bulk add: fills the empty slots in order
   async function addDiffFiles(files){
     const imgs = Array.from(files || []).filter(f => f.type.startsWith('image/'));
     if (!imgs.length){ $('status').textContent = '差分には画像ファイルを選んでください。'; return; }
-    const empty = st.diffs.map((d, i) => d ? -1 : i).filter(i => i >= 0);
-    if (!empty.length){ $('status').textContent = '8つの枠がすべて埋まっています。どれかを外してから追加してください。'; return; }
-    if (imgs.length > empty.length) $('status').textContent = '空き枠は' + empty.length + 'つなので、最初の' + empty.length + '枚だけ入れました。';
-    for (let k = 0; k < Math.min(imgs.length, empty.length); k++) await setDiff(empty[k], imgs[k]);
+    for (const f of imgs) await setDiff(-1, f);
   }
   $('diffFile').addEventListener('change', e => { addDiffFiles(e.target.files); e.target.value = ''; });
   const diffDrop = $('diffDrop');
   ['dragenter','dragover'].forEach(ev => diffDrop.addEventListener(ev, e => { e.preventDefault(); diffDrop.classList.add('over'); }));
   ['dragleave','drop'].forEach(ev => diffDrop.addEventListener(ev, e => { e.preventDefault(); diffDrop.classList.remove('over'); }));
   diffDrop.addEventListener('drop', e => addDiffFiles(e.dataTransfer.files));
-  $('diffClear').addEventListener('click', () => { st.diffs.fill(null); renderDiffList(); draw(); });
-  $('diffHoriz').addEventListener('click', () => { st.diffVert = false; setPressed(['diffHoriz','diffVert'], 'diffHoriz'); draw(); });
-  $('diffVert').addEventListener('click', () => { st.diffVert = true; setPressed(['diffHoriz','diffVert'], 'diffVert'); draw(); });
-  $('diffOnBtn').addEventListener('click', () => { setDiffOn(true); draw(); });
-  $('diffOffBtn').addEventListener('click', () => { setDiffOn(false); draw(); });
+  $('diffEye').addEventListener('click', e => { e.preventDefault(); setDiffOn(!st.diffOn); draw(); });   // 見出しの開閉は動かさない
   renderDiffList();
 
   // ---------- drawing helpers ----------
@@ -987,14 +1082,25 @@ canvas{display:block; width:100%; max-width:calc((100vh - 218px) * var(--cv-r, .
     const dw = 1500 * (b.zoom / 100) * (H / 1800);
     return { x: W * 0.7 - dw / 2 + b.x, y: -40 - b.y, w: dw, h: dw / ratio };
   }
-  function drawBust(){
-    if (!st.bust) return;
-    st.busts.forEach(b => {
-      const r = bustRect(b);
-      ctx.save(); ctx.globalAlpha = b.alpha / 100;
-      ctx.drawImage(b.img, r.x, r.y, r.w, r.h);
-      ctx.restore();
+  function drawBust(b){
+    const r = bustRect(b);
+    ctx.save(); ctx.globalAlpha = b.alpha / 100;
+    ctx.drawImage(b.img, r.x, r.y, r.w, r.h);
+    ctx.restore();
+  }
+  // 絵の重なり順（奥から手前）。z は順番を変えたときに全部の絵へ振る。
+  // z の無い絵（あとから足した絵など）は、半透明の立ち絵 → 立ち絵 → 差分 → 文字 の順になる位置に入る
+  const RANK = { bust: 0, main: 1, diff: 2, text: 3 };
+  let painters = {};   // いま出ている文字を描く関数
+  function stack(){
+    const all = [...st.busts.map((o, i) => ({ l: 'bust', i, o })), ...st.figs.map((o, i) => ({ l: 'main', i, o })), ...st.diffs.map((o, i) => ({ l: 'diff', i, o })), ...TEXT_IDS.filter(id => painters[id]).map(id => ({ l: 'text', i: id, o: st.texts[id] }))].filter(p => p.o);
+    const line = all.filter(p => p.o.z !== undefined).sort((a, b) => a.o.z - b.o.z);
+    all.filter(p => p.o.z === undefined).forEach(p => {
+      let to = 0;
+      line.forEach((q, k) => { if (RANK[q.l] <= RANK[p.l]) to = k + 1; });
+      line.splice(to, 0, p);
     });
+    return line;
   }
 
   // ---------- designs (frame / decoration sets; text positions never change) ----------
@@ -1076,7 +1182,7 @@ canvas{display:block; width:100%; max-width:calc((100vh - 218px) * var(--cv-r, .
     ctx.beginPath(); ctx.moveTo(560, 1180); ctx.quadraticCurveTo(560, 600, 760, 580); ctx.quadraticCurveTo(960, 600, 960, 1180); ctx.closePath(); ctx.fill();
     ctx.fillStyle = rgba(T.ink, 0.6); ctx.textAlign = 'center';
     ctx.font = '700 40px ' + F.jp; ctx.fillText('立ち絵をここにドロップ', 760, 1340);
-    ctx.font = '500 28px ' + F.jp; ctx.fillText('この枠は保存されません', 760, 1400);
+    ctx.font = '500 28px ' + F.jp; ctx.fillText('この枠と薄い文字は保存されません', 760, 1400);
     ctx.restore();
     ctx.textAlign = 'left';
   }
@@ -1085,8 +1191,8 @@ canvas{display:block; width:100%; max-width:calc((100vh - 218px) * var(--cv-r, .
   // variants: squares turned 45° (diamonds) packed in a lattice from the bottom-left corner.
   // Each row is shifted by half a step, so 3 makes a small pyramid and more build a tidy diagonal grid.
   // "枠の大きさ" is the diamond's overall width/height; it shrinks automatically if the stack gets too tall.
-  function diffLayout(n, D, vertical){
-    const maxW = vertical ? H - 220 : W - 220, maxH = vertical ? W - 220 : H - 220;   // rows run along the long axis; vertical is the transpose
+  function diffLayout(n, D){
+    const maxW = W - 220, maxH = H - 220;
     for (let size = D; size >= 60; size -= 4){
       const half = size / 2, hp = half + size * 0.05;          // neighbours sit one diagonal step apart
       const cap = Math.max(1, Math.floor((maxW - size) / (2 * hp)) + 1);
@@ -1098,40 +1204,39 @@ canvas{display:block; width:100%; max-width:calc((100vh - 218px) * var(--cv-r, .
       }
       const rows = pos[pos.length - 1][1] + 1;
       const h = size + (rows - 1) * hp;
-      if (h <= maxH || size <= 60) return { size, half, hp, pos };
+      if (h <= maxH || size < 64) return { size, half, hp, pos };
     }
   }
   // square / hexagon / polaroid cells sit on a plain grid instead of the diamond lattice
   const diffKind = () => st.diffShape;
-  function gridLayout(n, D, vertical){
-    const maxW = vertical ? H - 220 : W - 220, maxH = vertical ? W - 220 : H - 220;
+  function gridLayout(n, D){
+    const maxW = W - 220, maxH = H - 220;
     for (let size = D; size >= 60; size -= 4){
       const pitch = size * 1.14, cap = Math.max(1, Math.floor((maxW - size) / pitch) + 1);
       const pos = [];
       for (let i = 0; i < n; i++) pos.push([2 * (i % cap), 2 * Math.floor(i / cap)]);
       const rows = Math.floor((n - 1) / cap) + 1;
-      if (size + (rows - 1) * pitch <= maxH || size <= 60) return { size, half: size / 2, hp: pitch / 2, pos };
+      if (size + (rows - 1) * pitch <= maxH || size < 64) return { size, half: size / 2, hp: pitch / 2, pos };
     }
   }
-  const diffLayoutNow = () => (diffKind() === 'diamond' ? diffLayout : gridLayout)(MAX_DIFFS, num('diffSize'), st.diffVert);
+  const diffLayoutNow = () => (diffKind() === 'diamond' ? diffLayout : gridLayout)(Math.max(8, st.diffs.length), num('diffSize'));
+  // 並びを決めて、1枚を描く関数を返す
   function drawDiffs(T){
     st.cells = [];
-    if (!st.diffOn || !diffCount()) return;
+    if (!st.diffOn || !diffCount()) return () => {};
     const kind = diffKind();
     const L = diffLayoutNow();
-    const D = L.size, half = L.half, hp = L.hp;
-    const k = D / 150;
-    const baseX = 110 + half, baseY = H - 110 - half;
+    const hp = L.hp, baseX = 110 + L.half, baseY = H - 110 - L.half;
     const outline = (cx, cy, r) => {
       ctx.beginPath();
       if (kind === 'square') ctx.rect(cx - r, cy - r, 2 * r, 2 * r);
       else if (kind === 'hex'){ for (let j = 0; j < 6; j++){ const an = Math.PI / 3 * j - Math.PI / 2; ctx[j ? 'lineTo' : 'moveTo'](cx + r * 1.05 * Math.cos(an), cy + r * 1.05 * Math.sin(an)); } ctx.closePath(); }
       else { ctx.moveTo(cx, cy - r); ctx.lineTo(cx + r, cy); ctx.lineTo(cx, cy + r); ctx.lineTo(cx - r, cy); ctx.closePath(); }
     };
-    st.diffs.forEach((d, i) => {
-      if (!d) return;
-      const [a, b] = L.pos[i];
-      const cx = baseX + (st.diffVert ? b : a) * hp, cy = baseY - (st.diffVert ? a : b) * hp;
+    return (i) => {
+      const d = st.diffs[i], D = d.size || L.size, half = D / 2, k = D / 150;
+      const [a, b] = L.pos[i], free = d.px !== undefined;
+      const cx = free ? d.px : baseX + a * hp, cy = free ? d.py : baseY - b * hp;
       st.cells[i] = { cx, cy, half, kind };
       const im = d.img, ratio = im.naturalWidth / im.naturalHeight;
       const dw = D * d.zoom / 100, dh = dw / ratio;
@@ -1141,8 +1246,11 @@ canvas{display:block; width:100%; max-width:calc((100vh - 218px) * var(--cv-r, .
         ctx.translate(cx, cy); ctx.rotate([-4, 3, -2, 4, -3, 2, -4, 3][i % 8] * Math.PI / 180);
         ctx.fillStyle = T.bg; ctx.fillRect(-w / 2, -h / 2, w, h);
         ctx.strokeStyle = rgba(T.ink, 0.75); ctx.lineWidth = 2.5; ctx.strokeRect(-w / 2, -h / 2, w, h);
+        ctx.save();
         ctx.beginPath(); ctx.rect(-w / 2 + m, -h / 2 + m, iw, ih); ctx.clip();
         ctx.drawImage(im, -dw / 2 + d.x * k, -h / 2 + m - D * 0.4 - d.y * k, dw, dh);
+        ctx.restore();
+        ctx.strokeRect(-w / 2 + m, -h / 2 + m, iw, ih);   // 写真を囲む内側の線
         ctx.restore();
         return;
       }
@@ -1162,16 +1270,24 @@ canvas{display:block; width:100%; max-width:calc((100vh - 218px) * var(--cv-r, .
         ctx.strokeStyle = T.bg; ctx.lineWidth = 2;
         outline(cx, cy, half - 7); ctx.stroke();
       }
-    });
+    };
   }
 
   // ---------- drag / pinch the selected layer in the preview ----------
-  let layer = 'main', dragging = false;
+  // pinned: 一覧で選んだ絵。ほかの絵と重なっていても、つかんだ場所にその絵があればそちらを動かす
+  let layer = 'main', dragging = false, pinned = false;
+  function pin(name){ layer = name; pinned = true; }
+  const bgActive = () => !!st.bgImg && !$('panel-design').hidden;   // 「背景」タブを開いている間は背景画像を動かす
+  const target = () => layer === 'text' ? 'text' : bgActive() ? 'bg' : layer === 'bg' ? 'main' : layer;
+  const TEXT_SIZE = { scenario:'szScenario', reading:'szReading', name:'szName', latin:'szLatin', ho:'szHo', system:'szSystem', uid:'szId', memo:'szMemo' };
+  $('tab-design').addEventListener('click', () => { if (layer === 'text'){ layer = 'main'; draw(); } });
   const LAYERS = {
+    text: { get zoom(){ return TEXT_SIZE[st.tsel]; }, ok: () => !!st.tbox[st.tsel], unit: () => 1 },
+    bg:   { x:'bgX',     y:'bgY',     zoom:'bgZoom',   ok: () => !!st.bgImg, unit: () => 1 },
     main: { x:'posX',    y:'posY',    zoom:'zoom',     ok: () => st.figs.length > 0,   unit: () => 1 },
     bust: { x:'bustX',   y:'bustY',   zoom:'bustZoom', ok: () => st.bsel >= 0 && st.bust, unit: () => 1 },
     diff: { x:'diffX',   y:'diffY',   zoom:'diffZoom', ok: () => st.diffOn && diffCount() > 0,
-            unit: () => diffLayoutNow().size / 150 }
+            unit: () => { const c = (st.cells || [])[st.dsel]; return (c ? c.half * 2 : diffLayoutNow().size) / 150; } }
   };
   function setVal(id, v){ $(id).value = v; refreshLabels(); }
 
@@ -1183,7 +1299,8 @@ canvas{display:block; width:100%; max-width:calc((100vh - 218px) * var(--cv-r, .
   // (re)start from the current values whenever the number of fingers changes
   function gesture(){
     const L = LAYERS[layer], pts = Array.from(ptrs.values()), c = centre(pts);
-    g = { x: num(L.x), y: num(L.y), z: num(L.zoom), cx: c.x, cy: c.y, d: spread(pts) };
+    const cell = layer === 'diff' && !st.inner ? (st.cells || [])[st.dsel] : null, box = layer === 'text' && st.tbox[st.tsel];
+    g = { cell: cell ? { x: cell.cx, y: cell.cy } : box ? { x: box.x, y: box.y } : null, moved: false, x: L.x ? num(L.x) : 0, y: L.y ? num(L.y) : 0, z: num(L.zoom), cx: c.x, cy: c.y, d: spread(pts) };
   }
   // is the art opaque at canvas point (px, py), given the rect it is drawn in?
   const probe = document.createElement('canvas'); probe.width = probe.height = 1;
@@ -1198,58 +1315,412 @@ canvas{display:block; width:100%; max-width:calc((100vh - 218px) * var(--cv-r, .
     } catch (err) { return true; }
   }
   // touching art selects its layer: variants (front) → standing figures → background figure; empty space keeps the current layer
+  const inCell = (c, x, y) => !!c && (c.kind === 'diamond' ? Math.abs(x - c.cx) + Math.abs(y - c.cy) : Math.max(Math.abs(x - c.cx), Math.abs(y - c.cy))) <= c.half;
+  let lastTap = { t: 0, x: 0, y: 0, i: -1 };
   function pickLayer(e){
-    const bb = cv.getBoundingClientRect(), s = scale(), px = (e.clientX - bb.left) * s, py = (e.clientY - bb.top) * s;
-    for (let i = (st.cells || []).length - 1; i >= 0; i--){
-      const c = st.cells[i];
-      if (c && (c.kind === 'diamond' ? Math.abs(px - c.cx) + Math.abs(py - c.cy) : Math.max(Math.abs(px - c.cx), Math.abs(py - c.cy))) <= c.half){ layer = 'diff'; if (i !== st.dsel) selectDiff(i); return; }
+    const p0 = toCanvas(e);
+    if (st.inner){
+      if (layer === 'diff' && inCell(st.cells[st.dsel], p0.x, p0.y)) return;
+      setInner(false);
     }
-    for (let i = st.figs.length - 1; i >= 0; i--){
-      if (opaqueAt(st.figs[i].img, imageRect(st.figs[i]), px, py)){ layer = 'main'; if (i !== st.sel) selectFig(i); return; }
-    }
-    if (st.bust) for (let i = st.busts.length - 1; i >= 0; i--){
-      if (opaqueAt(st.busts[i].img, bustRect(st.busts[i]), px, py)){ layer = 'bust'; if (i !== st.bsel) selectBust(i); return; }
-    }
+    pickAt(e);
+    if (layer !== 'diff' || !inCell(st.cells[st.dsel], p0.x, p0.y)){ lastTap.i = -1; return; }
+    // 同じ差分を続けて2回押したら、中の絵を動かす状態にする（指のダブルタップも同じ）
+    const now = performance.now();
+    if (lastTap.i === st.dsel && now - lastTap.t < 400 && Math.hypot(e.clientX - lastTap.x, e.clientY - lastTap.y) < 24){ setInner(true); lastTap.i = -1; }
+    else lastTap = { t: now, x: e.clientX, y: e.clientY, i: st.dsel };
   }
-  cv.addEventListener('pointerdown', e => {
-    if (!ptrs.size) pickLayer(e);
-    if (!LAYERS[layer].ok()) return;
-    cv.setPointerCapture(e.pointerId);
-    ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
-    gesture(); dragging = true; draw(); e.preventDefault();
+  // 差分の枠を動かす。見失わないよう、中心は画像の中に収める
+  function placeDiff(x, y){
+    const d = st.diffs[st.dsel]; if (!d) return;
+    d.px = Math.max(0, Math.min(W, x)); d.py = Math.max(0, Math.min(H, y));
+  }
+  // 差分を動かしている間、ほかの差分や余白とそろう位置に近づいたら吸い着かせ、目安の線を出す
+  const snapReach = () => Math.min(7 * scale(), 32);
+  const otherCells = () => (st.cells || []).filter((c, i) => c && i !== st.dsel);
+  // c に近い候補 [位置, 目安の線の位置] のうち、いちばん近いものを返す
+  function nearest(c, list){
+    let best = null;
+    list.forEach(([to, line]) => { const d = Math.abs(c - to); if (d <= snapReach() && (!best || d < best.d - 0.5)) best = { d, to, line }; });
+    return best;
+  }
+  // 1方向ぶんの候補。a が動かす向き、b がもう一方の向き。at は b 方向の今の位置
+  function snapTargets(me, cs, a, b, at, size){
+    const h = me.half, near = snapReach(), out = [];
+    cs.forEach(o => out.push([o[a], o[a]]));   // 中心どうし
+    cs.forEach(o => {
+      out.push([o[a] - o.half + h, o[a] - o.half], [o[a] + o.half - h, o[a] + o.half]);   // はしどうし
+      const step = pitch(me, o), off = Math.abs(at - o[b]);
+      if (me.kind === 'diamond'){
+        const d = off < near ? step : Math.abs(off - step / 2) < near ? step / 2 : 0;   // 真横・真上と、斜め隣
+        if (d) out.push([o[a] - d], [o[a] + d]);
+      } else if (off < h + o.half) out.push([o[a] - step], [o[a] + step]);
+    });
+    cs.forEach((o, i) => cs.slice(i + 1).forEach(q => {   // 2枚の真ん中と、2枚と同じ間隔の続き
+      if (Math.abs(o[a] - q[a]) < 1) return;
+      out.push([(o[a] + q[a]) / 2, (o[a] + q[a]) / 2]);
+      if (Math.abs(o[b] - q[b]) < near && Math.abs(at - o[b]) < h) out.push([2 * o[a] - q[a], 2 * o[a] - q[a]], [2 * q[a] - o[a], 2 * q[a] - o[a]]);
+    }));
+    out.push([size / 2, size / 2], [110 + h, 110], [size - 110 - h, size - 110]);   // 画像の中央と余白
+    return out;
+  }
+  const pitch = (p, q) => (p.half + q.half) * (p.kind === 'diamond' ? 1.1 : 1.14);   // 隣り合う枠の中心の間隔。最初の並びと同じ
+  function snapDiff(x, y){
+    const me = st.cells[st.dsel], d = st.diffs[st.dsel], cs = otherCells();
+    if (!me || !d) return;
+    const sx = nearest(x, snapTargets(me, cs, 'cx', 'cy', y, W)), nx = sx ? sx.to : x;
+    const ty = snapTargets(me, cs, 'cy', 'cx', nx, H);
+    // 菱形は、横にずれていても辺と辺のすき間が同じになる高さがある
+    if (me.kind === 'diamond') cs.forEach(o => { const s = pitch(me, o), off = Math.abs(nx - o.cx); if (off < s) ty.push([o.cy - (s - off)], [o.cy + (s - off)]); });
+    const sy = nearest(y, ty);
+    placeDiff(nx, sy ? sy.to : y);
+    const g = st.guides = [], px = d.px, py = d.py, same = (p, q) => Math.abs(p - q) < 0.6;
+    if (sx && sx.line !== undefined) g.push([sx.line, 0, sx.line, H]);
+    if (sy && sy.line !== undefined) g.push([0, sy.line, W, sy.line]);
+    // 間隔がそろった相手とは、中心どうしを線で結ぶ
+    cs.forEach(o => {
+      const dx = Math.abs(px - o.cx), dy = Math.abs(py - o.cy), s = pitch(me, o);
+      if (me.kind === 'diamond' ? same(dx + dy, s) : (same(dx, s) && same(dy, 0)) || (same(dy, s) && same(dx, 0))) g.push([px, py, o.cx, o.cy]);
+    });
+  }
+  function pickAt(e){
+    const p = toCanvas(e), part = hitPart(p.x, p.y);
+    if (!part || part !== pinnedPart) pinned = false;
+    if (part && part.l === 'text'){ selectPart(part); return; }
+    if (layer === 'text') layer = 'main';
+    layer = target();
+    if (layer !== 'bg' && part) selectPart(part);
+  }
+  // 文字を動かす。x, y は文字の枠の左上。見失わないよう、中心は画像の中に収める
+  function placeText(x, y){
+    const b = st.tbox[st.tsel], t = st.texts[st.tsel]; if (!b) return;
+    x = Math.max(-b.w / 2, Math.min(W - b.w / 2, x)); y = Math.max(-b.h / 2, Math.min(H - b.h / 2, y));
+    if (Math.abs(x - b.autoX) < 0.6 && Math.abs(y - b.autoY) < 0.6){ delete t.x; delete t.y; return; }   // 元の場所に戻したら、自動の配置に従う
+    t.x = b.ax + x - b.x; t.y = b.ay + y - b.y;
+  }
+  // 文字も、ほかの文字・差分・余白・元の場所とそろう位置で吸い着かせる
+  function snapText(x, y){
+    const b = st.tbox[st.tsel]; if (!b) return;
+    const others = Object.keys(st.tbox).filter(id => id !== st.tsel).map(id => st.tbox[id])
+      .concat((st.cells || []).filter(Boolean).map(c => ({ x: c.cx - c.half, y: c.cy - c.half, w: c.half * 2, h: c.half * 2 })));
+    const list = (a, len, size, auto) => {
+      const n = b[len], out = [[auto, auto]];
+      others.forEach(o => out.push([o[a] + o[len] / 2 - n / 2, o[a] + o[len] / 2], [o[a], o[a]], [o[a] + o[len] - n, o[a] + o[len]]));
+      out.push([size / 2 - n / 2, size / 2], [110, 110], [size - 110 - n, size - 110]);
+      return out;
+    };
+    const sx = nearest(x, list('x', 'w', W, b.autoX)), sy = nearest(y, list('y', 'h', H, b.autoY));
+    placeText(sx ? sx.to : x, sy ? sy.to : y);
+    st.guides = [];
+    if (sx) st.guides.push([sx.line, 0, sx.line, H]);
+    if (sy) st.guides.push([0, sy.line, W, sy.line]);
+  }
+  const shown = (p) => p.l === 'bust' ? st.bust : p.l === 'diff' ? st.diffOn : p.l === 'text' ? !!st.tbox[p.i] : true;
+  function covers(p, x, y, pad = 5 * scale()){   // pad: 文字だけは、少し外れてもつかめる
+    if (!shown(p)) return false;
+    if (p.l === 'diff') return inCell((st.cells || [])[p.i], x, y);
+    if (p.l !== 'text') return opaqueAt(p.o.img, (p.l === 'main' ? imageRect : bustRect)(p.o), x, y);
+    const b = st.tbox[p.i];
+    return x >= b.x - pad && x <= b.x + b.w + pad && y >= b.y - pad && y <= b.y + b.h + pad;
+  }
+  // その場所でつかむもの。ふつうは一番手前。一覧や入力欄で選んだものは、ほかの下に隠れていてもつかめる
+  let pinnedPart = null;
+  function hitPart(x, y){
+    const line = stack().reverse(), exact = line.find(p => covers(p, x, y, 0));
+    let top = line.find(p => covers(p, x, y));
+    if (top && top.l === 'text' && exact && exact.l === 'text') top = exact;   // 文字が隣り合うときは、ちょうど触れているほう
+    pinnedPart = pinned ? line.find(p => p.l === layer && p.i === selected()[p.l] && covers(p, x, y)) || null : null;
+    if (pinnedPart && (pinnedPart.l === 'text' || pinnedPart.l === 'diff' || !top || top.l !== 'text')) return pinnedPart;
+    return top;
+  }
+  const selected = () => ({ main: st.sel, bust: st.bsel, diff: st.dsel, text: st.tsel });
+  // 入力欄を選んだら、その文字をプレビューでも選ぶ
+  TEXT_IDS.concat('systemSel').forEach(id => ['focus', 'input', 'change'].forEach(ev => $(id).addEventListener(ev, () => {
+    const t = id === 'systemSel' ? 'system' : id;
+    if (!st.tbox[t]) return;
+    setInner(false); st.tsel = t; pin('text'); draw();
+  })));
+  function selectPart(p){
+    layer = p.l;
+    if (p.l === 'text') st.tsel = p.i;
+    else if (p.i !== selected()[p.l]) ({ main: selectFig, bust: selectBust, diff: selectDiff })[p.l](p.i);
+  }
+
+  // ---------- 右クリック・ロングタップのメニュー（重なり順）----------
+  function boxOf(p){
+    if (p.l === 'text') return st.tbox[p.i] || null;
+    if (p.l !== 'diff') return (p.l === 'main' ? imageRect : bustRect)(p.o);
+    const c = (st.cells || [])[p.i];
+    return c ? { x: c.cx - c.half, y: c.cy - c.half, w: c.half * 2, h: c.half * 2 } : null;
+  }
+  // dir の向きで、重なっている次の絵を越えた位置。越える相手がいなければ -1
+  function nextPlace(line, at, dir){
+    const a = at >= 0 && boxOf(line[at]); if (!a) return -1;
+    for (let k = at + dir; k >= 0 && k < line.length; k += dir){
+      const b = shown(line[k]) && boxOf(line[k]);
+      if (b && a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h) return k;
+    }
+    return -1;
+  }
+  let menuPart = null;
+  const placeIn = (line) => line.findIndex(p => menuPart && p.o === menuPart.o);
+  function openPartMenu(part, x, y, touch){
+    menuPart = part;
+    const line = stack(), at = placeIn(line), m = $('partMenu');
+    $('partFront').disabled = nextPlace(line, at, 1) < 0;
+    $('partBack').disabled = nextPlace(line, at, -1) < 0;
+    m.hidden = false;
+    const w = m.offsetWidth, h = m.offsetHeight, top = touch ? y - h - 24 : y;   // 指のときは、隠れないように上へ出す
+    m.style.left = Math.max(8, Math.min(innerWidth - w - 8, touch ? x - w / 2 : x)) + 'px';
+    m.style.top = Math.max(8, Math.min(innerHeight - h - 8, top)) + 'px';
+  }
+  function closePartMenu(){ $('partMenu').hidden = true; menuPart = null; }
+  function movePart(dir){
+    const line = stack(), at = placeIn(line), to = nextPlace(line, at, dir);
+    if (to >= 0){ line.splice(to, 0, line.splice(at, 1)[0]); line.forEach((p, z) => { p.o.z = z; }); }
+    closePartMenu(); draw();
+  }
+  $('partFront').addEventListener('click', () => movePart(1));
+  $('partBack').addEventListener('click', () => movePart(-1));
+  document.addEventListener('pointerdown', e => { if (!e.target.closest('#partMenu')) closePartMenu(); }, true);
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closePartMenu(); });
+  window.addEventListener('scroll', closePartMenu, { passive: true });
+  window.addEventListener('resize', closePartMenu);
+  $('partMenu').addEventListener('contextmenu', e => e.preventDefault());
+  // el の右クリックと、指で0.5秒押し続けたときに open(x, y, 指か) を呼ぶ
+  function onHold(el, open){
+    let timer = 0, x = 0, y = 0;
+    const stop = () => { clearTimeout(timer); timer = 0; };
+    el.addEventListener('contextmenu', e => { e.preventDefault(); if (e.pointerType !== 'touch') open(e.clientX, e.clientY, false); });
+    el.addEventListener('pointerdown', e => {
+      stop();
+      if (e.pointerType !== 'touch' || !e.isPrimary) return;
+      x = e.clientX; y = e.clientY; timer = setTimeout(() => { timer = 0; open(x, y, true); }, 500);
+    });
+    el.addEventListener('pointermove', e => { if (timer && Math.hypot(e.clientX - x, e.clientY - y) > 8) stop(); });
+    ['pointerup','pointercancel'].forEach(t => el.addEventListener(t, stop));
+  }
+  // 一覧の絵からも同じメニューを開ける
+  function holdMenu(im, l, select){
+    im.draggable = false;
+    onHold(im, (x, y, touch) => {
+      select(); pin(l); draw();
+      const part = stack().find(p => p.l === l && p.i === selected()[l]);
+      if (part) openPartMenu(part, x, y, touch);
+    });
+  }
+  // ---------- 絵のはしをつかんで大きさを変える（縦横比は変えない）----------
+  const toCanvas = (e) => { const bb = cv.getBoundingClientRect(), k = scale(); return { x: (e.clientX - bb.left) * k, y: (e.clientY - bb.top) * k }; };
+  // 立ち絵・半透明の立ち絵の、いまスライダーに入っている値での表示範囲
+  function selRect(l){
+    if (l === 'text') return st.tbox[st.tsel] || null;
+    const it = l === 'main' ? st.figs[st.sel] : l === 'bust' ? st.busts[st.bsel] : null;
+    if (!it) return null;
+    const L = LAYERS[l];
+    return (l === 'main' ? imageRect : bustRect)({ img: it.img, x: num(L.x), y: num(L.y), zoom: num(L.zoom) });
+  }
+  // 画面の外にはみ出した絵でもつかめるよう、枠は見えている範囲に収める
+  function frameRect(l){
+    if (l === 'diff'){
+      const c = st.diffOn && diffCount() && (st.cells || [])[st.dsel];
+      const p = 5 * scale();
+      return c ? { x0: Math.max(c.cx - c.half, p), y0: Math.max(c.cy - c.half, p), x1: Math.min(c.cx + c.half, W - p), y1: Math.min(c.cy + c.half, H - p) } : null;
+    }
+    const r = selRect(l); if (!r) return null;
+    if (l === 'text'){
+      const p = 5 * scale();
+      return { x0: Math.max(r.x - p, p), y0: Math.max(r.y - p, p), x1: Math.min(r.x + r.w + p, W - p), y1: Math.min(r.y + r.h + p, H - p) };
+    }
+    const m = 6 * scale(), x0 = Math.max(r.x, m), y0 = Math.max(r.y, m), x1 = Math.min(r.x + r.w, W - m), y1 = Math.min(r.y + r.h, H - m);
+    return x1 - x0 > 4 * m && y1 - y0 > 4 * m ? { x0, y0, x1, y1 } : null;
+  }
+  // 菱形の差分は頂点だけをつかめるようにする（四角い枠の角は、斜め隣の差分に重なるため）
+  const diamondCell = (l) => { const c = l === 'diff' && (st.cells || [])[st.dsel]; return c && c.kind === 'diamond' ? c : null; };
+  const vertices = (v, c) => [[v.x0, c.cy, -1, 0], [v.x1, c.cy, 1, 0], [c.cx, v.y0, 0, -1], [c.cx, v.y1, 0, 1]];
+  // つかんでいる側を {x: -1|0|1, y: -1|0|1} で返す
+  function handleAt(p){
+    const v = frameRect(target()); if (!v || (st.inner && target() === 'diff')) return null;
+    const k = scale(), near = (a, b, d) => Math.abs(a - b) <= d * k, dc = diamondCell(target());
+    if (dc){
+      const hit = vertices(v, dc).find(q => Math.hypot(p.x - q[0], p.y - q[1]) <= 10 * k);
+      return hit ? { x: hit[2], y: hit[3] } : null;
+    }
+    if (target() === 'text'){   // 小さい文字は、枠の内側ならいつでも動かせるようにする
+      const r = st.tbox[st.tsel];
+      if (Math.min(r.w, r.h) < 44 * k && p.x > r.x && p.x < r.x + r.w && p.y > r.y && p.y < r.y + r.h) return null;
+    }
+    if (p.x < v.x0 - 8 * k || p.x > v.x1 + 8 * k || p.y < v.y0 - 8 * k || p.y > v.y1 + 8 * k) return null;
+    const side = (a, lo, hi, d) => Math.abs(a - lo) < Math.abs(a - hi) ? (near(a, lo, d) ? -1 : 0) : near(a, hi, d) ? 1 : 0;   // 近いほうの側
+    const cx = side(p.x, v.x0, v.x1, 13), cy = side(p.y, v.y0, v.y1, 13);
+    if (cx && cy) return { x: cx, y: cy };
+    const x = side(p.x, v.x0, v.x1, 6), y = side(p.y, v.y0, v.y1, 6);
+    return x || y ? { x, y } : null;
+  }
+  // 絵の中の (ux, uy)（0〜1）が点 a から動かないように、大きさだけを変える
+  function zoomKeeping(l, z, ux, uy, a){
+    const L = LAYERS[l], b = l === 'text' && st.tbox[st.tsel];
+    if (b){   // 動かした文字は、つかんだ点（外なら真ん中）を固定する。動かしていない文字は自動の配置に任せる
+      if (ux < 0 || ux > 1){ ux = 0.5; a = { x: b.x + b.w / 2, y: a.y }; }
+      if (uy < 0 || uy > 1){ uy = 0.5; a = { x: a.x, y: b.y + b.h / 2 }; }
+      setVal(L.zoom, z);
+      if (st.texts[st.tsel].x === undefined) return;
+      draw();   // 新しい大きさでの枠を測る
+      const n = st.tbox[st.tsel];
+      if (n) placeText(a.x - ux * n.w, a.y - uy * n.h);
+      return;
+    }
+    setVal(L.zoom, z);
+    const r = selRect(l);
+    setVal(L.x, num(L.x) + a.x - (r.x + ux * r.w));
+    setVal(L.y, num(L.y) - (a.y - (r.y + uy * r.h)));
+  }
+  let rz = null, tap = null;   // tap: 文字を選んだ状態で、別の場所に触れた1本目の指。動くか離すまで選び直しを待つ
+  function startResize(h, p){
+    const c = layer === 'diff' && st.cells[st.dsel], r = c ? { x: c.cx - c.half, y: c.cy - c.half, w: c.half * 2, h: c.half * 2 } : selRect(layer), ux = h.x < 0 ? 1 : h.x > 0 ? 0 : 0.5, uy = h.y < 0 ? 1 : h.y > 0 ? 0 : 0.5;
+    const a = { x: r.x + ux * r.w, y: r.y + uy * r.h };   // 反対側のはしを固定する
+    rz = { ux, uy, a, z: c ? c.half * 2 : num(LAYERS[layer].zoom), dx: h.x ? p.x - a.x : 0, dy: h.y ? p.y - a.y : 0 };
+  }
+  function moveResize(p){
+    const k = ((p.x - rz.a.x) * rz.dx + (p.y - rz.a.y) * rz.dy) / (rz.dx * rz.dx + rz.dy * rz.dy);
+    if (layer === 'diff'){   // 差分は、つかんだ枠だけの大きさが変わる
+      const d = st.diffs[st.dsel]; if (!d) return;
+      d.size = Math.max(80, Math.min(1400, rz.z * k));
+      const same = otherCells().map(o => o.half * 2).find(v => Math.abs(v - d.size) <= snapReach());   // ほかの枠と同じ大きさに吸い着く
+      if (same) d.size = same;
+      placeDiff(rz.a.x + (0.5 - rz.ux) * d.size, rz.a.y + (0.5 - rz.uy) * d.size);
+    } else zoomKeeping(layer, rz.z * Math.max(k, 0.01), rz.ux, rz.uy, rz.a);
+  }
+  let hovering = false;   // マウスがプレビューの上にある間だけ、枠を見せる
+  function drawFrameHandles(){
+    if (!exporting && dragging && st.guides.length){   // そろった位置の目安の線
+      ctx.save(); ctx.strokeStyle = '#e5487d'; ctx.lineWidth = 1.2 * scale(); ctx.beginPath();
+      st.guides.forEach(([x0, y0, x1, y1]) => { ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); });
+      ctx.stroke(); ctx.restore();
+    }
+    const l = target(), v = !exporting && (hovering || dragging || l === 'text' || (l === 'diff' && st.inner)) && frameRect(l); if (!v) return;
+    const k = scale(), q = 4.5 * k, wide = v.x1 - v.x0 > 44 * k, tall = v.y1 - v.y0 > 44 * k;   // 小さい枠では角だけにつまみを出す
+    ctx.save();
+    ctx.strokeStyle = '#2f7cf6'; ctx.lineWidth = 1.5 * k;
+    const dc = diamondCell(l);
+    if (dc){
+      if (st.inner) ctx.setLineDash([6 * k, 4 * k]);
+      ctx.beginPath(); ctx.moveTo(dc.cx - dc.half, dc.cy); ctx.lineTo(dc.cx, dc.cy - dc.half); ctx.lineTo(dc.cx + dc.half, dc.cy); ctx.lineTo(dc.cx, dc.cy + dc.half); ctx.closePath(); ctx.stroke();
+      ctx.fillStyle = '#ffffff';
+      if (!st.inner) vertices(v, dc).forEach(([x, y]) => { ctx.fillRect(x - q, y - q, q * 2, q * 2); ctx.strokeRect(x - q, y - q, q * 2, q * 2); });
+      ctx.restore(); return;
+    }
+    if (l === 'diff' && st.inner){   // 中の絵を動かしている間は、つまみの無い点線の枠にする
+      ctx.setLineDash([6 * k, 4 * k]); ctx.strokeRect(v.x0, v.y0, v.x1 - v.x0, v.y1 - v.y0); ctx.restore(); return;
+    }
+    ctx.strokeRect(v.x0, v.y0, v.x1 - v.x0, v.y1 - v.y0);
+    ctx.fillStyle = '#ffffff';
+    for (const x of [v.x0, (v.x0 + v.x1) / 2, v.x1]) for (const y of [v.y0, (v.y0 + v.y1) / 2, v.y1]){
+      const mx = x !== v.x0 && x !== v.x1, my = y !== v.y0 && y !== v.y1;
+      if ((mx && my) || (mx && !wide) || (my && !tall)) continue;
+      ctx.fillRect(x - q, y - q, q * 2, q * 2); ctx.strokeRect(x - q, y - q, q * 2, q * 2);
+    }
+    ctx.restore();
+  }
+
+  // 2本目の指が絵の外（余白）に触れてもピンチできるよう、余白も含めて受け付ける
+  const stage = document.querySelector('.stage');
+  stage.addEventListener('pointerenter', e => { if (e.pointerType !== 'touch'){ hovering = true; draw(); } });
+  stage.addEventListener('pointerleave', e => { if (hovering){ hovering = false; draw(); } });
+  onHold(stage, (x, y, touch) => {
+    const p = toCanvas({ clientX: x, clientY: y }), part = hitPart(p.x, p.y);
+    ptrs.clear(); g = null; rz = null; tap = null; dragging = false; st.guides = []; lastTap.i = -1;   // 押し続けていた指の操作は取りやめる
+    if (part){ setInner(false); selectPart(part); }
+    draw();
+    if (part) openPartMenu(part, x, y, touch);
   });
-  cv.addEventListener('pointermove', e => {
-    if (!ptrs.has(e.pointerId) || !g) return;
+  stage.addEventListener('pointerdown', e => {
+    if (e.button > 0 || (e.ctrlKey && e.pointerType === 'mouse')) return;   // Ctrl+クリックは Mac の右クリック
+    if (!ptrs.size){
+      const p = toCanvas(e), h = e.pointerType === 'touch' ? null : handleAt(p);   // 指のときはピンチで変える
+      if (h){ layer = target(); startResize(h, p); }
+      else if (e.pointerType === 'touch' && layer === 'text' && (hitPart(p.x, p.y) || {}).l !== 'text') tap = { clientX: e.clientX, clientY: e.clientY };
+      else pickLayer(e);
+    } else { rz = null; tap = null; }
+    if (!LAYERS[layer].ok()){ draw(); return; }
+    stage.setPointerCapture(e.pointerId);
     ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    gesture(); dragging = true; draw(); e.preventDefault(); cv.focus({ preventScroll: true });
+  });
+  stage.addEventListener('pointermove', e => {
+    if (!ptrs.has(e.pointerId) || !g){
+      if (hovering && !dragging){
+        const h = handleAt(toCanvas(e));
+        cv.style.cursor = !h ? '' : h.x && h.y ? (h.x === h.y ? 'nwse-resize' : 'nesw-resize') : h.x ? 'ew-resize' : 'ns-resize';
+      }
+      return;
+    }
+    ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (rz){ moveResize(toCanvas(e)); draw(); return; }
+    if (tap){
+      if (Math.hypot(e.clientX - tap.clientX, e.clientY - tap.clientY) < 8) return;
+      pickLayer(tap); tap = null;
+      if (!LAYERS[layer].ok()){ ptrs.clear(); g = null; dragging = false; draw(); return; }
+      gesture();
+    }
     const L = LAYERS[layer], pts = Array.from(ptrs.values()), c = centre(pts), k = scale() / L.unit();
-    setVal(L.x, Math.round(g.x + (c.x - g.cx) * k));
-    setVal(L.y, Math.round(g.y - (c.y - g.cy) * k));
-    if (pts.length > 1 && g.d > 0) setVal(L.zoom, Math.round(g.z * spread(pts) / g.d));
+    if (g.cell){   // 差分は枠ごと、文字は1つずつ動かす。押しただけのわずかなぶれや、ピンチの間は動かさない
+      if (!g.moved && pts.length === 1 && Math.hypot(c.x - g.cx, c.y - g.cy) > (e.pointerType === 'touch' ? 6 : 3)) g.moved = true;
+      if (g.moved) (layer === 'text' ? snapText : snapDiff)(g.cell.x + (c.x - g.cx) * scale(), g.cell.y + (c.y - g.cy) * scale());
+    } else if (L.x){ setVal(L.x, g.x + (c.x - g.cx) * k); setVal(L.y, g.y - (c.y - g.cy) * k); }
+    if (pts.length > 1 && g.d > 0){
+      const z = g.z * spread(pts) / g.d, r = (setVal(L.zoom, g.z), selRect(layer));
+      if (r){   // 2本の指の真ん中を中心に拡大縮小する
+        const a = toCanvas({ clientX: c.x, clientY: c.y });
+        zoomKeeping(layer, z, (a.x - r.x) / r.w, (a.y - r.y) / r.h, a);
+      } else setVal(L.zoom, z);
+    }
     draw();
   });
   const endPtr = e => {
     if (!ptrs.delete(e.pointerId)) return;
+    if (tap && e.type === 'pointerup') pickLayer(tap);
+    rz = null; tap = null; st.guides = [];
     if (ptrs.size) gesture(); else { g = null; dragging = false; }
     draw();
   };
-  cv.addEventListener('pointerup', endPtr);
-  cv.addEventListener('pointercancel', endPtr);
+  stage.addEventListener('pointerup', endPtr);
+  stage.addEventListener('pointercancel', endPtr);
   cv.addEventListener('wheel', e => {
+    layer = target();
     const L = LAYERS[layer]; if (!L.ok()) return;
     e.preventDefault();
-    setVal(L.zoom, Math.round(num(L.zoom) * Math.exp(-e.deltaY * 0.001)));
+    // マウスのホイールは1目盛りで約2%。トラックパッドのピンチ（ctrl付きの細かい値）は動きに合わせる
+    const dy = e.deltaMode === 1 ? e.deltaY * 33 : e.deltaY, fine = e.ctrlKey && Math.abs(dy) < 50;
+    const z = num(L.zoom) * Math.exp(-Math.max(-200, Math.min(200, dy)) * (fine ? 0.008 : 0.0002));
+    const r = selRect(layer);
+    if (r){ const a = toCanvas(e); zoomKeeping(layer, z, (a.x - r.x) / r.w, (a.y - r.y) / r.h, a); } else setVal(L.zoom, z);
     draw();
   }, { passive: false });
+
+  cv.addEventListener('keydown', e => {
+    const d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] }[e.key];
+    layer = target();
+    const L = LAYERS[layer]; if (!d || !(L.x || layer === 'text') || !L.ok()) return;
+    e.preventDefault();
+    const step = e.shiftKey ? 40 : 4, cell = layer === 'diff' && !st.inner && (st.cells || [])[st.dsel];
+    if (layer === 'text'){ const b = st.tbox[st.tsel]; placeText(b.x + d[0] * step, b.y - d[1] * step); draw(); return; }
+    if (cell){ placeDiff(cell.cx + d[0] * step, cell.cy - d[1] * step); draw(); return; }
+    setVal(L.x, num(L.x) + d[0] * step); setVal(L.y, num(L.y) + d[1] * step);
+    draw();
+  });
 
   let exporting = false;
   function draw(){
     syncSel(); syncBustSel(); syncDiffSel();
     const T = Object.assign({}, st.theme, { bg: st.bg, ink: st.ink, accent: mixHex(st.ink, st.bg, 0.31) }), F = FONTS[st.font];
     // per-text colour override (also replaces the quieter accent tone of that text)
-    const Tinv = Object.assign({}, T, { ink: T.bg, accent: mixHex(T.bg, T.ink, 0.31) });
-    const onBand = (id) => (st.design === 'band' && ['ho','name','latin','memo','uid'].includes(id)) || ((st.design === 'band' || st.design === 'bold') && id === 'system');
-    const tt = (id) => st.tcol[id] ? Object.assign({}, T, { ink: st.tcol[id], accent: st.tcol[id] }) : (onBand(id) ? Tinv : T);
-    const v = (id) => $(id).value.trim();
+    const Tinv = Object.assign({}, T, { ink: T.bg, accent: T.bg });
+    const Tx = Object.assign({}, T, { accent: T.ink });
+    const inBand = (id) => { const b = st.tbox[id]; return b && st.texts[id].x !== undefined ? b.y + b.h / 2 > bandTop() : ['ho','name','latin','memo','uid'].includes(id); };
+    const onBand = (id) => (st.design === 'band' && id !== 'system' && inBand(id)) || ((st.design === 'band' || st.design === 'bold') && id === 'system');
+    const tt = (id) => st.tcol[id] ? Object.assign({}, T, { ink: st.tcol[id], accent: st.tcol[id] }) : (onBand(id) ? Tinv : Tx);
+    const sample = !exporting && TEXT_IDS.every(id => !$(id).value.trim());
+    const v = (id) => $(id).value.trim() || (sample ? SAMPLE[id] || '' : '');
 
     ctx.clearRect(0, 0, W, H);
     ctx.fillStyle = T.bg; ctx.fillRect(0, 0, W, H);
@@ -1264,19 +1735,20 @@ canvas{display:block; width:100%; max-width:calc((100vh - 218px) * var(--cv-r, .
 
     drawBack(T);
     drawFrame(T);
-    drawBust();
-    st.figs.forEach(f => { const r = imageRect(f); ctx.drawImage(f.img, r.x, r.y, r.w, r.h); });
-    if (!st.figs.length && !exporting) drawPlaceholder(T, F);
-    if (dragging && !exporting && layer !== 'diff' && (layer === 'main' ? st.sel >= 0 : st.bsel >= 0)){
-      const o = layer === 'main' ? imageRect(st.figs[st.sel]) : bustRect(st.busts[st.bsel]);
-      ctx.save(); ctx.strokeStyle = '#2f7cf6'; ctx.lineWidth = 4; ctx.setLineDash([18, 12]);
-      ctx.strokeRect(o.x, o.y, o.w, o.h); ctx.restore();
-    }
-    drawDiffs(T);
     haloColor = st.halo ? (st.haloCol || T.bg) : null; haloBlur = st.haloBlur;
     haloWidth = num('haloW');
 
     const BASE = H - 110;
+    st.tbox = {};
+    painters = {};
+    // 文字の配置を決める。(ax, ay) が基準点、続く4つが枠。動かした文字は基準点を移して描く
+    const put = (id, ax, ay, x, y, w, h, paint) => {
+      const t = st.texts[id], moved = t.x !== undefined;
+      const dx = moved ? Math.max(-x - w / 2, Math.min(W - x - w / 2, t.x - ax)) : 0, dy = moved ? Math.max(-y - h / 2, Math.min(H - y - h / 2, t.y - ay)) : 0;
+      if (!sample) st.tbox[id] = { x: x + dx, y: y + dy, w, h, ax: ax + dx, ay: ay + dy, autoX: x, autoY: y };   // 見本の文字は選べない
+      const font = ctx.font;
+      painters[id] = () => { ctx.save(); ctx.globalAlpha = sample ? 0.3 : 1; ctx.translate(dx, dy); ctx.font = font; paint(); ctx.restore(); };
+    };
 
     // ---------- bottom-right: ID at the very bottom, HO / name / latin stacked above it, right-aligned ----------
     const R = W - 110, maxW = 640;
@@ -1288,10 +1760,12 @@ canvas{display:block; width:100%; max-width:calc((100vh - 218px) * var(--cv-r, .
       const is = 26 * sz('szId');
       ctx.font = '500 ' + is + 'px ' + F.lat;
       const w = spacedWidth(uid, is * 0.12);
-      ctx.fillStyle = tt('uid').ink;
-      drawSpaced(uid, R - w, BASE, is * 0.12);
-      ctx.fillStyle = rgba(tt('uid').ink, 0.6);
-      ctx.fillRect(R - w - 58, BASE - is * 0.32, 40, 1.25);
+      put('uid', R, BASE, R - w, BASE - is * 0.85, w, is * 1.1, () => {
+        ctx.fillStyle = tt('uid').ink;
+        drawSpaced(uid, R - w, BASE, is * 0.12);
+        ctx.fillStyle = rgba(tt('uid').ink, 0.6);
+        ctx.fillRect(R - w - 58, BASE - is * 0.32, 40, 1.25);
+      });
       bottom = BASE - is - 46;
     }
 
@@ -1308,9 +1782,11 @@ canvas{display:block; width:100%; max-width:calc((100vh - 218px) * var(--cv-r, .
         }
         lines.push(cur);
       });
-      ctx.fillStyle = tt('memo').accent; ctx.textAlign = 'right';
-      lines.forEach((ln, i) => txt(ln, R, bottom - (lines.length - 1 - i) * lh));
-      ctx.textAlign = 'left';
+      const mw = Math.max(...lines.map(ln => ctx.measureText(ln).width)), mb = bottom;
+      put('memo', R, mb, R - mw, mb - (lines.length - 1) * lh - ms * 0.9, mw, (lines.length - 1) * lh + ms * 1.1, () => {
+        ctx.fillStyle = tt('memo').accent; ctx.textAlign = 'right';
+        lines.forEach((ln, i) => txt(ln, R, mb - (lines.length - 1 - i) * lh));
+      });
       bottom -= (lines.length - 1) * lh + ms * 0.8 + 34;
     }
 
@@ -1322,8 +1798,11 @@ canvas{display:block; width:100%; max-width:calc((100vh - 218px) * var(--cv-r, .
       ls *= sz('szLatin');
       ctx.font = '500 ' + ls + 'px ' + F.lat;
       lw = spacedWidth(latin, ls * 0.6);
-      ctx.fillStyle = tt('latin').accent;
-      drawSpaced(latin, R - lw, bottom, ls * 0.6);
+      const lb = bottom;
+      put('latin', R, lb, R - lw, lb - ls * 0.8, lw, ls, () => {
+        ctx.fillStyle = tt('latin').accent;
+        drawSpaced(latin, R - lw, lb, ls * 0.6);
+      });
       bottom -= ls * 0.72 + 34;
     }
 
@@ -1335,9 +1814,11 @@ canvas{display:block; width:100%; max-width:calc((100vh - 218px) * var(--cv-r, .
       ns *= sz('szName');
       ctx.font = F.jpName + ' ' + ns + 'px ' + F.jp;
       nw = spacedWidth(name, ns * 0.06);
-      ctx.fillStyle = tt('name').ink;
       const nb = bottom - ns * 0.1;
-      drawSpaced(name, R - nw + ns * 0.02, nb, ns * 0.06);
+      put('name', R, nb, R - nw, nb - ns * 0.88, nw, ns * 1.02, () => {
+        ctx.fillStyle = tt('name').ink;
+        drawSpaced(name, R - nw + ns * 0.02, nb, ns * 0.06);
+      });
       bottom = nb - ns * 0.9 - 30;
     }
 
@@ -1345,9 +1826,7 @@ canvas{display:block; width:100%; max-width:calc((100vh - 218px) * var(--cv-r, .
     const hoRaw = v('ho');
     const ho = hoRaw.replace(/^HO\s*/i, '');
     if (ho){
-      const ruleW = Math.min(maxW, 420);
-      ctx.fillStyle = tt('ho').ink; ctx.fillRect(R - ruleW, bottom, ruleW, 1.25);
-      const hb = bottom - 30;
+      const ruleW = Math.min(maxW, 420), rule = bottom, hb = bottom - 30;
       ctx.font = F.latW + ' 24px ' + F.lat;
       const lw = spacedWidth('HANDOUT', 7.2);
       let hs = 132;
@@ -1358,23 +1837,26 @@ canvas{display:block; width:100%; max-width:calc((100vh - 218px) * var(--cv-r, .
       stackTopNew = hb - hs * 0.8;   // top of the HO digits
       hw = hoWidth(hoParts(ho), hs, F);
       const x0 = R - hw - 26 - lw;
-      ctx.font = F.latW + ' 24px ' + F.lat; ctx.fillStyle = tt('ho').accent;
-      drawSpaced('HANDOUT', x0, hb, 7.2);
-      drawHO(ho, R - hw, hb + 4, hs, tt('ho'), F);
+      put('ho', R, hb, x0, Math.min(hb - hs * 0.8, hb - 24), R - x0, Math.max(hs * 0.8, 24) + 8, () => {
+        ctx.fillStyle = tt('ho').ink; ctx.fillRect(R - ruleW, rule, ruleW, 1.25);
+        ctx.font = F.latW + ' 24px ' + F.lat; ctx.fillStyle = tt('ho').accent;
+        drawSpaced('HANDOUT', x0, hb, 7.2);
+        drawHO(ho, R - hw, hb + 4, hs, tt('ho'), F);
+      });
     }
 
     // ---------- top-left: eyebrow, vertical title, reading ----------
     const sys = v('system');
     if (sys){
       const ss = 24 * sz('szSystem');
-      if (st.design === 'band' || st.design === 'bold'){
-        ctx.font = F.latW + ' ' + ss + 'px ' + F.lat;
-        ctx.fillStyle = T.ink; ctx.fillRect(100, 98, 178 - 100 + spacedWidth(sys, ss * 0.32) + 40, 64);
-      }
-      ctx.fillStyle = tt('system').ink; ctx.fillRect(110, 129, 48, 1.75);
-      ctx.font = F.latW + ' ' + ss + 'px ' + F.lat; ctx.textBaseline = 'middle';
-      drawSpaced(sys, 178, 130, ss * 0.32);
-      ctx.textBaseline = 'alphabetic';
+      ctx.font = F.latW + ' ' + ss + 'px ' + F.lat;
+      const sw = spacedWidth(sys, ss * 0.32);
+      put('system', 178, 130, 178, 130 - ss * 0.6, sw, ss * 1.2, () => {
+        if (st.design === 'band' || st.design === 'bold'){ ctx.fillStyle = T.ink; ctx.fillRect(100, 98, 178 - 100 + sw + 40, 64); }
+        ctx.fillStyle = tt('system').ink; ctx.fillRect(110, 129, 48, 1.75);
+        ctx.textBaseline = 'middle';
+        drawSpaced(sys, 178, 130, ss * 0.32);
+      });
     }
 
     let titleRight = 114 + 92;
@@ -1388,18 +1870,37 @@ canvas{display:block; width:100%; max-width:calc((100vh - 218px) * var(--cv-r, .
       size *= sz('szScenario');
       const gap = size * 0.16;
       ctx.font = F.jpTitle + ' ' + size + 'px ' + F.jp;
-      ctx.fillStyle = tt('scenario').ink;
-      drawVertical(title, 114 + size / 2, top, size, gap);
       titleRight = 114 + size;
+      put('scenario', 114, top, 114, top, size, verticalLength(title, size, gap), () => {
+        ctx.fillStyle = tt('scenario').ink;
+        drawVertical(title, 114 + size / 2, top, size, gap);
+      });
     }
     const reading = v('reading');
     if (reading){
       const rs = 26 * sz('szReading');
-      ctx.save(); ctx.translate(Math.max(290, titleRight + 34 + rs / 2), 218); ctx.rotate(Math.PI / 2);
-      ctx.fillStyle = tt('reading').accent; ctx.font = F.latItalic + ' ' + rs + 'px ' + F.lat; ctx.textBaseline = 'middle';
-      drawSpaced(reading, 0, 0, rs * 0.2);
-      ctx.restore();
+      const rx = Math.max(290, titleRight + 34 + rs / 2);
+      ctx.font = F.latItalic + ' ' + rs + 'px ' + F.lat;
+      put('reading', rx, 218, rx - rs * 0.6, 218, rs * 1.2, spacedWidth(reading, rs * 0.2), () => {
+        ctx.translate(rx, 218); ctx.rotate(Math.PI / 2);
+        ctx.fillStyle = tt('reading').accent; ctx.textBaseline = 'middle';
+        drawSpaced(reading, 0, 0, rs * 0.2);
+      });
     }
+
+    const drawDiff = drawDiffs(T);
+    let holder = !st.figs.length && !exporting;   // 立ち絵が無い間の見本。半透明の立ち絵より手前に出す
+    stack().forEach(p => {
+      if (holder && p.l !== 'bust'){ drawPlaceholder(T, F); holder = false; }
+      if (p.l === 'bust'){ if (st.bust) drawBust(p.o); }
+      else if (p.l === 'main'){ const r = imageRect(p.o); ctx.drawImage(p.o.img, r.x, r.y, r.w, r.h); }
+      else if (p.l === 'diff') drawDiff(p.i);
+      else painters[p.i]();
+    });
+    if (holder) drawPlaceholder(T, F);
+    showTc(id => tt(id).ink);
+    drawFrameHandles();
+    if (!exporting) saveSoon();
 
     // the band / barcode sit above the right-hand text stack, whose height is only known now: redraw once if it moved
     if (Math.abs(stackTopNew - st.stackTop) > 0.5){
@@ -1451,7 +1952,7 @@ canvas{display:block; width:100%; max-width:calc((100vh - 218px) * var(--cv-r, .
   });
 
   // ---------- boot ----------
-  applyAll();
+  applyAll(defaults());
   draw();
   const fontLoads = [
     '800 92px "Shippori Mincho B1"', '700 92px "Shippori Mincho B1"', '500 24px "Shippori Mincho B1"',
@@ -1463,20 +1964,41 @@ canvas{display:block; width:100%; max-width:calc((100vh - 218px) * var(--cv-r, .
   if (document.fonts){
     Promise.all(fontLoads.map(f => document.fonts.load(f, 'シナリオ名キャラクター名HO0123456789@_ID').catch(() => null))).then(draw);
     document.fonts.ready.then(draw);
+    document.fonts.addEventListener('loadingdone', drawSoon);   // 入力した漢字の字形は後から届く
   }
-  const d0 = defaults();
   const keep = (o) => Object.fromEntries(Object.entries(o).filter(([, v]) => v !== undefined));
-  // older saves tied the faded copy to the figure(s): turn those into faded figures of their own
-  let bl = d0.busts;
-  if (!bl){
-    bl = [];
-    d0.images.forEach((m, i) => {
-      if (m.bOn !== undefined ? m.bOn : (i === 0 && d0.bust)) bl.push({ src: m.src, x: m.bx !== undefined ? m.bx : d0.num.bustX, y: m.by !== undefined ? m.by : d0.num.bustY, zoom: m.bz !== undefined ? m.bz : d0.num.bustZoom, alpha: m.ba !== undefined ? m.ba : d0.num.bustAlpha });
-    });
+  // 保存した状態（作業中の内容か既定）を画面に戻す
+  async function restore(d0){
+    ready = false;
+    st.figs = []; st.sel = -1; st.busts = []; st.bsel = -1; st.diffs = []; st.dsel = -1;
+    if (st.bgImg) $('bgRemove').click();
+    applyAll(d0); setDiffOn(d0.diffOn); renderFigList(); renderBustList();
+    // older saves tied the faded copy to the figure(s): turn those into faded figures of their own
+    let bl = d0.busts;
+    if (!bl){
+      bl = [];
+      d0.images.forEach((m, i) => {
+        if (m.bOn !== undefined ? m.bOn : (i === 0 && d0.bust)) bl.push({ src: m.src, x: m.bx !== undefined ? m.bx : d0.num.bustX, y: m.by !== undefined ? m.by : d0.num.bustY, zoom: m.bz !== undefined ? m.bz : d0.num.bustZoom, alpha: m.ba !== undefined ? m.ba : d0.num.bustAlpha });
+      });
+    }
+    await addBusts(bl.map(m => ({ src: m.src, pos: keep({ x: m.x, y: m.y, zoom: m.zoom, alpha: m.alpha, z: m.z }) })), 0);
+    if (d0.bgImage) try { await setBgImage(d0.bgImage, d0.bgName || '保存した背景画像'); } catch (e) {}
+    await addFigs(d0.images.map(m => ({ src: m.src, pos: keep({ x: m.x, y: m.y, zoom: m.zoom, z: m.z }) })), 0);
+    for (let i = 0; i < d0.diffs.length; i++){
+      const m = d0.diffs[i]; st.diffs[i] = null; if (!m) continue;
+      try { st.diffs[i] = { img: await loadImg(m.src), src: m.src, x: m.x, y: m.y, zoom: m.zoom, ...diffFree(m) }; } catch (e) {}
+    }
+    const first = st.diffs.findIndex(Boolean);
+    if (first >= 0) selectDiff(first); else renderDiffList();
+    draw();
+    lastSaved = fingerprint(snapshot(true)); ready = true;
   }
-  addBusts(bl.map(m => ({ src: m.src, pos: keep({ x: m.x, y: m.y, zoom: m.zoom, alpha: m.alpha }) })), 0);
-  if (d0.bgImage) setBgImage(d0.bgImage, '保存した背景画像').catch(() => {});
-  addFigs(d0.images.map(m => ({ src: m.src, pos: keep({ x: m.x, y: m.y, zoom: m.zoom }) })), 0);
+  (async () => {
+    let work = null;
+    try { saved = await getState('default') || saved; work = await getState('work'); } catch (e) {}
+    $('clearDefault').disabled = !saved;
+    await restore(work ? fill(work) : defaults());
+  })();
 })();
 </script>
 </body>
