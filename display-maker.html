@@ -62,7 +62,13 @@ label:not(.drop):has(> span){display:grid; grid-template-columns:minmax(0, 1fr) 
 label:not(.drop) > span{font-variant-numeric:tabular-nums; color:var(--fg)}
 label:not(.drop):has(> span) > input{grid-column:1/-1}
 select{font:inherit; font-size:14px; color:var(--fg); background:var(--bg); border:1px solid var(--line); border-radius:6px; padding:8px 10px; min-height:40px; width:100%}
-input[type=color]{width:100%; height:40px; border:1px solid var(--line); border-radius:6px; background:var(--bg); padding:2px; cursor:pointer}
+/* 色の選択はどれも丸で見せる */
+input[type=color]{flex:none; width:36px; height:40px; padding:6px; border:0; background:transparent; cursor:pointer; appearance:none; -webkit-appearance:none}
+input[type=color]::-webkit-color-swatch-wrapper{padding:0}
+input[type=color]::-webkit-color-swatch{box-sizing:border-box; height:24px; margin-block:2px; border:1px solid var(--muted); border-radius:50%}
+input[type=color]::-moz-color-swatch{box-sizing:border-box; height:24px; border:1px solid var(--muted); border-radius:50%}
+input[type=color]:hover::-webkit-color-swatch{border-color:var(--accent)}
+input[type=color]:focus-visible{outline:2px solid var(--accent); outline-offset:-2px}
 /* 文字の入力欄の右に、その文字の色を丸で添える */
 .tf{display:flex; align-items:flex-end; gap:4px; min-width:0}
 .tf > label{flex:1 1 0; min-width:0}
@@ -70,14 +76,9 @@ input[type=color]{width:100%; height:40px; border:1px solid var(--line); border-
 .row > .tf-ho{flex:0 0 108px}
 .tf-memo{align-items:flex-start}
 .tf-memo > input[type=color]{margin-top:23px}
-.tf > input[type=color], .ink-row > input[type=color]{flex:none; width:36px; height:40px; padding:6px; border:0; background:transparent; appearance:none; -webkit-appearance:none}
-.tf > input[type=color]::-webkit-color-swatch-wrapper, .ink-row > input[type=color]::-webkit-color-swatch-wrapper{padding:0}
-.tf > input[type=color]::-webkit-color-swatch, .ink-row > input[type=color]::-webkit-color-swatch{box-sizing:border-box; height:24px; margin-block:2px; border:1px solid var(--muted); border-radius:50%}
-.tf > input[type=color]::-moz-color-swatch, .ink-row > input[type=color]::-moz-color-swatch{box-sizing:border-box; height:24px; border:1px solid var(--muted); border-radius:50%}
-.tf > input[type=color]:hover::-webkit-color-swatch, .ink-row > input[type=color]:hover::-webkit-color-swatch{border-color:var(--accent)}
-.tf > input[type=color]:focus-visible, .ink-row > input[type=color]:focus-visible{outline:2px solid var(--accent); outline-offset:-2px}
 .ink-row{display:flex; align-items:center; gap:4px; min-height:44px}
 .ink-row > label{margin-right:auto; font-size:13px; font-weight:700; letter-spacing:.12em; color:var(--fg)}
+.ink-row.plain > label{font-size:12px; font-weight:400; letter-spacing:0; color:var(--muted)}
 .ink-row > .eye{margin:0}
 textarea::placeholder{font-weight:400}
 input[type=text], textarea{font:inherit; font-weight:400; font-size:14px; color:var(--fg); background:var(--bg); border:1px solid var(--line); border-radius:6px; padding:8px 10px; min-height:40px; width:100%}
@@ -344,9 +345,7 @@ canvas:focus-visible{outline:2px solid var(--accent); outline-offset:2px}
           <button type="button" id="haloBlurOn">ぼかす</button>
           <button type="button" id="haloBlurOff">ぼかさない</button>
         </div>
-        <label for="haloColor">ふちの色
-          <input type="color" id="haloColor">
-        </label>
+        <div class="ink-row plain"><label for="haloColor">ふちの色</label><input type="color" id="haloColor"></div>
         <label for="haloW">ふちの太さ <span id="haloWVal"></span>
           <input type="range" id="haloW" min="1" max="16">
         </label>
@@ -358,11 +357,7 @@ canvas:focus-visible{outline:2px solid var(--accent); outline-offset:2px}
       <details class="sec" open data-sec="背景">
         <summary>背景</summary>
       <fieldset aria-label="背景">
-        <div class="row">
-          <label for="bgColor">背景色
-            <input type="color" id="bgColor">
-          </label>
-        </div>
+        <div class="ink-row plain"><label for="bgColor">背景色</label><input type="color" id="bgColor"></div>
         <p class="sub">背景画像</p>
         <label class="drop" id="bgDrop" for="bgFile" title="背景画像を選ぶ">
           <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 5h6M19 2v6M21 11.5V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7.5"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/><circle cx="9" cy="9" r="2"/></svg><strong id="bgTitle"></strong>

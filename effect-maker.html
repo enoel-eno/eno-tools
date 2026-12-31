@@ -52,7 +52,12 @@ label span.v{font-family:var(--f-mono); color:var(--fg)}
 select{font:inherit; font-size:14px; color:var(--fg); background:var(--bg); border:1px solid var(--line); border-radius:6px; padding:8px 10px; min-height:40px; width:100%}
 select:focus-visible, button:focus-visible, input:focus-visible{outline:2px solid var(--accent); outline-offset:2px}
 input[type=range]{width:100%; accent-color:var(--accent)}
-input[type=color]{width:56px; height:36px; padding:2px; border:1px solid var(--line); border-radius:6px; background:var(--bg); cursor:pointer}
+input[type=color]{flex:none; width:40px; height:44px; padding:8px; border:0; background:transparent; cursor:pointer; appearance:none; -webkit-appearance:none}
+input[type=color]::-webkit-color-swatch-wrapper{padding:0}
+input[type=color]::-webkit-color-swatch{box-sizing:border-box; height:24px; margin-block:2px; border:1px solid var(--muted); border-radius:50%}
+input[type=color]::-moz-color-swatch{box-sizing:border-box; height:24px; border:1px solid var(--muted); border-radius:50%}
+input[type=color]:hover::-webkit-color-swatch{border-color:var(--accent)}
+input[type=color]:disabled{opacity:.35; cursor:default}
 input[type=checkbox]{width:18px; height:18px; accent-color:var(--accent)}
 .seg{display:flex; flex-wrap:wrap; border:1px solid var(--line); border-radius:8px; overflow:hidden}
 .seg button{flex:1 1 20%; min-height:40px; border:0; background:var(--bg); color:var(--fg); font:inherit; font-size:13px; cursor:pointer}
@@ -75,7 +80,7 @@ input[type=checkbox]{width:18px; height:18px; accent-color:var(--accent)}
 .fxopt{display:flex; align-items:center; gap:8px; padding:0 10px 8px}
 .fxopt[hidden]{display:none}
 .fxopt input[type=range]{flex:1 1 auto; min-width:0}
-.fxopt input[type=color]{width:32px; height:26px; flex:none}
+.fxopt input[type=color]{width:32px; height:36px; padding:4px}
 .fxt span{font-size:11px; color:var(--muted); width:2.4em; flex:none}
 .fxt small{width:3.4em !important}
 .fxopt small{font-family:var(--f-mono); font-size:11px; color:var(--muted); width:2.2em; text-align:right; flex:none}
