@@ -23,7 +23,7 @@
   --mine:#d9958d; --mine-soft:#352223; --ok:#8fbf9f; --ok-soft:#1f2d25; --like:#8fb0d3; --like-soft:#1f2833; color-scheme:dark}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.7}
-.wrap{max-width:760px;margin:0 auto;padding:40px max(16px,env(safe-area-inset-right,0px)) calc(64px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+.wrap{max-width:1100px;margin:0 auto;padding:40px max(16px,env(safe-area-inset-right,0px)) calc(64px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
 svg.i{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
 header{margin-bottom:28px}
 .eyebrow{display:flex;align-items:center;gap:12px;font-size:12px;letter-spacing:.24em;color:var(--muted);margin:0 0 10px}
@@ -82,7 +82,7 @@ canvas{display:block;max-width:100%;height:auto;border:1px solid var(--line);bor
 <style>
 /* 上部バー（ツール一覧へ戻る） */
 :root{--bar:calc(48px + env(safe-area-inset-top,0px));padding-top:var(--bar);scroll-padding-top:calc(var(--bar) + 8px)}
-.topbar{position:fixed;inset:0 0 auto;z-index:20;box-sizing:border-box;height:var(--bar);display:flex;align-items:center;justify-content:space-between;padding:env(safe-area-inset-top,0px) max(16px,env(safe-area-inset-right,0px),calc((100% - 728px)/2)) 0 max(16px,env(safe-area-inset-left,0px),calc((100% - 728px)/2));background:var(--surface);border-bottom:1px solid var(--line)}
+.topbar{position:fixed;inset:0 0 auto;z-index:20;box-sizing:border-box;height:var(--bar);display:flex;align-items:center;justify-content:space-between;padding:env(safe-area-inset-top,0px) max(16px,env(safe-area-inset-right,0px),calc((100% - 1068px)/2)) 0 max(16px,env(safe-area-inset-left,0px),calc((100% - 1068px)/2));background:var(--surface);border-bottom:1px solid var(--line)}
 .topbar a{display:inline-flex;align-items:center;gap:6px;height:100%;padding-right:12px;font-size:14px;font-weight:500;color:var(--ink);text-decoration:none}
 .topbar a:hover{text-decoration:underline;text-underline-offset:4px}
 .topbar a:focus-visible{outline:2px solid var(--accent);outline-offset:-4px;border-radius:8px}

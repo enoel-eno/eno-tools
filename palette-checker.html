@@ -45,7 +45,7 @@ body {
   padding-right: max(16px, env(safe-area-inset-right, 0px));
   padding-block: 28px 48px;
 }
-.wrap { max-width: 980px; margin: 0 auto; display: flex; flex-direction: column; gap: 24px; }
+.wrap { max-width: 1068px; margin: 0 auto; display: flex; flex-direction: column; gap: 24px; }
 header h1 {
   font-family: var(--font-display); font-weight: 800; font-size: clamp(24px, 4vw, 32px);
   margin: 0; letter-spacing: .02em; text-wrap: balance;
@@ -119,7 +119,7 @@ td.act { width: 1px; padding-left: 4px; }
 <style>@media (max-width:520px){header h1{font-size:calc((100vw - 32px)/13.5);white-space:nowrap}}</style><style>
 /* 上部バー（ツール一覧へ戻る） */
 :root{--bar:calc(48px + env(safe-area-inset-top,0px));padding-top:var(--bar);scroll-padding-top:calc(var(--bar) + 8px)}
-.topbar{position:fixed;inset:0 0 auto;z-index:20;box-sizing:border-box;height:var(--bar);display:flex;align-items:center;justify-content:space-between;padding:env(safe-area-inset-top,0px) max(16px,env(safe-area-inset-right,0px),calc((100% - 980px)/2)) 0 max(16px,env(safe-area-inset-left,0px),calc((100% - 980px)/2));background:var(--surface);border-bottom:1px solid var(--line)}
+.topbar{position:fixed;inset:0 0 auto;z-index:20;box-sizing:border-box;height:var(--bar);display:flex;align-items:center;justify-content:space-between;padding:env(safe-area-inset-top,0px) max(16px,env(safe-area-inset-right,0px),calc((100% - 1068px)/2)) 0 max(16px,env(safe-area-inset-left,0px),calc((100% - 1068px)/2));background:var(--surface);border-bottom:1px solid var(--line)}
 .topbar a{display:inline-flex;align-items:center;gap:6px;height:100%;padding-right:12px;font-size:14px;font-weight:500;color:var(--ink);text-decoration:none}
 .topbar a:hover{text-decoration:underline;text-underline-offset:4px}
 .topbar a:focus-visible{outline:2px solid var(--accent);outline-offset:-4px;border-radius:8px}

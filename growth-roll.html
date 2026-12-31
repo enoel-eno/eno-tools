@@ -24,8 +24,8 @@
   --bg:#15171a; --surface:#1e2125; --ink:#e6e8ea; --muted:#9aa0a6; --line:#30343a;
   --accent:#d5d9de; --accent-ink:#15171a; --crit:#d9958d; --soft:#272b30; --warn:#d2b77a;
   --grow:#93aee0; --grow-bg:#212a3d; --crit-bg:#3a2624; --warn-bg:#352e20; color-scheme:dark}
-body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.6}
-.wrap{max-width:920px;margin:0 auto;padding-block:28px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.6}
+.wrap{max-width:1068px;margin:0 auto;padding-block:28px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
 header{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 18px;margin-bottom:22px}
 h1{font-family:var(--f-display);font-weight:800;font-size:clamp(26px,4vw,34px);margin:0;letter-spacing:.04em;text-wrap:balance}
 header p{margin:0;color:var(--muted);font-size:14px}
@@ -270,7 +270,7 @@ body:not(.loaded):not(.shared) .after,body.loaded .drop,body.shared .drop,body.s
 <style>@media (max-width:520px){header h1{font-size:calc((100vw - 32px)/15);white-space:nowrap}}</style><style>
 /* 上部バー（ツール一覧へ戻る） */
 :root{--bar:calc(48px + env(safe-area-inset-top,0px));padding-top:var(--bar);scroll-padding-top:calc(var(--bar) + 8px)}
-.topbar{position:fixed;inset:0 0 auto;z-index:20;box-sizing:border-box;height:var(--bar);display:flex;align-items:center;justify-content:space-between;padding:env(safe-area-inset-top,0px) max(16px,env(safe-area-inset-right,0px),calc((100% - 920px)/2)) 0 max(16px,env(safe-area-inset-left,0px),calc((100% - 920px)/2));background:var(--surface);border-bottom:1px solid var(--line)}
+.topbar{position:fixed;inset:0 0 auto;z-index:20;box-sizing:border-box;height:var(--bar);display:flex;align-items:center;justify-content:space-between;padding:env(safe-area-inset-top,0px) max(16px,env(safe-area-inset-right,0px),calc((100% - 1068px)/2)) 0 max(16px,env(safe-area-inset-left,0px),calc((100% - 1068px)/2));background:var(--surface);border-bottom:1px solid var(--line)}
 .topbar a{display:inline-flex;align-items:center;gap:6px;height:100%;padding-right:12px;font-size:14px;font-weight:500;color:var(--ink);text-decoration:none}
 .topbar a:hover{text-decoration:underline;text-underline-offset:4px}
 .topbar a:focus-visible{outline:2px solid var(--accent);outline-offset:-4px;border-radius:8px}
