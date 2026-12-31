@@ -84,6 +84,14 @@ textarea::placeholder{font-weight:400}
 input[type=text], textarea{font:inherit; font-weight:400; font-size:14px; color:var(--fg); background:var(--bg); border:1px solid var(--line); border-radius:6px; padding:8px 10px; min-height:40px; width:100%}
 input[type=text]:focus-visible, textarea:focus-visible, button:focus-visible, input[type=range]:focus-visible, .drop:focus-within{outline:2px solid var(--accent); outline-offset:2px}
 input[type=range]{width:100%; accent-color:var(--accent)}
+/* スライダーの数値欄 */
+.num{display:flex; align-items:center; gap:3px; justify-self:end}
+label:has(> .num){align-items:center}
+.num input[type=text]{width:3.9em; min-height:30px; padding:2px 6px; font:500 13px/1.4 var(--f-mono, var(--f-ui)); font-variant-numeric:tabular-nums; text-align:right; color:var(--fg); background:var(--bg); border:1px solid var(--line); border-radius:6px}
+.num input[type=text]:hover{border-color:var(--accent)}
+.num i{font-style:normal; font-size:12px; color:var(--muted)}
+.num i:empty{display:none}
+@media (pointer:coarse){ .num input[type=text]{font-size:16px; min-height:36px} }   /* iPhoneで入力時に拡大されないように */
 .drop{border:1.5px dashed var(--line); border-radius:8px; padding:12px; min-height:48px; display:flex; flex-direction:row; align-items:center; justify-content:center; gap:8px; text-align:center; color:var(--muted); cursor:pointer; transition:border-color .15s, background .15s}
 .drop.over{border-color:var(--accent); background:color-mix(in srgb, var(--accent) 8%, transparent)}
 .drop strong{color:var(--fg); font-size:14px; word-break:break-all}
@@ -445,6 +453,32 @@ canvas:focus-visible{outline:2px solid var(--accent); outline-offset:2px}
   const ctx = cv.getContext('2d');
   const $ = (id) => document.getElementById(id);
 
+  // スライダーの数値欄。打ち込んでも、スライダーを動かしても同じ値になる
+  const numFields = [];
+  const numText = r => String(+(+r.value).toFixed(1));
+  function numField(range, box, unit, name){
+    const f = document.createElement('input'), u = document.createElement('i');
+    f.type = 'text'; f.autocomplete = 'off'; f.setAttribute('aria-label', name + 'の数値');
+    f.inputMode = +range.min < 0 ? 'text' : range.step === '1' || !range.step ? 'numeric' : 'decimal';
+    u.textContent = unit; box.classList.add('num'); box.replaceChildren(f, u);
+    const read = () => { const s = f.value.normalize('NFKC').replace(/[ー−‐]/g, '-').replace(/[^\d.-]/g, ''), v = parseFloat(s); return isNaN(v) ? null : v; };
+    const put = v => { if (+range.value === v) return; range.value = v; range.dispatchEvent(new Event('input', { bubbles:true })); };
+    const commit = () => { const v = read(); if (v !== null) put(Math.min(+range.max, Math.max(+range.min, v))); f.value = numText(range); };
+    f.addEventListener('input', e => { e.stopPropagation(); const v = read(); if (!e.isComposing && v !== null && v >= +range.min && v <= +range.max) put(v); });
+    f.addEventListener('change', e => { e.stopPropagation(); commit(); });
+    f.addEventListener('blur', commit);
+    f.addEventListener('focus', () => f.select());
+    f.addEventListener('keydown', e => {
+      if (e.isComposing) return;
+      const d = e.key === 'ArrowUp' ? 1 : e.key === 'ArrowDown' ? -1 : 0;
+      if (e.key === 'Enter'){ e.preventDefault(); commit(); f.select(); }
+      else if (d){ e.preventDefault(); commit(); put(Math.min(+range.max, Math.max(+range.min, +(+range.value + d * (e.shiftKey ? 10 : 1) * (+range.step || 1)).toFixed(1)))); f.value = numText(range); }
+    });
+    numFields.push([range, f]);
+  }
+  const syncNums = () => numFields.forEach(([r, f]) => { if (document.activeElement !== f) f.value = numText(r); });
+  [['bustAlpha','%'],['diffSize','px'],['haloW',''],['bgAlpha','%'],['bgZoom','%']].forEach(([id, unit]) => numField($(id), $(id + 'Val'), unit, $(id).closest('label').firstChild.textContent.trim()));
+
   const THEMES = [
     { id:'shiro',  name:'白黒', bg:'#FFFFFF', ink:'#000000', accent:'#5A5A5A', dot:'ink' },
     { id:'kuro',   name:'黒白', bg:'#111111', ink:'#F3F3F3', accent:'#ABABAB', dot:'ink' }
@@ -461,7 +495,6 @@ canvas:focus-visible{outline:2px solid var(--accent); outline-offset:2px}
   const TEXT_IDS  = ['scenario','reading','system','ho','latin','name','uid','memo'];
   const POS_IDS   = ['zoom','posX','posY','bustAlpha','bustZoom','bustX','bustY'];
   const SIZE_IDS  = ['szScenario','szReading','szName','szLatin','szHo','szSystem','szId','szMemo'];
-  const PCT_LABEL = ['zoom','bustAlpha','bustZoom','bgAlpha','bgZoom'].concat(SIZE_IDS);
 
   // Built-in starting state (used until the viewer saves their own)
   const FACTORY = {
@@ -505,9 +538,7 @@ canvas:focus-visible{outline:2px solid var(--accent); outline-offset:2px}
   const DIFF_IDS = ['diffSize','diffZoom','diffX','diffY'];
   const NUM_IDS = POS_IDS.concat(SIZE_IDS, ['haloW', 'bgAlpha', 'bgZoom', 'bgX', 'bgY'], DIFF_IDS);
   function refreshLabels(){
-    PCT_LABEL.forEach(id => { const o = $(id + 'Val'); if (o) o.textContent = Math.round($(id).value) + '%'; });
-    $('haloWVal').textContent = $('haloW').value;
-    $('diffSizeVal').textContent = $('diffSize').value + 'px';
+    syncNums();
   }
 
   // colour pickers fire continuously while dragged: redraw at most once per frame

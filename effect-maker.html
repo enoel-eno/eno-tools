@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>エフェクト画像メーカー</title>
+<title>画像加工ツール</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@800&family=Zen+Kaku+Gothic+New:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap">
@@ -34,21 +34,28 @@ header p{margin:0; color:var(--muted)}
   .preview{order:-1; flex:1 1 100%; z-index:5; background:var(--bg); padding-block:8px; gap:8px; box-shadow:0 1px 0 var(--line)}
   .preview .stage{height:min(34vh, 280px); min-height:0}
   .preview canvas{max-height:calc(min(34vh, 280px) - 24px)}
+  .controls .tabs{top:calc(var(--bar) + var(--pv-h, 0px))}   /* プレビューのすぐ下に留める */
 }
 fieldset{border:0; margin:0; padding:0; display:flex; flex-direction:column; gap:10px; min-width:0}
-.sec{border-top:1px solid var(--line); padding-top:4px}
-.sec:first-child{border-top:0; padding-top:0}
-.sec > summary{list-style:none; display:flex; align-items:center; justify-content:space-between; gap:8px; min-height:44px; cursor:pointer; font-size:13px; font-weight:700; letter-spacing:.12em; color:var(--fg); border-radius:6px}
-.sec > summary::-webkit-details-marker{display:none}
-.sec > summary::after{content:""; width:8px; height:8px; border-right:1.5px solid var(--muted); border-bottom:1.5px solid var(--muted); margin-right:4px; transform:rotate(45deg); transition:transform .15s}
-.sec:not([open]) > summary::after{transform:rotate(-45deg)}
-.sec > summary:focus-visible{outline:2px solid var(--accent); outline-offset:2px}
-.sec > fieldset{padding-bottom:14px}
+[hidden]{display:none!important}
+.tabs{display:flex; gap:4px; padding:4px 0 6px; position:sticky; top:var(--bar); background:var(--panel); z-index:2}
+.tabs button{flex:1; white-space:nowrap; padding-inline:2px; min-height:44px; font:inherit; font-size:14px; font-weight:700; color:var(--muted); background:transparent; border:0; border-bottom:2px solid var(--line); cursor:pointer}
+.tabs button[aria-selected="true"]{color:var(--fg); border-bottom-color:var(--accent)}
+[role=tabpanel]{display:flex; flex-direction:column; gap:12px; padding:8px 0 14px}
+.sub-ctl{display:flex; flex-direction:column; gap:10px; padding-bottom:4px}
+/* オンオフと色を1行に置く */
+.opt{display:flex; align-items:center; gap:6px; min-height:44px}
+.opt > label{flex:1; font-size:14px; color:var(--fg); min-height:44px; justify-content:center; cursor:pointer}
+.opt + .opt, .sub-ctl + .opt, .opt + .opt-end, .sub-ctl + .opt-end{border-top:1px solid var(--line)}
+.opt-end{display:flex; flex-direction:column; gap:10px; padding-top:12px}
+[role=tabpanel].tight{gap:0}
+.cap{font-size:12px; color:var(--muted); margin:0 0 -6px}
 .row{display:flex; gap:10px}
 .row > label{flex:1 1 0; min-width:0}
 label{display:flex; flex-direction:column; gap:4px; font-size:12px; color:var(--muted)}
-label.inline{flex-direction:row; align-items:center; justify-content:space-between; gap:10px}
-label span.v{font-family:var(--f-mono); color:var(--fg)}
+label:has(> span){display:grid; grid-template-columns:minmax(0, 1fr) auto; gap:4px 8px}   /* 数値は項目名と同じ行の右端 */
+label > span{font-variant-numeric:tabular-nums; color:var(--fg)}
+label:has(> span) > input{grid-column:1/-1}
 select{font:inherit; font-size:14px; color:var(--fg); background:var(--bg); border:1px solid var(--line); border-radius:6px; padding:8px 10px; min-height:40px; width:100%}
 select:focus-visible, button:focus-visible, input:focus-visible{outline:2px solid var(--accent); outline-offset:2px}
 input[type=range]{width:100%; accent-color:var(--accent)}
@@ -57,60 +64,126 @@ input[type=color]::-webkit-color-swatch-wrapper{padding:0}
 input[type=color]::-webkit-color-swatch{box-sizing:border-box; height:24px; margin-block:2px; border:1px solid var(--muted); border-radius:50%}
 input[type=color]::-moz-color-swatch{box-sizing:border-box; height:24px; border:1px solid var(--muted); border-radius:50%}
 input[type=color]:hover::-webkit-color-swatch{border-color:var(--accent)}
-input[type=color]:disabled{opacity:.35; cursor:default}
-input[type=checkbox]{width:18px; height:18px; accent-color:var(--accent)}
+input[type=checkbox]{flex:none; width:20px; height:20px; margin:0 10px; accent-color:var(--accent); cursor:pointer}
+/* スライダーの数値欄 */
+.num{display:flex; align-items:center; gap:3px; justify-self:end}
+label:has(> .num){align-items:center}
+.num input[type=text]{width:3.9em; min-height:30px; padding:2px 6px; font:500 13px/1.4 var(--f-mono, var(--f-ui)); font-variant-numeric:tabular-nums; text-align:right; color:var(--fg); background:var(--bg); border:1px solid var(--line); border-radius:6px}
+.num input[type=text]:hover{border-color:var(--accent)}
+.num i{font-style:normal; font-size:12px; color:var(--muted)}
+.num i:empty{display:none}
+@media (pointer:coarse){ .num input[type=text]{font-size:16px; min-height:36px} }   /* iPhoneで入力時に拡大されないように */
 .seg{display:flex; flex-wrap:wrap; border:1px solid var(--line); border-radius:8px; overflow:hidden}
 .seg button{flex:1 1 20%; min-height:40px; border:0; background:var(--bg); color:var(--fg); font:inherit; font-size:13px; cursor:pointer}
+.seg button:disabled{opacity:.45; cursor:not-allowed}
 .seg button + button{border-left:1px solid var(--line)}
 .seg button[aria-pressed="true"]{background:var(--fg); color:var(--bg)}
 .sub{font-size:12px; color:var(--muted); margin:0}
-.pick{display:flex; gap:10px; align-items:center; flex-wrap:wrap}
+.asp{display:flex; align-items:center; gap:8px}
+.asp input{font:inherit; font-size:14px; color:var(--fg); background:var(--bg); border:1px solid var(--line); border-radius:6px; padding:8px 10px; min-height:40px; width:5em}
+.pick{display:flex; gap:10px; align-items:center; padding:8px 0}
 .pick .name{font-size:12px; color:var(--muted); min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; flex:1 1 120px}
 
 /* effect cards */
-.fxgrid{display:grid; grid-template-columns:repeat(auto-fill,minmax(132px,1fr)); gap:8px}
+.fxgrid{display:grid; align-items:start; grid-template-columns:repeat(auto-fill,minmax(132px,1fr)); gap:8px}
 .fx{border:1px solid var(--line); border-radius:8px; background:var(--bg); display:flex; flex-direction:column; min-width:0; transition:border-color .15s}
 .fx:hover{border-color:var(--accent)}
 .fx.on{border-color:var(--accent)}
-.fxbtn{min-height:42px; border:0; background:transparent; color:var(--fg); font:inherit; font-size:13px; text-align:left; padding:6px 10px; cursor:pointer; border-radius:8px; display:flex; align-items:center; gap:8px}
-.fxbtn::before{content:""; flex:none; width:12px; height:12px; border:1.5px solid var(--muted); border-radius:50%}
+.fxbtn{width:100%; padding:0; border:0; background:transparent; color:var(--fg); font:inherit; font-size:13px; line-height:1.4; text-align:left; cursor:pointer; border-radius:7px; display:block}
+.fxbtn canvas{display:block; width:100%; aspect-ratio:2; border-radius:7px 7px 0 0}
+.fxbtn span{display:flex; align-items:center; gap:7px; min-height:40px; padding:4px 8px}
+.fxbtn span::before{content:""; flex:none; width:12px; height:12px; border:1.5px solid var(--muted); border-radius:50%}
 .fx.on .fxbtn{font-weight:700}
-.fx.on .fxbtn::before{background:var(--accent); border-color:var(--accent); box-shadow:inset 0 0 0 2px var(--bg)}
+.fx.on .fxbtn span::before{background:var(--accent); border-color:var(--accent); box-shadow:inset 0 0 0 2px var(--bg)}
 .fxbtn:disabled{opacity:.45; cursor:not-allowed}
-.fxopt{display:flex; align-items:center; gap:8px; padding:0 10px 8px}
-.fxopt[hidden]{display:none}
-.fxopt input[type=range]{flex:1 1 auto; min-width:0}
-.fxopt input[type=color]{width:32px; height:36px; padding:4px}
-.fxt span{font-size:11px; color:var(--muted); width:2.4em; flex:none}
-.fxt small{width:3.4em !important}
-.fxopt small{font-family:var(--f-mono); font-size:11px; color:var(--muted); width:2.2em; text-align:right; flex:none}
+.fxopt{display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:2px 8px; padding:0 10px 8px}
+.fxopt > span{font-size:11px; color:var(--muted); width:2.4em; flex:none}
+.fxopt .num{flex:none}
+.fxopt input[type=range]{order:1; flex:1 1 100%; min-width:0}   /* 幅が狭いので、スライダーは名前と数値の下に置く */
+.cams{display:grid; grid-template-columns:repeat(auto-fill,minmax(88px,1fr)); gap:8px}
+.cams button{min-width:0; padding:0; border:1px solid var(--line); border-radius:8px; background:var(--bg); color:var(--fg); font:inherit; font-size:12px; line-height:1.35; cursor:pointer}
+.cams button:hover{border-color:var(--accent)}
+.cams button[aria-pressed="true"]{border-color:var(--accent); box-shadow:inset 0 0 0 1px var(--accent); font-weight:700}
+.cams canvas{display:block; width:calc(100% - 2px); margin:1px 1px 0; aspect-ratio:2; border-radius:6px 6px 0 0}
+.cams span{display:grid; place-items:center; min-height:32px; padding:3px 2px}
 .fxtools{display:flex; gap:8px; flex-wrap:wrap}
+.fxgrid + .cap{margin-top:4px}
 
 .stage{position:relative; display:flex; align-items:center; justify-content:center; overflow:hidden; min-height:300px; background:repeating-conic-gradient(var(--line) 0 25%, transparent 0 50%) 0 0/16px 16px; border-radius:8px; border:1px solid var(--line); padding:12px}
 .stage.light{background:#fff}
 .stage.dark{background:#111}
 .stage canvas{display:block; max-width:100%; max-height:calc(100vh - 348px); min-height:0; width:auto; height:auto; object-fit:contain; margin:auto}
+.play{position:absolute; right:20px; bottom:20px; display:grid; place-items:center; width:44px; height:44px; padding:0; border:1px solid rgba(255,255,255,.5); border-radius:50%; background:rgba(0,0,0,.45); color:#fff; cursor:pointer; transition:background .15s}
+.play:hover{background:rgba(0,0,0,.7)}
+.stage canvas:focus{outline:none}
+.stage canvas:focus-visible:not([data-mouse]){outline:2px solid var(--accent); outline-offset:2px}
 .empty{position:absolute; inset:12px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px; text-align:center; color:var(--muted); border:1.5px dashed var(--line); border-radius:8px; background:var(--panel); padding:16px}
-.empty[hidden]{display:none}
 .empty svg{width:28px; height:28px}
 .stage.drag .empty, .stage.drag{border-color:var(--accent)}
 .bar{display:flex; flex-wrap:wrap; gap:10px; align-items:center; justify-content:space-between}
 .bar small{color:var(--muted); font-family:var(--f-mono); font-size:12px}
+.view-ctl{display:flex; align-items:center; gap:2px}
+.view-ctl button{display:grid; place-items:center; width:36px; height:40px; padding:0; border:0; background:transparent; cursor:pointer}
+.view-ctl i{width:24px; height:24px; border-radius:50%; border:1px solid var(--muted)}
+.view-ctl button:hover i{border-color:var(--accent)}
+.view-ctl button[aria-pressed="true"] i{outline:2px solid var(--accent); outline-offset:2px}
+.view-ctl [data-v=check] i{background:repeating-conic-gradient(#c9ced4 0 25%, #fff 0 50%) 0 0/10px 10px}
+.view-ctl [data-v=light] i{background:#fff}
+.view-ctl [data-v=dark] i{background:#111}
+.view-ctl small{margin-left:8px; white-space:nowrap}
+.bar .btns .btn{display:inline-flex; align-items:center; justify-content:center; gap:8px}
+.bar .btn.ghost{padding:0 14px; font-size:14px; letter-spacing:.02em}
+.bar .btns.acts{position:relative; margin-left:auto}
+.menu{display:flex; gap:8px}
+.btns.acts{gap:8px}
+.bar .btns.acts #menuBtn{display:none}
+/* プレビューの幅が狭いときはアイコンだけにし、もっと狭いときは全部を「…」にまとめる */
+.preview{container-type:inline-size}
+@container (min-width:481px) and (max-width:739px){
+  .bar{flex-wrap:nowrap}
+  .menu .btn span{display:none}
+  .menu .btn:has(span){width:44px; padding:0}
+}
+@container (max-width:580px){
+  .bar small{display:none}
+}
+@container (max-width:480px){
+  .bar{flex-wrap:nowrap}
+  .bar .btns.acts #menuBtn{display:inline-flex; width:44px; padding:0}
+  .menu{display:none; position:absolute; right:0; top:calc(100% + 6px); z-index:10; width:200px; padding:8px; flex-direction:column; gap:6px; background:var(--panel); border:1px solid var(--accent); border-radius:10px}
+  .menu.open{display:flex}
+  .bar .menu .btn{justify-content:flex-start}
+  .bar .menu #make{order:-1; justify-content:center}
+}
 .btns{display:flex; flex-wrap:wrap; gap:10px}
 .btn{min-height:44px; padding:0 22px; border-radius:8px; border:0; background:var(--accent); color:var(--accent-fg); font:inherit; font-weight:700; font-size:15px; letter-spacing:.06em; cursor:pointer; text-decoration:none; display:inline-flex; align-items:center; justify-content:center}
 .btn:disabled{opacity:.45; cursor:not-allowed}
 .btn.ghost{background:transparent; color:var(--fg); border:1px solid var(--line); font-weight:500}
 .btn.small{min-height:36px; padding:0 14px; font-size:13px}
-.status{min-height:1.6em; color:var(--muted); font-size:13px; margin:0}
-.result{border:1px solid var(--line); border-radius:10px; background:var(--panel); padding:10px 14px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px}
-.result[hidden]{display:none}
-.meta{display:flex; flex-wrap:wrap; gap:6px 16px; font-family:var(--f-mono); font-size:12px; color:var(--muted)}
+.state{display:flex; align-items:center; gap:10px; min-height:36px}
+.state:not(:has(> :not([hidden]):not(:empty))){min-height:0}
+.status{flex:1; min-width:0; color:var(--muted); font-size:13px; margin:0}
+.actual{border:1px solid var(--line); border-radius:10px; padding:0; background:var(--panel); color:var(--fg); width:min(96vw,760px); max-height:92vh}
+.actual::backdrop{background:rgba(0,0,0,.55)}
+.actual form{display:flex; flex-direction:column; max-height:92vh}
+.actual .view{display:grid; place-items:center; min-height:120px; padding:12px; background:repeating-conic-gradient(var(--line) 0 25%, transparent 0 50%) 0 0/16px 16px}
+.actual .view.light{background:#fff}
+.actual .view.dark{background:#111}
+.actual .view img{display:block; max-width:100%; max-height:calc(92vh - 170px)}
+.actual .foot{display:flex; flex-direction:column; gap:12px; padding:14px; border-top:1px solid var(--line)}
+.actual .btns{justify-content:flex-end; gap:8px}
+.actual .btn.ghost{padding:0 14px; font-size:14px; letter-spacing:.02em; gap:8px}
+@media (max-width:480px){ #replay{width:44px; padding:0} #replay span{display:none} }
+.actual.confirm{width:min(92vw,380px)}
+.actual.confirm form{padding:18px; gap:16px}
+.actual.confirm p{margin:0}
+.meta{display:flex; flex-wrap:wrap; gap:4px 16px; font-family:var(--f-mono); font-size:12px; color:var(--muted)}
 .progress{height:4px; background:var(--line); border-radius:2px; overflow:hidden}
 .progress i{display:block; height:100%; width:0; background:var(--accent)}
 @media (prefers-reduced-motion: reduce){ *{transition:none!important} }
 @media (max-width:520px){header h1{font-size:calc((100vw - 32px)/11);white-space:nowrap}}
 </style>
-<meta name="description" content="画像を拡大して、枠の中でパンやズームさせた動くAPNG / WebPを作ります。"><meta name="robots" content="noindex, nofollow"><link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png"><link rel="icon" href="favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="description" content="画像の切り抜きやサイズ変更、動きや効果をつけた動く画像（APNG / WebP）の作成ができます。"><meta name="robots" content="noindex, nofollow"><link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png"><link rel="icon" href="favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="apple-touch-icon.png">
 <style>
 @media (max-width:520px){header h1{font-size:calc((100vw - 32px)/13.5);white-space:nowrap}}
 /* 上部バー（ツール一覧へ戻る） */
@@ -127,165 +200,173 @@ input[type=checkbox]{width:18px; height:18px; accent-color:var(--accent)}
 <nav class="topbar" aria-label="サイト内の移動"><a href="./"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>ツール一覧</a><span aria-hidden="true">ENO TOOLS</span></nav>
 <div class="wrap">
   <header>
-    <h1><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:.85em;height:.85em;vertical-align:-.08em;margin-right:.3em"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/><path d="M20 3v4"/><path d="M22 5h-4"/><path d="M4 17v2"/><path d="M5 18H3"/></svg>エフェクト画像メーカー</h1>
-    <p>画像を拡大して、枠の中で動かし、ぼかしやグリッチ、フィルム風の効果をつけた動くAPNG / WebPにします。</p>
+    <h1><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:.85em;height:.85em;vertical-align:-.08em;margin-right:.3em"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/><path d="M20 3v4"/><path d="M22 5h-4"/><path d="M4 17v2"/><path d="M5 18H3"/></svg>画像加工ツール</h1>
+    <p>画像の切り抜きやサイズ変更、動きや効果をつけた動く画像（APNG / WebP）の作成ができます。</p>
   </header>
 
   <div class="grid">
     <form class="controls" id="form" autocomplete="off" onsubmit="return false">
-      <details class="sec" open>
-        <summary>画像</summary>
-        <fieldset aria-label="画像">
-          <div class="pick">
-            <button type="button" class="btn small" id="pickBtn">画像を選ぶ</button>
-            <span class="name" id="fname">未選択</span>
-          </div>
-          <input type="file" id="file" accept="image/*" hidden>
-          <p class="sub">ドラッグ＆ドロップや、貼り付け（Ctrl+V）でも読み込めます。</p>
-          <label class="inline" for="dot">ドット絵モード（拡大時に補間しない） <input type="checkbox" id="dot"></label>
-        </fieldset>
-      </details>
+      <div class="pick" id="pickRow" hidden>
+        <button type="button" class="btn ghost small" id="pickBtn">画像を変える</button>
+        <span class="name" id="fname"></span>
+      </div>
+      <input type="file" id="file" accept="image/*" hidden>
+      <div class="tabs" role="tablist" aria-label="設定の種類">
+        <button type="button" role="tab" id="tab-cam" aria-controls="panel-cam" aria-selected="true">動き</button>
+        <button type="button" role="tab" id="tab-fx" aria-controls="panel-fx" aria-selected="false" tabindex="-1">効果</button>
+        <button type="button" role="tab" id="tab-out" aria-controls="panel-out" aria-selected="false" tabindex="-1">設定</button>
+      </div>
 
-      <details class="sec" open>
-        <summary>カメラ（枠の中で動かす）</summary>
-        <fieldset aria-label="カメラ">
-          <label for="cam">動き
-            <select id="cam"></select>
-          </label>
-          <label for="zoom">拡大率 <span class="v" id="zoomVal"></span>
-            <input type="range" id="zoom" min="100" max="400" step="5">
-          </label>
-          <label for="range" id="rangeLabel">動く範囲 <span class="v" id="rangeVal"></span>
-            <input type="range" id="range" min="10" max="100" step="5">
-          </label>
-          <div id="modeBox">
-            <label style="margin-bottom:4px">進み方</label>
-            <div class="seg" role="group" aria-label="進み方" id="modeSeg">
-              <button type="button" data-v="oneway">一方向</button>
-              <button type="button" data-v="pingpong">行って戻る</button>
-            </div>
-            <p class="sub" id="modeNote"></p>
-          </div>
-          <div id="easeBox">
-            <label style="margin-bottom:4px">動き方</label>
-            <div class="seg" role="group" aria-label="動き方" id="easeSeg">
-              <button type="button" data-v="smooth">なめらか</button>
-              <button type="button" data-v="linear">一定の速さ</button>
-            </div>
-          </div>
-          <label for="aspect">枠の比率
-            <select id="aspect"></select>
-          </label>
-          <div id="customAsp" class="inline" style="display:flex;align-items:center;gap:6px;margin:-4px 0 10px" hidden>
-            <input type="number" id="aw" min="1" max="100" step="1" inputmode="numeric" aria-label="横の比率" style="width:4.5em">
-            <span>:</span>
-            <input type="number" id="ah" min="1" max="100" step="1" inputmode="numeric" aria-label="縦の比率" style="width:4.5em">
-            <span class="sub" style="margin:0">（横 : 縦）</span>
-          </div>
-          <label for="ox">切り抜きの位置（横） <span class="v" id="oxVal"></span>
-            <input type="range" id="ox" min="-100" max="100" step="1">
-          </label>
-          <label for="oy">切り抜きの位置（縦） <span class="v" id="oyVal"></span>
-            <input type="range" id="oy" min="-100" max="100" step="1">
-          </label>
-          <button type="button" class="btn ghost small" id="oReset">中央に戻す</button>
-          <p class="sub">プレビューをドラッグしても、切り抜きの位置を動かせます。</p>
-          <p class="sub">枠の形に合わせて画像を切り抜き、拡大した画像を枠の中で動かします。拡大するほど、動かせる幅が広がります。</p>
-        </fieldset>
-      </details>
+      <div role="tabpanel" id="panel-cam" aria-labelledby="tab-cam">
+        <div class="cams" id="cam" role="group" aria-label="動き"></div>
+        <div class="seg" role="group" aria-label="進み方" id="modeSeg">
+          <button type="button" data-v="oneway">一方向</button>
+          <button type="button" data-v="pingpong">行って戻る</button>
+        </div>
+        <div class="seg" role="group" aria-label="速さの変わり方" id="easeSeg">
+          <button type="button" data-v="smooth">なめらか</button>
+          <button type="button" data-v="linear">一定の速さ</button>
+        </div>
+        <label for="dur" class="mv">長さ <span class="v" id="durVal"></span>
+          <input type="range" id="dur" min="0.5" max="8" step="0.1">
+        </label>
+        <p class="cap mv">動きの回数</p>
+        <div class="seg mv" role="group" aria-label="動きの回数" id="cycSeg">
+          <button type="button" data-v="1">1回</button>
+          <button type="button" data-v="2">2回</button>
+          <button type="button" data-v="3">3回</button>
+          <button type="button" data-v="4">4回</button>
+        </div>
+      </div>
 
-      <details class="sec" open>
-        <summary>効果（重ねがけ）</summary>
-        <fieldset aria-label="効果">
-          <div class="fxtools">
-            <button type="button" class="btn ghost small" id="rand">おまかせ</button>
-            <button type="button" class="btn ghost small" id="clear">すべて解除</button>
-          </div>
-          <p class="sub" id="fxNote">選んだ効果は、カメラの動きに重ねがけされます。</p>
-        </fieldset>
-      </details>
-      <div id="fxGroups"></div>
+      <div role="tabpanel" id="panel-fx" aria-labelledby="tab-fx" hidden>
+        <div class="fxtools" id="fxTools">
+          <button type="button" class="btn ghost small" id="clear">すべて解除</button>
+        </div>
+        <p class="sub" id="fxNote" hidden>このブラウザでは「ぼかし」「セピア」「モノクロ」などは使えません。</p>
+      </div>
 
-      <details class="sec" open>
-        <summary>出力</summary>
-        <fieldset aria-label="出力">
-          <div class="seg" role="group" aria-label="形式" id="fmtSeg">
-            <button type="button" data-v="apng">APNG</button>
-            <button type="button" data-v="webp">アニメWebP</button>
-          </div>
-          <label for="wq" id="wqLabel">WebPの画質 <span class="v" id="wqVal"></span>
-            <input type="range" id="wq" min="50" max="100" step="5">
-          </label>
-          <label class="inline" for="cap" id="capLabel">5MB以下に自動で調整する（WebP） <input type="checkbox" id="cap"></label>
+      <div role="tabpanel" id="panel-out" aria-labelledby="tab-out" hidden>
+        <label for="aspect">枠の比率
+          <select id="aspect"></select>
+        </label>
+        <div id="customAsp" class="asp" hidden>
+          <input type="number" id="aw" min="1" max="100" step="1" inputmode="numeric" aria-label="横の比率">
+          <span>:</span>
+          <input type="number" id="ah" min="1" max="100" step="1" inputmode="numeric" aria-label="縦の比率">
+        </div>
+        <div class="row">
           <label for="size">大きさ（長辺）
             <select id="size"></select>
           </label>
-          <div class="row">
-            <label for="dur">長さ <span class="v" id="durVal"></span>
-              <input type="range" id="dur" min="0.5" max="8" step="0.1">
-            </label>
-            <label for="fps">コマ数
-              <select id="fps"></select>
-            </label>
-          </div>
-          <div>
-            <label style="margin-bottom:4px">1ループ中の動きの回数</label>
-            <div class="seg" role="group" aria-label="動きの回数" id="cycSeg">
-              <button type="button" data-v="1">1回</button>
-              <button type="button" data-v="2">2回</button>
-              <button type="button" data-v="3">3回</button>
-              <button type="button" data-v="4">4回</button>
-            </div>
-          </div>
-          <label class="inline" for="loop">くり返し再生する <input type="checkbox" id="loop"></label>
-          <label class="inline" for="bgOn">背景色をつける（透過画像のとき） <input type="checkbox" id="bgOn"></label>
-          <label class="inline" for="bgColor">背景の色 <input type="color" id="bgColor"></label>
-        </fieldset>
-      </details>
-
-      <details class="sec" open>
-        <summary>プレビュー表示</summary>
-        <fieldset aria-label="プレビュー表示">
-          <p class="sub">画像には影響しません。見やすい下地を選べます。</p>
-          <div class="seg" role="group" aria-label="プレビューの下地" id="stageSeg">
-            <button type="button" data-v="check">市松</button>
-            <button type="button" data-v="light">白</button>
-            <button type="button" data-v="dark">黒</button>
-          </div>
-        </fieldset>
-      </details>
+          <label for="fps" class="mv">コマ数
+            <select id="fps"></select>
+          </label>
+        </div>
+        <div>
+          <div class="opt mv"><label for="loop">ループ</label><input type="checkbox" id="loop"></div>
+          <div class="opt"><label for="dot">ドット絵をくっきり拡大する</label><input type="checkbox" id="dot"></div>
+          <div class="opt"><label for="bgOn">背景の色</label><input type="color" id="bgColor" aria-label="背景の色を選ぶ"><input type="checkbox" id="bgOn"></div>
+        </div>
+        <p class="cap">形式</p>
+        <div class="seg" role="group" aria-label="形式" id="fmtSeg">
+          <button type="button" data-v="apng">APNG</button>
+          <button type="button" data-v="webp">アニメWebP</button>
+        </div>
+        <label for="wq" id="wqLabel">画質
+          <select id="wq"></select>
+        </label>
+        <div class="opt" id="capLabel"><label for="cap">5MB以下におさめる</label><input type="checkbox" id="cap"></div>
+      </div>
     </form>
 
     <section class="preview" aria-label="プレビュー">
       <div class="stage" id="stage">
-        <canvas id="cv" width="10" height="10"></canvas>
+        <canvas id="cv" width="10" height="10" tabindex="0" aria-label="プレビュー。矢印キーで位置、＋と－で大きさを変えられます"></canvas>
+        <button type="button" class="play" id="playBtn" hidden></button>
         <div class="empty" id="empty">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>
+          <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>
           <span>ここに画像をドロップ<br>または貼り付け</span>
           <button type="button" class="btn ghost small" id="pickBtn2">画像を選ぶ</button>
         </div>
       </div>
       <div class="bar">
-        <small id="dims"></small>
-        <div class="btns">
-          <button type="button" class="btn ghost" id="playBtn" disabled>停止</button>
-          <button type="button" class="btn" id="make" disabled>動く画像を作成</button>
+        <div class="view-ctl" role="group" aria-label="プレビューの下地" id="stageSeg">
+          <button type="button" data-v="check" aria-label="下地を市松にする" title="下地：市松"><i></i></button>
+          <button type="button" data-v="light" aria-label="下地を白にする" title="下地：白"><i></i></button>
+          <button type="button" data-v="dark" aria-label="下地を黒にする" title="下地：黒"><i></i></button>
+          <small id="dims"></small>
+        </div>
+        <div class="btns acts">
+          <button type="button" class="btn ghost" id="menuBtn" aria-label="そのほかの操作" aria-expanded="false" aria-controls="menu"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg></button>
+          <div class="menu" id="menu">
+            <button type="button" class="btn ghost" id="reset">初期値に戻す</button>
+            <button type="button" class="btn" id="make" disabled>動く画像を作成</button>
+          </div>
         </div>
       </div>
       <div class="progress" id="prog" hidden><i id="progBar"></i></div>
-      <p class="status" id="status" role="status" aria-live="polite"></p>
-
-      <section class="result" id="result" hidden aria-label="作成結果">
-        <div class="meta" id="resMeta"></div>
-        <a class="btn" id="resSave" href="#" download>保存する</a>
-      </section>
+      <div class="state">
+        <p class="status" id="status" role="status" aria-live="polite"></p>
+        <button type="button" class="btn ghost small" id="cancel" hidden>中止</button>
+        <button type="button" class="btn ghost small" id="again" hidden>作成した画像を見る</button>
+      </div>
     </section>
   </div>
 </div>
 
+<dialog class="actual confirm" id="resetDlg" aria-label="初期値に戻す">
+  <form method="dialog">
+    <p>動き・効果・設定をすべて初期値に戻します。よろしいですか？</p>
+    <div class="btns">
+      <button class="btn ghost" value="cancel">キャンセル</button>
+      <button class="btn" id="resetOk" value="ok">初期値に戻す</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog class="actual" id="result" aria-label="作成した画像">
+  <form method="dialog">
+    <div class="view" id="resView"><img id="resImg" alt="作成した画像"></div>
+    <div class="foot">
+      <div class="meta" id="resMeta"></div>
+      <div class="btns">
+        <button type="button" class="btn ghost" id="replay" aria-label="もう一度再生" title="もう一度再生"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg><span>もう一度再生</span></button>
+        <button class="btn ghost">閉じる</button>
+        <a class="btn" id="resSave" href="#" download>保存する</a>
+      </div>
+    </div>
+  </form>
+</dialog>
+
 <script>
 (() => {
   const $ = id => document.getElementById(id);
+
+  // スライダーの数値欄。打ち込んでも、スライダーを動かしても同じ値になる
+  const numFields = [];
+  const numText = r => String(+(+r.value).toFixed(1));
+  function numField(range, box, unit, name){
+    const f = document.createElement("input"), u = document.createElement("i");
+    f.type = "text"; f.autocomplete = "off"; f.setAttribute("aria-label", name + "の数値");
+    f.inputMode = +range.min < 0 ? "text" : range.step === "1" || !range.step ? "numeric" : "decimal";
+    u.textContent = unit; box.classList.add("num"); box.replaceChildren(f, u);
+    const read = () => { const s = f.value.normalize("NFKC").replace(/[ー−‐]/g, "-").replace(/[^\d.-]/g, ""), v = parseFloat(s); return isNaN(v) ? null : v; };
+    const put = v => { if (+range.value === v) return; range.value = v; range.dispatchEvent(new Event("input", { bubbles:true })); };
+    const commit = () => { const v = read(); if (v !== null) put(Math.min(+range.max, Math.max(+range.min, v))); f.value = numText(range); };
+    f.addEventListener("input", e => { e.stopPropagation(); const v = read(); if (!e.isComposing && v !== null && v >= +range.min && v <= +range.max) put(v); });
+    f.addEventListener("change", e => { e.stopPropagation(); commit(); });
+    f.addEventListener("blur", commit);
+    f.addEventListener("focus", () => f.select());
+    f.addEventListener("keydown", e => {
+      if (e.isComposing) return;
+      const d = e.key === "ArrowUp" ? 1 : e.key === "ArrowDown" ? -1 : 0;
+      if (e.key === "Enter"){ e.preventDefault(); commit(); f.select(); }
+      else if (d){ e.preventDefault(); commit(); put(Math.min(+range.max, Math.max(+range.min, +(+range.value + d * (e.shiftKey ? 10 : 1) * (+range.step || 1)).toFixed(1)))); f.value = numText(range); }
+    });
+    numFields.push([range, f]);
+  }
+  const syncNums = () => numFields.forEach(([r, f]) => { if (document.activeElement !== f) f.value = numText(r); });
   const TAU = Math.PI * 2;
   const fract = x => x - Math.floor(x);
   const hash = n => fract(Math.sin(n * 127.1 + 311.7) * 43758.5453);
@@ -297,19 +378,21 @@ input[type=checkbox]{width:18px; height:18px; accent-color:var(--accent)}
   const tri = t => { t = fract(t); return t < .25 ? 4 * t : t < .75 ? 2 - 4 * t : 4 * t - 4; };   // sin-like triangle wave
   // k.q runs -1 -> 1 along the path (one-way) or -1 -> 1 -> -1 (round trip). Image moving "right to left" = view moving right.
   const CAMS = [
-    {id:"toL", n:"右から左へ", f:(k, Z) => ({px:k.q, py:0, z:Z})},
-    {id:"toR", n:"左から右へ", f:(k, Z) => ({px:-k.q, py:0, z:Z})},
-    {id:"toU", n:"下から上へ", f:(k, Z) => ({px:0, py:k.q, z:Z})},
-    {id:"toD", n:"上から下へ", f:(k, Z) => ({px:0, py:-k.q, z:Z})},
+    {id:"toL", n:"右から左へ", f:(k, Z) => ({px:k.q, z:Z})},
+    {id:"toR", n:"左から右へ", f:(k, Z) => ({px:-k.q, z:Z})},
+    {id:"toU", n:"下から上へ", f:(k, Z) => ({py:k.q, z:Z})},
+    {id:"toD", n:"上から下へ", f:(k, Z) => ({py:-k.q, z:Z})},
     {id:"toUL", n:"右下から左上へ", f:(k, Z) => ({px:k.q, py:k.q, z:Z})},
     {id:"toUR", n:"左下から右上へ", f:(k, Z) => ({px:-k.q, py:k.q, z:Z})},
     {id:"toDL", n:"右上から左下へ", f:(k, Z) => ({px:k.q, py:-k.q, z:Z})},
     {id:"toDR", n:"左上から右下へ", f:(k, Z) => ({px:-k.q, py:-k.q, z:Z})},
-    {id:"zin", n:"ズームイン", f:(k, Z) => ({px:0, py:0, z:1 + (Z - 1) * (k.q + 1) / 2}), noRange:true},
-    {id:"zout", n:"ズームアウト", f:(k, Z) => ({px:0, py:0, z:1 + (Z - 1) * (1 - k.q) / 2}), noRange:true},
-    {id:"circle", n:"円を描く", f:(k, Z) => ({px:Math.cos(k.w), py:Math.sin(k.w), z:Z}), loopOnly:true},
-    {id:"drift", n:"ゆらゆら漂う", f:(k, Z) => ({px:Math.sin(k.w + 1) * .5 + Math.sin(3 * k.w + 2) * .3 + Math.sin(5 * k.w) * .2, py:Math.cos(2 * k.w + .5) * .5 + Math.sin(4 * k.w + 1) * .3, z:Z}), loopOnly:true},
-    {id:"still", n:"動かさない（拡大して切り抜くだけ）", f:(k, Z) => ({px:0, py:0, z:Z}), noRange:true, loopOnly:true, noEase:true},
+    {id:"zin", n:"ズームイン", f:(k, Z) => ({z:1 + (Z - 1) * (k.q + 1) / 2})},
+    {id:"zout", n:"ズームアウト", f:(k, Z) => ({z:1 + (Z - 1) * (1 - k.q) / 2})},
+    // rot: tilt in radians, ghost: distance of the doubled image (share of the frame width)
+    {id:"dizzy", n:"眩暈", f:(k, Z) => ({amp:Math.min(1, .08 / (Z - 1)), px:Math.sin(k.w) * Math.min(1, .08 / (Z - 1)), py:Math.sin(2 * k.w + .8) * Math.min(1, .05 / (Z - 1)), z:Z * (1 + .05 * Math.sin(k.w + 2)),
+      rot:.075 * Math.sin(k.w + .6), ghost:.03 * Math.sin(k.w - .5)}), loopOnly:true},
+    {id:"shake", n:"振動", f:(k, Z) => { const i = Math.floor(k.tt * Math.max(6, Math.round(k.len * 18))), z = Math.max(Z, 1.08), a = Math.min(1, .08 / (z - 1)); return {amp:a, px:(hash(i * 3 + 11) * 2 - 1) * a, py:(hash(i * 5 + 29) * 2 - 1) * a, z}; }, loopOnly:true},
+    {id:"still", n:"動かさない", f:(k, Z) => ({z:Z}), loopOnly:true, noEase:true},
   ];
   const OLD_CAM = {panH:"toL", panV:"toU", panD:"toUL", panD2:"toUR", zoom:"zin", zoomPan:"toL"};
   const BYCAM = Object.fromEntries(CAMS.map(c => [c.id, c]));
@@ -321,32 +404,35 @@ input[type=checkbox]{width:18px; height:18px; accent-color:var(--accent)}
   const EFFECTS = [
     {id:"blur", g:"look", n:"ぼかして戻す", needFilter:true, fn:(st, e) => { st.blur = Math.max(st.blur, e.u * .03 * e.s * (.5 - .5 * Math.cos(e.w))); }},
     {id:"focusin", g:"look", n:"ぼけた状態から戻る", needFilter:true, fn:(st, e) => { const rec = Math.min(.8, e.len * .5) / e.len, p = Math.max(0, Math.min(1, (e.tt - (1 - rec)) / rec)); st.blur = Math.max(st.blur, e.u * .04 * e.s * (1 - p * p * (3 - 2 * p))); }},
-    {id:"sepia", g:"look", n:"セピア", noS:true, needFilter:true, fn:(st, e) => { st.sepia = 1; }},
-    {id:"mono", g:"look", n:"モノクロ", noS:true, needFilter:true, fn:(st, e) => { st.gray = 1; }},
+    {id:"sepia", g:"look", n:"セピア", noS:true, flat:true, needFilter:true, fn:(st, e) => { st.sepia = 1; }},
+    {id:"mono", g:"look", n:"モノクロ", noS:true, flat:true, needFilter:true, fn:(st, e) => { st.gray = 1; }},
     {id:"oldfilm", g:"film", n:"古い映画（まとめて）", fn:(st, e) => {
       if (CAN_FILTER) st.sepia = Math.max(st.sepia, .7); st.scratch = Math.max(st.scratch, e.s);
       st.flicker = Math.max(st.flicker, e.s); st.vig = Math.max(st.vig, Math.min(1, .5 * e.s)); }},
     {id:"scratch", g:"film", n:"傷とほこり", fn:(st, e) => { st.scratch = Math.max(st.scratch, e.s); }},
     {id:"flicker", g:"film", n:"明るさのちらつき", fn:(st, e) => { st.flicker = Math.max(st.flicker, e.s); }},
     {id:"vhs", g:"film", n:"ビデオテープ風", fn:(st, e) => { st.vhs = Math.max(st.vhs, e.s); }},
-    {id:"wave", g:"look", n:"波うつ", fn:(st, e) => { st.wave = Math.max(st.wave, e.s); }},
     {id:"glitch", g:"look", n:"グリッチ", fn:(st, e) => { st.glitch = Math.max(st.glitch, e.s); }},
-    {id:"pixel", g:"look", n:"ドット化", fn:(st, e) => { st.pixel = Math.max(st.pixel, 1 + 14 * e.s * (.5 - .5 * Math.cos(e.w))); }},
     {id:"bright", g:"look", n:"明るさが脈打つ", needFilter:true, fn:(st, e) => { st.bright *= 1 + 1.2 * Math.min(1.6, e.s) * (.5 - .5 * Math.cos(e.w)); }},
-    {id:"vignette", g:"look", n:"ふちが暗くなる", fn:(st, e) => { st.vig = Math.max(st.vig, Math.min(1, .6 * e.s)); }},
+    {id:"vignette", g:"look", n:"ふちが暗くなる", flat:true, fn:(st, e) => { st.vig = Math.max(st.vig, Math.min(1, .6 * e.s)); }},
   ];
   const BYID = Object.fromEntries(EFFECTS.map(f => [f.id, f]));
 
   // ---- settings ----
   const SIZES = [128, 192, 256, 320, 384, 512, 640, 768, 1024, 1280];
+  const QUALITIES = [[100, "劣化なし"], [90, "高画質"], [75, "標準"], [50, "軽さ優先"]];
   const FPSES = [10, 12, 15, 20, 24, 30];
-  const DEFAULTS = {fmt:"apng", wq:90, size:768, dur:3, fps:20, cyc:1, loop:false, bgOn:false, bgColor:"#ffffff", dot:false, stage:"check",
-    ox:0, oy:0, aw:16, ah:9, cap:true, cam:"toL", mode:"oneway", zoom:140, range:100, ease:"smooth", aspect:"orig", fx:{}};
+  const DEFAULTS = {ver:3, fmt:"apng", wq:90, size:768, dur:3, fps:20, cyc:1, loop:false, bgOn:false, bgColor:"#ffffff", dot:false, stage:"check",
+    ox:0, oy:0, aw:16, ah:9, cap:true, cam:"toL", mode:"oneway", zoom:140, ease:"smooth", aspect:"orig", fx:{}};
   const KEY = "eno-effect-maker-2";
   let S = JSON.parse(JSON.stringify(DEFAULTS));
-  try { const o = JSON.parse(localStorage.getItem(KEY) || "{}"); Object.assign(S, o); if (!S.fx || typeof S.fx !== "object") S.fx = {}; } catch (e) {}
-  if (!SIZES.includes(S.size) || S.size === 320) S.size = 768;   // 320 was the old (too small) default
+  try { const o = JSON.parse(localStorage.getItem(KEY) || "{}"); if (!o.ver && o.size === 320) delete o.size;   // 320 was the old (too small) default
+    Object.assign(S, o, {ver:DEFAULTS.ver}); if (!S.fx || typeof S.fx !== "object") S.fx = {}; } catch (e) {}
+  if (!SIZES.includes(S.size)) S.size = 768;
+  const CAN_WEBP = document.createElement("canvas").toDataURL("image/webp").startsWith("data:image/webp");
+  if (!CAN_WEBP) S.fmt = "apng";
   if (!FPSES.includes(S.fps)) S.fps = 20;
+  S.wq = QUALITIES.map(q => q[0]).reduce((a, b) => Math.abs(b - S.wq) < Math.abs(a - S.wq) ? b : a);   // was a slider before
   if (OLD_CAM[S.cam]) S.cam = OLD_CAM[S.cam];
   if (!BYCAM[S.cam]) S.cam = "toL";
   if (S.mode !== "oneway" && S.mode !== "pingpong") S.mode = "oneway";
@@ -356,8 +442,14 @@ input[type=checkbox]{width:18px; height:18px; accent-color:var(--accent)}
 
   // ---- canvases ----
   const cv = $("cv"), pctx = cv.getContext("2d");
-  const mk = () => { const c = document.createElement("canvas"); return [c, c.getContext("2d")]; };
-  const [L1, l1] = mk(), [L2, l2] = mk(), [PX, pxc] = mk(), [TN, tnc] = mk(), [EX, exc] = mk(), [WP, wctx] = mk();
+  const mk = o => { const c = document.createElement("canvas"); return [c, c.getContext("2d", o)]; };
+  // Work layers. The preview's are GPU-drawn; the output has its own set kept in memory, which reads back
+  // exactly and without the faint GPU noise that doubles the APNG size.
+  const layers = o => Array.from({length:5}, () => mk(o)).flat();
+  const viewSet = layers(), outSet = layers({willReadFrequently:true}), [EX, exc] = mk({willReadFrequently:true});
+  let L1, l1, L2, l2, TN, tnc, WP, wctx, PB, pbc;
+  const useLayers = a => { [L1, l1, L2, l2, TN, tnc, WP, wctx, PB, pbc] = a; };
+  useLayers(viewSet);
   let img = null, fileBase = "image", W = 0, H = 0, iw = 0, ih = 0;
 
   function frameSize() {
@@ -367,31 +459,39 @@ input[type=checkbox]{width:18px; height:18px; accent-color:var(--accent)}
     r = Math.min(10, Math.max(.1, r));
     return r >= 1 ? [S.size, Math.max(1, Math.round(S.size / r))] : [Math.max(1, Math.round(S.size * r)), S.size];
   }
-  const PB = document.createElement("canvas"), pbc = PB.getContext("2d");
-  let camSlack = {x:0, y:0, vw:1, vh:1};
+  // the part of the image seen at zoom z, and how far it can move from the centre
+  const view = z => { const sc = Math.max(W / iw, H / ih), vw = W / (sc * z), vh = H / (sc * z); return {vw, vh, x:(iw - vw) / 2, y:(ih - vh) / 2}; };
   function buildBase() {
     if (!img) return;
     iw = img.naturalWidth || img.width; ih = img.naturalHeight || img.height;
     [W, H] = frameSize();
-    for (const c of [L1, L2, PX, TN, EX, cv, WP]) { c.width = W; c.height = H; }
-    $("dims").textContent = `${W} × ${H} px`;
   }
+
+  const fit = c => { if (c.width !== W || c.height !== H) { c.width = W; c.height = H; } };
 
   // Draw the camera view of the source image into WP.
   function camera(tt) {
-    const cam = BYCAM[S.cam], Z = S.zoom / 100, R = cam.noRange ? 1 : S.range / 100, w = TAU * tt;
+    const cam = BYCAM[S.cam], Z = S.zoom / 100, w = TAU * tt;
     const sm = S.ease === "smooth";
     const q = S.mode === "oneway" ? -1 + 2 * (sm ? tt * tt * (3 - 2 * tt) : tt)
       : sm ? -Math.cos(w) : -1 + 4 * (tt < .5 ? tt : 1 - tt);
-    const k = cam.f({q, w, tt}, Z), z = Math.max(1, k.z);
-    const sc = Math.max(W / iw, H / ih), vw = W / (sc * z), vh = H / (sc * z);
-    const cl = v => Math.max(-1, Math.min(1, v));
-    const sx = (iw - vw) / 2 * (1 + cl(k.px * R + S.ox / 100)), sy = (ih - vh) / 2 * (1 + cl(k.py * R + S.oy / 100));
-    camSlack = {x:(iw - vw) / 2, y:(ih - vh) / 2, vw, vh};
+    const k = cam.f({q, w, tt, len:S.dur / S.cyc}, Z), z = Math.max(1, k.z);
+    // move around the chosen position; near an edge the motion gets shorter (half at most) instead of stopping there
+    const {vw, vh, x, y} = view(z), at = (o, p) => {
+      const c = o / 100; if (p == null) return 1 + c;   // no motion along this axis
+      if (k.amp) { const room = 1 - k.amp; return 1 + Math.max(-room, Math.min(room, c)) + p; }
+      const lo = Math.max(-1, c - 1), hi = Math.min(1, c + 1); return 1 + lo + (p + 1) / 2 * (hi - lo);
+    };
+    const sx = x * at(S.ox, k.px), sy = y * at(S.oy, k.py);
     wctx.globalAlpha = 1; wctx.globalCompositeOperation = "source-over"; wctx.filter = "none";
     wctx.clearRect(0, 0, W, H);
     wctx.imageSmoothingEnabled = !S.dot; wctx.imageSmoothingQuality = "high";
-    wctx.drawImage(img, Math.max(0, sx), Math.max(0, sy), Math.min(iw, vw), Math.min(ih, vh), 0, 0, W, H);
+    const put = (dx, e = 0) => wctx.drawImage(img, Math.max(0, sx), Math.max(0, sy), Math.min(iw, vw), Math.min(ih, vh), dx - e, -e * H / W, W + 2 * e, H + 2 * e * H / W);
+    if (k.rot == null) { put(0); return WP; }
+    // tilted view: enlarged just enough that the corners stay covered at the largest tilt
+    const m = .075, c = Math.cos(m) + Math.max(W / H, H / W) * Math.sin(m), g = k.ghost * W;
+    wctx.save(); wctx.translate(W / 2, H / 2); wctx.rotate(k.rot); wctx.scale(c, c); wctx.translate(-W / 2, -H / 2);
+    put(0); wctx.globalAlpha = .4; put(g, Math.abs(g)); wctx.restore();   // the ghost is a little larger, so its own edge never shows
     return WP;
   }
 
@@ -399,8 +499,9 @@ input[type=checkbox]{width:18px; height:18px; accent-color:var(--accent)}
   // ---- frame renderer ----
   const reset = c => { c.globalAlpha = 1; c.globalCompositeOperation = "source-over"; c.filter = "none"; c.shadowColor = "transparent"; c.shadowBlur = 0; };
   function frame(c, t) {
+    [L1, L2, TN, WP, c.canvas].forEach(fit);
     const tt = fract(t * S.cyc), w = TAU * tt, u = Math.min(W, H);
-    const st = {bright:1, pixel:1, wave:0, glitch:0, vig:0, blur:0, sepia:0, gray:0, scratch:0, flicker:0, vhs:0};
+    const st = {bright:1, glitch:0, vig:0, blur:0, sepia:0, gray:0, scratch:0, flicker:0, vhs:0};
     for (const f of EFFECTS) {
       const o = S.fx[f.id]; if (!o || !o.on || (f.needFilter && !CAN_FILTER)) continue;
       let etT = tt, etW = w, etL = S.dur / S.cyc;
@@ -415,7 +516,7 @@ input[type=checkbox]{width:18px; height:18px; accent-color:var(--accent)}
     // 0. camera: zoomed / panned view of the image
     const src = camera(tt);
 
-    // 1. colour filters / pixelate -> L1
+    // 1. colour filters / blur -> L1
     reset(l1); l1.clearRect(0, 0, W, H);
     const fl = [];
     if (st.bright !== 1) fl.push(`brightness(${st.bright.toFixed(3)})`);
@@ -432,11 +533,7 @@ input[type=checkbox]{width:18px; height:18px; accent-color:var(--accent)}
       pbc.filter = "none";
       l1.drawImage(PB, m, m, W, H, 0, 0, W, H);
     }
-    else if (st.pixel > 1.05) {
-      const pw = Math.max(1, Math.round(W / st.pixel)), ph = Math.max(1, Math.round(H / st.pixel));
-      reset(pxc); pxc.clearRect(0, 0, W, H); pxc.imageSmoothingEnabled = true; pxc.drawImage(src, 0, 0, pw, ph);
-      l1.imageSmoothingEnabled = false; l1.drawImage(PX, 0, 0, pw, ph, 0, 0, W, H);
-    } else l1.drawImage(src, 0, 0);
+    else l1.drawImage(src, 0, 0);
     l1.filter = "none";
 
     // 2. flash / shine / vignette only where the image is opaque
@@ -479,16 +576,10 @@ input[type=checkbox]{width:18px; height:18px; accent-color:var(--accent)}
 
     // 3. slice distortions
     let cur = L1;
-    if (st.wave > 0) {
-      reset(l2); l2.clearRect(0, 0, W, H);
-      const step = Math.max(1, Math.round(H / 160));
-      for (let y = 0; y < H; y += step) l2.drawImage(cur, 0, y, W, step, Math.sin(TAU * (y / H * 2.5) - w) * W * .025 * st.wave, y, W, step);
-      cur = L2;
-    }
     if (st.glitch > 0) {
       // cyber glitch: always a little RGB split + scanlines; on burst frames big channel split, shifted bands and neon blocks
       const i = Math.floor(tt * 24), burst = hash(i + 7) > .5, gs = Math.min(2, st.glitch);
-      const dst = cur === L1 ? l2 : l1, dstC = cur === L1 ? L2 : L1;
+      const dst = l2;
       reset(dst); dst.clearRect(0, 0, W, H);
       const d = W * (burst ? .025 + .012 * hash(i + 2) : .006) * gs;
       dst.globalCompositeOperation = "lighter";
@@ -523,7 +614,7 @@ input[type=checkbox]{width:18px; height:18px; accent-color:var(--accent)}
       dst.globalAlpha = .22 * Math.min(1.5, gs); dst.fillStyle = "#000";
       const lh = Math.max(1, Math.round(u / 220)); for (let y = 0; y < H; y += lh * 3) dst.fillRect(0, y, W, lh);
       dst.globalAlpha = 1; dst.globalCompositeOperation = "source-over";
-      cur = dstC;
+      cur = L2;
     }
 
     // 4. compose
@@ -533,143 +624,261 @@ input[type=checkbox]{width:18px; height:18px; accent-color:var(--accent)}
     reset(c);
   }
 
+  // Draw one frame with other settings, image and layers than the preview's.
+  function drawWith(env, layerSet, c, t) {
+    const keep = [S, img, W, H, iw, ih];
+    [S, img, W, H, iw, ih] = env; useLayers(layerSet);
+    try { frame(c, t); } finally { [S, img, W, H, iw, ih] = keep; useLayers(viewSet); }
+  }
+
+  // ---- samples: each motion / effect button shows what it does on the chosen image (or a small drawing) ----
+  const TW = 280, TH = 140, SW = TW * 2, SH = TH * 2, thumbSet = layers({willReadFrequently:true}), [TS, tsc] = mk({willReadFrequently:true});
+  const thumbs = []; let thumbAt = 0, thumbDirty = true;
+  function thumbSource() {
+    TS.width = SW; TS.height = SH; thumbDirty = true;
+    if (img) {
+      const w = img.naturalWidth, h = img.naturalHeight, k = Math.max(SW / w, SH / h);
+      tsc.imageSmoothingQuality = "high"; tsc.drawImage(img, (SW - w * k) / 2, (SH - h * k) / 2, w * k, h * k); return;
+    }
+    // no image yet: a small drawing of a house and mountains
+    tsc.scale(SW / TW, SH / TH);
+    const hill = (c, pts) => { tsc.fillStyle = c; tsc.beginPath(); tsc.moveTo(0, TH); pts.forEach(([x, y]) => tsc.lineTo(x, y)); tsc.lineTo(TW, TH); tsc.fill(); };
+    tsc.fillStyle = "#a9c9dc"; tsc.fillRect(0, 0, TW, TH);
+    tsc.fillStyle = "#f3d9a0"; tsc.beginPath(); tsc.arc(200, 42, 20, 0, TAU); tsc.fill();
+    hill("#7d9bb0", [[0, 88], [58, 34], [112, 92], [160, 58], [226, 104], [TW, 74]]);
+    hill("#5f8a6b", [[0, 106], [70, 94], [150, 112], [220, 98], [TW, 110]]);
+    tsc.fillStyle = "#b5594c"; tsc.fillRect(92, 86, 34, 28);
+    tsc.fillStyle = "#6d3a35"; tsc.beginPath(); tsc.moveTo(84, 88); tsc.lineTo(109, 66); tsc.lineTo(134, 88); tsc.fill();
+  }
+  function drawThumbs(now) {
+    if (job || now - thumbAt < 80 || !playing && !thumbDirty) return;
+    thumbAt = now; thumbDirty = false;
+    const t = playing ? now / 3000 % 1 : .35;
+    for (const m of thumbs)
+      if (!$(m.panel).hidden) drawWith([{...DEFAULTS, ...m.set()}, TS, TW, TH, SW, SH], thumbSet, m.c, t);
+  }
+
   // ---- preview loop ----
   let phase = 0, last = 0, playing = !matchMedia("(prefers-reduced-motion: reduce)").matches;
   function tick(now) {
     requestAnimationFrame(tick);
+    drawThumbs(now);
     if (!img || !W) return;
     const dt = last ? Math.min(100, now - last) : 0; last = now;
+    if (hold) { frameHeld(); return; }   // being arranged: show the plain picture, without motion or effects
     if (playing) phase = (phase + dt / (S.dur * 1000)) % 1;
-    frame(pctx, phase);
+    frame(pctx, phase); drawHandles();
+  }
+
+  // ---- arranging the picture on the preview: drag, wheel, pinch, corner handles ----
+  let hold = false, hover = false, guides = [];
+  const cssPx = () => W / (cv.getBoundingClientRect().width || W);   // canvas px per displayed px
+  function frameHeld() { const keep = S; S = {...S, cam:"still", fx:{}}; try { frame(pctx, 0); } finally { S = keep; } drawHandles(); }
+  function drawHandles() {
+    const k = cssPx(), q = 9 * k, c = pctx;
+    if (guides.length) { c.strokeStyle = "#e5487d"; c.lineWidth = 1.2 * k; c.beginPath(); guides.forEach(a => { c.moveTo(a[0], a[1]); c.lineTo(a[2], a[3]); }); c.stroke(); }
+    if (!hover) return;
+    c.strokeStyle = "#2f7cf6"; c.fillStyle = "#fff"; c.lineWidth = 1.5 * k; const h = c.lineWidth / 2;
+    c.strokeRect(h, h, W - 2 * h, H - 2 * h);
+    for (const x of [h, W - q - h]) for (const y of [h, H - q - h]) { c.fillRect(x, y, q, q); c.strokeRect(x, y, q, q); }
   }
 
   // ---- UI ----
   const buildUi = () => {
     SIZES.forEach(v => { const o = document.createElement("option"); o.value = v; o.textContent = v + " px"; $("size").append(o); });
+    QUALITIES.forEach(([v, n]) => { const o = document.createElement("option"); o.value = v; o.textContent = n; $("wq").append(o); });
     FPSES.forEach(v => { const o = document.createElement("option"); o.value = v; o.textContent = v + " fps"; $("fps").append(o); });
-    CAMS.forEach(c => { const o = document.createElement("option"); o.value = c.id; o.textContent = c.n; $("cam").append(o); });
+    CAMS.forEach(c => {
+      const b = document.createElement("button"); b.type = "button"; b.dataset.v = c.id;
+      b.innerHTML = `<canvas width="${TW}" height="${TH}" aria-hidden="true"></canvas><span>${c.n}</span>`;
+      thumbs.push({panel:"panel-cam", c:b.firstChild.getContext("2d"), set:() => ({cam:c.id, zoom:170, mode:S.mode, ease:S.ease})}); $("cam").append(b);
+    });
     ASPECTS.forEach(([v, n]) => { const o = document.createElement("option"); o.value = v; o.textContent = n; $("aspect").append(o); });
     for (const [gid, gname] of GROUPS) {
-      const d = document.createElement("details"); d.className = "sec"; d.open = true;
-      d.innerHTML = `<summary>${gname}</summary><fieldset aria-label="${gname}"><div class="fxgrid"></div></fieldset>`;
-      const grid = d.querySelector(".fxgrid");
+      const grid = document.createElement("div"); grid.className = "fxgrid"; grid.setAttribute("role", "group"); grid.setAttribute("aria-label", gname);
       for (const f of EFFECTS.filter(f => f.g === gid)) {
         const card = document.createElement("div"); card.className = "fx"; card.dataset.id = f.id;
-        card.innerHTML = `<button type="button" class="fxbtn" aria-pressed="false">${f.n}</button><div class="fxopt" hidden></div>
-          <div class="fxopt fxt" hidden><span>開始</span><input type="range" class="ft" data-k="st" min="0" step="0.1" aria-label="${f.n}の開始"><small></small></div>
-          <div class="fxopt fxt" hidden><span>長さ</span><input type="range" class="ft" data-k="len" min="0.2" step="0.1" aria-label="${f.n}の長さ"><small></small></div>`;
-        const opt = card.querySelector(".fxopt");
-        if (!f.noS) opt.insertAdjacentHTML("beforeend", `<input type="range" min="10" max="100" step="5" aria-label="${f.n}の強さ"><small></small>`);
-        if (f.color) opt.insertAdjacentHTML("beforeend", `<input type="color" class="fc" aria-label="${f.n}の色">`);
-        if (f.noS && !f.color) opt.remove();
+        card.innerHTML = `<button type="button" class="fxbtn" aria-pressed="false"><canvas width="${TW}" height="${TH}" aria-hidden="true"></canvas><span>${f.n}</span></button>
+          ${f.noS ? "" : `<div class="fxopt fxs" hidden><span>強さ</span><input type="range" min="10" max="100" step="1" aria-label="${f.n}の強さ"><small data-n="の強さ"></small></div>`}
+          <div class="fxopt fxt" hidden><span>開始</span><input type="range" class="ft" data-k="st" min="0" step="0.1" aria-label="${f.n}の開始"><small data-n="の開始" data-u="秒"></small></div>
+          <div class="fxopt fxt" hidden><span>長さ</span><input type="range" class="ft" data-k="len" min="0.2" step="0.1" aria-label="${f.n}の長さ"><small data-n="の長さ" data-u="秒"></small></div>`;
+        card.querySelectorAll("small").forEach(b => numField(b.previousElementSibling, b, b.dataset.u || "", f.n + b.dataset.n));
+        thumbs.push({panel:"panel-fx", c:card.querySelector("canvas").getContext("2d"), set:() => ({cam:"still", zoom:100, fx:{[f.id]:{on:true, v:60}}})});
         grid.append(card);
       }
-      $("fxGroups").append(d);
+      const cap = document.createElement("p"); cap.className = "cap"; cap.textContent = gname;
+      $("panel-fx").append(cap, grid);
     }
+    $("fxNote").hidden = CAN_FILTER;
+    $("fmtSeg").querySelector("[data-v=webp]").disabled = !CAN_WEBP;
   };
-  buildUi();
+  buildUi(); thumbSource();
+  for (const [id, unit] of [["dur", "秒"]])
+    numField($(id), $(id + "Val"), unit, $(id).closest("label").firstChild.textContent.trim());
 
   const applyUi = () => {
     $("cap").checked = S.cap; $("dot").checked = S.dot; $("loop").checked = S.loop; $("bgOn").checked = S.bgOn; $("bgColor").value = S.bgColor;
-    $("aw").value = S.aw; $("ah").value = S.ah; $("ox").value = S.ox; $("oy").value = S.oy;
-    $("cam").value = S.cam; $("zoom").value = S.zoom; $("range").value = S.range; $("aspect").value = S.aspect;
+    $("aw").value = S.aw; $("ah").value = S.ah;
+    $("aspect").value = S.aspect;
     $("size").value = S.size; $("fps").value = S.fps; $("dur").value = S.dur; $("wq").value = S.wq;
     document.querySelectorAll(".fx").forEach(card => {
       const f = BYID[card.dataset.id], o = fxs(f.id);
-      const r = card.querySelector(".fxopt:not(.fxt) input[type=range]"), cc = card.querySelector(".fc");
-      if (r) r.value = o.v ?? 50; if (cc) cc.value = o.c || f.color;
+      const r = card.querySelector(".fxs input"); if (r) r.value = o.v ?? 50;
     });
   };
   const SEC = o => { const st = Math.min(Math.max(0, o.st ?? 0), Math.max(0, S.dur - .2)); return {st, len:Math.min(o.len ?? S.dur, S.dur - st)}; };
+  const PLAY = {on:`<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="14" y="4" width="4" height="16" rx="1"/><rect x="6" y="4" width="4" height="16" rx="1"/></svg>`, off:`<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="6 3 20 12 6 21 6 3"/></svg>`};
+  // Nothing changes over time: no motion, and only effects that look the same in every frame. Saved as an ordinary picture.
+  const isStill = s => s.cam === "still" && EFFECTS.every(f => {
+    const o = s.fx[f.id]; if (!o?.on || f.needFilter && !CAN_FILTER) return true;
+    return !!f.flat && !(o.st > 0) && (o.len == null || o.len >= s.dur);
+  });
   function syncUi() {
+    const still = isStill(S);
+    $("dims").textContent = img ? `${W} × ${H} px　${Math.round(S.zoom)}%` : "";
+    document.querySelectorAll(".mv").forEach(e => e.hidden = still);
+    $("fmtSeg").children[0].textContent = still ? "PNG" : "APNG"; $("fmtSeg").children[1].textContent = still ? "WebP" : "アニメWebP";
+    $("make").textContent = still ? "画像を作成" : "動く画像を作成";
     const cam = BYCAM[S.cam];
-    $("zoomVal").textContent = S.zoom + "%"; $("rangeVal").textContent = S.range + "%"; $("durVal").textContent = S.dur.toFixed(1) + "秒";
-    $("rangeLabel").hidden = !!cam.noRange; $("easeBox").hidden = !!cam.loopOnly; $("modeBox").hidden = !!cam.loopOnly;
-    $("modeNote").textContent = S.mode === "oneway" ? "終わりから始めに戻るとき、画像が一瞬でもとの位置に戻ります。" : "終わりまで動いたあと、同じ道すじを戻ります。つなぎ目はなめらかです。";
-    $("wqVal").textContent = S.wq >= 100 ? "ロスレス" : S.wq;
+    $("easeSeg").hidden = $("modeSeg").hidden = !!cam.loopOnly;
     $("customAsp").hidden = S.aspect !== "custom";
-    $("oxVal").textContent = S.ox; $("oyVal").textContent = S.oy;
-    $("ox").value = S.ox; $("oy").value = S.oy;
     $("wqLabel").hidden = S.fmt !== "webp"; $("capLabel").hidden = S.fmt !== "webp";
-    $("bgColor").disabled = !S.bgOn;
-    for (const [id, key] of [["fmtSeg", "fmt"], ["cycSeg", "cyc"], ["stageSeg", "stage"], ["easeSeg", "ease"], ["modeSeg", "mode"]])
+    $("bgColor").hidden = !S.bgOn;
+    for (const [id, key] of [["fmtSeg", "fmt"], ["cycSeg", "cyc"], ["stageSeg", "stage"], ["easeSeg", "ease"], ["modeSeg", "mode"], ["cam", "cam"]])
       $(id).querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.v) === String(S[key])));
-    $("stage").className = "stage" + (S.stage === "check" ? "" : " " + S.stage) + ($("stage").classList.contains("drag") ? " drag" : "");
+    $("stage").style.touchAction = img ? "none" : ""; $("stage").className = "stage" + (S.stage === "check" ? "" : " " + S.stage) + ($("stage").classList.contains("drag") ? " drag" : "");
     document.querySelectorAll(".fx").forEach(card => {
       const f = BYID[card.dataset.id], o = fxs(f.id), on = !!o.on && !(f.needFilter && !CAN_FILTER);
       card.classList.toggle("on", on);
       card.querySelector(".fxbtn").setAttribute("aria-pressed", on);
       card.querySelector(".fxbtn").disabled = !!(f.needFilter && !CAN_FILTER);
-      const opt = card.querySelector(".fxopt:not(.fxt)"); if (opt) opt.hidden = !on;
-      const sm = card.querySelector(".fxopt:not(.fxt) small"); if (sm) sm.textContent = o.v ?? 50;
-      const tm = SEC(o), full = o.len == null || (tm.st === 0 && tm.len >= S.dur - .001);
+      const opt = card.querySelector(".fxs"); if (opt) opt.hidden = !on;
+      const tm = SEC(o);
       card.querySelectorAll(".fxt").forEach(row => {
         row.hidden = !on; const r = row.querySelector("input"), k = r.dataset.k;
         r.max = k === "st" ? Math.max(0, S.dur - .2).toFixed(1) : S.dur; r.value = k === "st" ? tm.st : tm.len;
-        row.querySelector("small").textContent = k === "len" && full ? "全体" : (k === "st" ? tm.st : tm.len).toFixed(1) + "秒";
       });
     });
-    const n = EFFECTS.filter(f => S.fx[f.id]?.on).length;
-    $("fxNote").textContent = CAN_FILTER ? `選んだ効果は、カメラの動きに重ねがけされます（現在 ${n} 個）。`
-      : "このブラウザでは「ぼかし」「セピア」「モノクロ」は使えません。";
-    $("playBtn").textContent = playing ? "停止" : "再生";
-    $("playBtn").disabled = $("make").disabled = !img;
-    $("empty").hidden = !!img;
+    syncNums();
+    $("fxTools").hidden = !EFFECTS.some(f => S.fx[f.id]?.on);
+    const pb = $("playBtn"), pl = playing ? "on" : "off";
+    if (pb.dataset.s !== pl) { pb.dataset.s = pl; pb.innerHTML = PLAY[pl]; pb.title = playing ? "停止" : "再生"; pb.setAttribute("aria-label", pb.title); }
+    pb.hidden = !img || still; $("make").disabled = !img || !!job;
+    $("again").hidden = !!job || !result || result.key !== outKey() || result.img !== img;
+    $("empty").hidden = !!img; $("pickRow").hidden = !img;
   }
-  const change = (rebuild) => { if (rebuild) buildBase(); syncUi(); store(); };
+  const outKey = () => JSON.stringify({...S, stage:0, fx:Object.fromEntries(Object.entries(S.fx).filter(([, o]) => o.on))});   // what the finished image depends on
+  let job = null, result = null;
+  const change = (rebuild) => { thumbDirty = true; if (rebuild) buildBase(); if (!job) $("status").textContent = ""; syncUi(); store(); };
 
-  $("fxGroups").addEventListener("click", e => {
+  $("panel-fx").addEventListener("click", e => {
     const b = e.target.closest(".fxbtn"); if (!b) return;
     const o = fxs(b.closest(".fx").dataset.id); o.on = !o.on; change();
   });
-  $("fxGroups").addEventListener("input", e => {
+  $("panel-fx").addEventListener("input", e => {
     const card = e.target.closest(".fx"); if (!card) return; const o = fxs(card.dataset.id);
     if (e.target.classList.contains("ft")) { const v = +e.target.value; if (e.target.dataset.k === "st") o.st = v; else o.len = v >= S.dur - .001 ? null : v; }
-    else if (e.target.type === "range") o.v = +e.target.value; else if (e.target.type === "color") o.c = e.target.value;
+    else o.v = +e.target.value;
     change();
-  });
-  $("rand").addEventListener("click", () => {
-    const pick = (g, n) => { const a = EFFECTS.filter(f => f.g === g && !(f.needFilter && !CAN_FILTER)); const r = []; while (r.length < n && a.length) r.push(a.splice(Math.floor(Math.random() * a.length), 1)[0]); return r; };
-    S.fx = {};
-    [...pick("look", 1 + (Math.random() < .5 ? 1 : 0)), ...pick("film", Math.random() < .6 ? 1 : 0)]
-      .forEach(f => S.fx[f.id] = {on:true, v:40 + Math.floor(Math.random() * 5) * 10});
-    applyUi(); change();
   });
   $("clear").addEventListener("click", () => { S.fx = {}; applyUi(); change(); });
   $("dot").addEventListener("change", e => { S.dot = e.target.checked; change(); });
   $("loop").addEventListener("change", e => { S.loop = e.target.checked; change(); });
   $("bgOn").addEventListener("change", e => { S.bgOn = e.target.checked; change(); });
   $("bgColor").addEventListener("input", e => { S.bgColor = e.target.value; change(); });
-  $("cam").addEventListener("change", e => { S.cam = e.target.value; change(); });
-  $("zoom").addEventListener("input", e => { S.zoom = +e.target.value; change(); });
-  $("range").addEventListener("input", e => { S.range = +e.target.value; change(); });
   $("aspect").addEventListener("change", e => { S.aspect = e.target.value; change(true); });
-  $("ox").addEventListener("input", e => { S.ox = +e.target.value; change(); });
-  $("oy").addEventListener("input", e => { S.oy = +e.target.value; change(); });
-  $("oReset").addEventListener("click", () => { S.ox = S.oy = 0; change(); });
-  // drag the preview to move the crop (image follows the pointer)
-  { let drag = null;
-    cv.style.touchAction = "none"; cv.style.cursor = "grab";
-    cv.addEventListener("pointerdown", e => { if (!img) return; drag = {x:e.clientX, y:e.clientY, ox:S.ox, oy:S.oy}; cv.setPointerCapture(e.pointerId); cv.style.cursor = "grabbing"; });
-    cv.addEventListener("pointermove", e => {
-      if (!drag) return;
-      const r = cv.getBoundingClientRect(), k = camSlack, f = k.vw / r.width;   // source px per displayed px
-      if (k.x > 0.5) S.ox = Math.round(Math.max(-100, Math.min(100, drag.ox - (e.clientX - drag.x) * f / k.x * 100)));
-      if (k.y > 0.5) S.oy = Math.round(Math.max(-100, Math.min(100, drag.oy - (e.clientY - drag.y) * (k.vh / r.height) / k.y * 100)));
+  {
+    const stage = $("stage"), ptrs = new Map(); let g = null, holdT = 0;
+    const lim = (v, a, b) => Math.max(a, Math.min(b, v));
+    const frac = p => { const r = cv.getBoundingClientRect(); return [(p.x - r.left) / r.width, (p.y - r.top) / r.height]; };
+    const source = (fx, fy) => { const v = view(S.zoom / 100); return [v.x * (1 + S.ox / 100) + fx * v.vw, v.y * (1 + S.oy / 100) + fy * v.vh]; };
+    // zoom to z with the image point [X, Y] at the frame position [fx, fy]
+    function place(z, [X, Y], [fx, fy], snap) {
+      S.zoom = lim(z, 100, 400); const v = view(S.zoom / 100), r = cv.getBoundingClientRect(); guides = [];
+      const pos = (P, f, len, room, px, line) => {
+        if (room < .5) return 0;
+        const o = lim((P - f * len) / room - 1, -1, 1);
+        if (snap && Math.abs(o) * room / len * px < 7) { guides.push(line); return 0; }
+        return o * 100;
+      };
+      S.ox = pos(X, fx, v.vw, v.x, r.width, [W / 2, 0, W / 2, H]); S.oy = pos(Y, fy, v.vh, v.y, r.height, [0, H / 2, W, H / 2]);
       change();
+    }
+    const centre = a => ({x:a.reduce((t, p) => t + p.x, 0) / a.length, y:a.reduce((t, p) => t + p.y, 0) / a.length});
+    const spread = a => a.length > 1 ? Math.hypot(a[0].x - a[1].x, a[0].y - a[1].y) : 0;
+    const corner = e => { const r = cv.getBoundingClientRect(), n = 16, x = e.clientX, y = e.clientY;
+      const hx = Math.abs(x - r.left) < n ? 0 : Math.abs(x - r.right) < n ? 1 : -1, hy = Math.abs(y - r.top) < n ? 0 : Math.abs(y - r.bottom) < n ? 1 : -1; return hx < 0 || hy < 0 ? null : [hx, hy]; };
+    const begin = () => { const a = [...ptrs.values()], f = frac(centre(a)); g = {z:S.zoom, d:spread(a), at:source(...f)}; };
+    const release = ms => { clearTimeout(holdT); holdT = setTimeout(() => { hold = false; }, ms); };
+    stage.addEventListener("pointerenter", e => { hover = e.pointerType !== "touch"; });
+    stage.addEventListener("pointerleave", () => { hover = false; });
+    stage.addEventListener("pointerdown", e => {
+      if (!img || e.button > 0 || e.target.closest("button")) return;
+      const h = e.pointerType !== "touch" && corner(e); clearTimeout(holdT); hold = true;
+      stage.setPointerCapture(e.pointerId); ptrs.set(e.pointerId, {x:e.clientX, y:e.clientY}); begin();
+      if (h) {   // a corner: scale around the middle
+        const r = cv.getBoundingClientRect(), o = [.5, .5], q = {x:r.left + o[0] * r.width, y:r.top + o[1] * r.height};
+        g = {z:S.zoom, at:source(...o), o, q, d:Math.hypot(e.clientX - q.x, e.clientY - q.y)};
+      } else cv.style.cursor = "grabbing";
+      e.preventDefault(); cv.dataset.mouse = 1; cv.focus({preventScroll:true});
     });
-    const end = () => { drag = null; cv.style.cursor = "grab"; };
-    cv.addEventListener("pointerup", end); cv.addEventListener("pointercancel", end); }
+    stage.addEventListener("pointermove", e => {
+      if (!ptrs.has(e.pointerId)) { if (img) { const h = e.pointerType !== "touch" && corner(e); cv.style.cursor = !h ? "grab" : h[0] === h[1] ? "nwse-resize" : "nesw-resize"; } return; }
+      ptrs.set(e.pointerId, {x:e.clientX, y:e.clientY});
+      if (g.q) { place(g.z * Math.hypot(e.clientX - g.q.x, e.clientY - g.q.y) / g.d, g.at, g.o); return; }
+      const a = [...ptrs.values()]; place(a.length > 1 && g.d ? g.z * spread(a) / g.d : g.z, g.at, frac(centre(a)), a.length === 1);
+    });
+    const end = e => { if (!ptrs.delete(e.pointerId)) return; guides = []; if (ptrs.size) begin(); else { g = null; cv.style.cursor = "grab"; release(150); } };
+    stage.addEventListener("pointerup", end); stage.addEventListener("pointercancel", end);
+    cv.addEventListener("wheel", e => {
+      if (!img) return; e.preventDefault();
+      // about 2% a notch, as in display-maker; trackpad pinches (small ctrl values) follow the fingers
+      const dy = e.deltaMode === 1 ? e.deltaY * 33 : e.deltaY, fine = e.ctrlKey && Math.abs(dy) < 50, f = frac({x:e.clientX, y:e.clientY});
+      hold = true; place(S.zoom * Math.exp(-lim(dy, -200, 200) * (fine ? .008 : .0002)), source(...f), f); release(700);
+    }, {passive:false});
+    cv.addEventListener("blur", () => { delete cv.dataset.mouse; });
+    cv.addEventListener("keydown", e => {
+      delete cv.dataset.mouse;
+      const d = {ArrowLeft:[-1, 0], ArrowRight:[1, 0], ArrowUp:[0, -1], ArrowDown:[0, 1]}[e.key], z = {"+":1.02, ";":1.02, "-":1 / 1.02}[e.key];
+      if (!img || !d && !z || e.ctrlKey || e.metaKey) return; e.preventDefault();
+      const n = e.shiftKey ? .05 : .005; hold = true;
+      place(S.zoom * (z || 1), source(.5, .5), d ? [.5 + d[0] * n, .5 + d[1] * n] : [.5, .5]); release(700);
+    });
+  }
   for (const [id, key] of [["aw", "aw"], ["ah", "ah"]])
     $(id).addEventListener("input", e => { const v = Math.round(+e.target.value); if (v >= 1 && v <= 100) { S[key] = v; change(true); } });
   $("size").addEventListener("change", e => { S.size = +e.target.value; change(true); });
   $("fps").addEventListener("change", e => { S.fps = +e.target.value; change(); });
   $("dur").addEventListener("input", e => { S.dur = +e.target.value; change(); });
   $("cap").addEventListener("change", e => { S.cap = e.target.checked; change(); });
-  $("wq").addEventListener("input", e => { S.wq = +e.target.value; change(); });
-  for (const [id, key, num] of [["fmtSeg", "fmt"], ["cycSeg", "cyc", 1], ["stageSeg", "stage"], ["easeSeg", "ease"], ["modeSeg", "mode"]])
-    $(id).addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; S[key] = num ? +b.dataset.v : b.dataset.v; change(); });
+  $("wq").addEventListener("change", e => { S.wq = +e.target.value; change(); });
+  for (const [id, key, num] of [["fmtSeg", "fmt"], ["cycSeg", "cyc", 1], ["stageSeg", "stage"], ["easeSeg", "ease"], ["modeSeg", "mode"], ["cam", "cam"]])
+    $(id).addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; S[key] = num ? +b.dataset.v : b.dataset.v;
+      if (key === "cam") {   // whole picture when it stays still; motions need some room to move
+        if (S.cam === "still" && S.zoom === DEFAULTS.zoom) S.zoom = 100; else if (S.cam !== "still" && S.zoom === 100) S.zoom = DEFAULTS.zoom;
+      }
+      change(); });
   $("playBtn").addEventListener("click", () => { playing = !playing; syncUi(); });
+
+  // ---- tabs, menu, reset ----
+  const tabs = [...document.querySelectorAll("[role=tab]")];
+  const showTab = t => { thumbDirty = true; tabs.forEach(b => { const on = b === t; b.setAttribute("aria-selected", on); b.tabIndex = on ? 0 : -1; $(b.getAttribute("aria-controls")).hidden = !on; }); };
+  tabs.forEach((t, i) => {
+    t.addEventListener("click", () => showTab(t));
+    t.addEventListener("keydown", e => {
+      const d = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0; if (!d) return;
+      e.preventDefault(); const n = tabs[(i + d + tabs.length) % tabs.length]; showTab(n); n.focus();
+    });
+  });
+  const pv = document.querySelector(".preview");
+  new ResizeObserver(() => document.documentElement.style.setProperty("--pv-h", pv.offsetHeight + "px")).observe(pv);
+  const openMenu = on => { $("menu").classList.toggle("open", on); $("menuBtn").setAttribute("aria-expanded", on); };
+  $("menuBtn").addEventListener("click", () => openMenu(!$("menu").classList.contains("open")));
+  $("menu").addEventListener("click", e => { if (e.target.closest(".btn")) openMenu(false); });
+  document.addEventListener("pointerdown", e => { if (!e.target.closest(".acts")) openMenu(false); });
+  document.addEventListener("keydown", e => { if (e.key === "Escape" && $("menu").classList.contains("open")) { openMenu(false); $("menuBtn").focus(); } });
+  $("reset").addEventListener("click", () => $("resetDlg").showModal());
+  $("resetOk").addEventListener("click", () => { S = {...JSON.parse(JSON.stringify(DEFAULTS)), stage:S.stage}; applyUi(); change(true); });
 
   // ---- image input ----
   const pick = () => $("file").click();
@@ -688,7 +897,7 @@ input[type=checkbox]{width:18px; height:18px; accent-color:var(--accent)}
       if (!(im.naturalWidth > 0 && im.naturalHeight > 0)) { $("status").textContent = "画像の大きさを取得できませんでした。"; return; }
       img = im; fileBase = (label ? "image" : file.name.replace(/\.[^.]+$/, "")) || "image";
       $("fname").textContent = label || file.name; $("status").textContent = ""; phase = 0;
-      change(true);
+      thumbSource(); change(true);
     };
     im.onerror = () => { URL.revokeObjectURL(url); $("status").textContent = "画像を読み込めませんでした。"; };
     im.src = url;
@@ -713,8 +922,40 @@ input[type=checkbox]{width:18px; height:18px; accent-color:var(--accent)}
     if (!ihdr || !idat.length) throw new Error("png");
     return {ihdr, idat: cat(idat)};
   }
-  function encodeApng(bufs, delayMs, loops) {
-    const fr = bufs.map(parsePng), n = fr.length, w = new DataView(new ArrayBuffer(8));
+  // PNG frame data made here: canvas.toBlob("image/png") can take over a second per frame
+  const FAST_PNG = typeof CompressionStream !== "undefined";
+  const pngHead = (w, h, ch) => { const d = new DataView(new ArrayBuffer(13)); d.setUint32(0, w); d.setUint32(4, h); d.setUint8(8, 8); d.setUint8(9, ch === 3 ? 2 : 6); return new Uint8Array(d.buffer); };
+  async function pngData(px, w, h, ch) {
+    const n = w * ch, out = new Uint8Array((n + 1) * h), sum = new Float64Array(5);
+    let cur = new Uint8Array(n), up = new Uint8Array(n);
+    const paeth = (a, b, c) => { const p = a + b - c, x = Math.abs(p - a), y = Math.abs(p - b), z = Math.abs(p - c); return x <= y && x <= z ? a : y <= z ? b : c; };
+    for (let y = 0, o = 0; y < h; y++) {
+      if (ch === 4) cur.set(px.subarray(y * n, y * n + n));
+      else for (let x = 0, i = y * w * 4; x < n; x += 3, i += 4) { cur[x] = px[i]; cur[x + 1] = px[i + 1]; cur[x + 2] = px[i + 2]; }
+      // pick the row filter with the smallest residual
+      sum.fill(0);
+      for (let x = 0; x < n; x++) {
+        const v = cur[x], b = up[x], a = x >= ch ? cur[x - ch] : 0, c = x >= ch ? up[x - ch] : 0;
+        let r = v; sum[0] += r < 128 ? r : 256 - r;
+        r = v - a & 255; sum[1] += r < 128 ? r : 256 - r;
+        r = v - b & 255; sum[2] += r < 128 ? r : 256 - r;
+        r = v - (a + b >> 1) & 255; sum[3] += r < 128 ? r : 256 - r;
+        r = v - paeth(a, b, c) & 255; sum[4] += r < 128 ? r : 256 - r;
+      }
+      let f = 0; for (let k = 1; k < 5; k++) if (sum[k] < sum[f]) f = k;
+      out[o++] = f;
+      for (let x = 0; x < n; x++) {
+        const b = up[x], a = x >= ch ? cur[x - ch] : 0;
+        out[o++] = cur[x] - (f === 0 ? 0 : f === 1 ? a : f === 2 ? b : f === 3 ? a + b >> 1 : paeth(a, b, x >= ch ? up[x - ch] : 0));
+      }
+      [cur, up] = [up, cur];
+    }
+    return new Uint8Array(await new Response(new Blob([out]).stream().pipeThrough(new CompressionStream("deflate"))).arrayBuffer());
+  }
+  const encodePng = f => new Blob([Uint8Array.of(137, 80, 78, 71, 13, 10, 26, 10), pngChunk("IHDR", f.ihdr), pngChunk("IDAT", f.idat), pngChunk("IEND", new Uint8Array(0))], {type:"image/png"});
+  // fr: [{ihdr, idat}], one frame lasts 1/fps second
+  function encodeApng(fr, fps, loops) {
+    const n = fr.length, w = new DataView(new ArrayBuffer(8));
     const out = [Uint8Array.of(137, 80, 78, 71, 13, 10, 26, 10), pngChunk("IHDR", fr[0].ihdr)];
     w.setUint32(0, n); w.setUint32(4, loops); out.push(pngChunk("acTL", new Uint8Array(w.buffer.slice(0, 8))));
     const hd = new DataView(fr[0].ihdr.buffer, fr[0].ihdr.byteOffset), fw = hd.getUint32(0), fh = hd.getUint32(4);
@@ -722,7 +963,7 @@ input[type=checkbox]{width:18px; height:18px; accent-color:var(--accent)}
     fr.forEach((f, i) => {
       const d = new DataView(new ArrayBuffer(26));
       d.setUint32(0, seq++); d.setUint32(4, fw); d.setUint32(8, fh); d.setUint32(12, 0); d.setUint32(16, 0);
-      d.setUint16(20, delayMs); d.setUint16(22, 1000); d.setUint8(24, 0); d.setUint8(25, 0);
+      d.setUint16(20, 1); d.setUint16(22, fps); d.setUint8(24, 0); d.setUint8(25, 0);
       out.push(pngChunk("fcTL", new Uint8Array(d.buffer)));
       if (i === 0) out.push(pngChunk("IDAT", f.idat));
       else { const s = new Uint8Array(4); new DataView(s.buffer).setUint32(0, seq++); out.push(pngChunk("fdAT", cat([s, f.idat]))); }
@@ -743,10 +984,11 @@ input[type=checkbox]{width:18px; height:18px; accent-color:var(--accent)}
     if (!chunks.length) throw new Error("webp");
     return cat(chunks);
   }
-  function encodeWebp(bufs, w, h, delayMs, loops) {
-    const anmf = bufs.map(b => {
+  function encodeWebp(bufs, w, h, fps, loops) {
+    const at = i => Math.round(i * 1000 / fps);   // whole milliseconds, without drifting from the set length
+    const anmf = bufs.map((b, i) => {
       const data = parseWebp(b);
-      const head = cat([le(0, 3), le(0, 3), le(w - 1, 3), le(h - 1, 3), le(delayMs, 3), Uint8Array.of(2)]);
+      const head = cat([le(0, 3), le(0, 3), le(w - 1, 3), le(h - 1, 3), le(at(i + 1) - at(i), 3), Uint8Array.of(2)]);
       return cat([ascii("ANMF"), le(head.length + data.length, 4), head, data]);
     });
     const vp8x = cat([ascii("VP8X"), le(10, 4), Uint8Array.of(0x12, 0, 0, 0), le(w - 1, 3), le(h - 1, 3)]);
@@ -755,44 +997,61 @@ input[type=checkbox]{width:18px; height:18px; accent-color:var(--accent)}
     return new Blob([ascii("RIFF"), le(body.length, 4), body], {type:"image/webp"});
   }
   const toBlob = (c, type, q) => new Promise(r => c.toBlob(r, type, q));
-  const wait = () => new Promise(r => requestAnimationFrame(() => r()));
+  const wait = () => new Promise(r => { requestAnimationFrame(r); setTimeout(r, 100); });   // the timer keeps it going in a hidden tab
   const fmtSize = b => b >= 1048576 ? (b / 1048576).toFixed(2) + " MB" : Math.max(1, Math.round(b / 1024)) + " KB";
 
   // ---- make ----
-  let resUrl = "", busy = false;
-  $("make").addEventListener("click", async () => {
-    if (!img || busy) return;
-    busy = true; $("make").disabled = true; $("prog").hidden = false;
-    const N = Math.max(2, Math.min(240, Math.round(S.dur * S.fps))), delay = Math.round(1000 / S.fps), webp = S.fmt === "webp";
-    const LIMIT = 5000000, loops = S.loop ? 0 : 1;
-    const qs = webp && S.cap ? [S.wq, 80, 65, 50, 40, 30, 20, 10].filter((q, i, a) => q <= S.wq && a.indexOf(q) === i) : [S.wq];
-    try {
-      let out = null, usedQ = S.wq;
-      for (let qi = 0; qi < qs.length; qi++) {
-        const bufs = []; usedQ = qs[qi];
-        for (let i = 0; i < N; i++) {
-          frame(exc, i / N);
-          const blob = await toBlob(EX, webp ? "image/webp" : "image/png", webp ? usedQ / 100 : undefined);
+  // A job keeps the settings and image it started with; the preview may change meanwhile.
+  const STOP = new Error("stop");
+  async function build(j) {
+    const [s, , w, h] = j.env, webp = s.fmt === "webp", LIMIT = 5000000, loops = s.loop ? 0 : 1;
+    const still = isStill(s), N = still ? 1 : Math.max(2, Math.min(240, Math.round(s.dur * s.fps))), ch = s.bgOn ? 3 : 4;
+    const qs = webp && s.cap ? [s.wq, 80, 65, 50, 40, 30, 20, 10].filter((q, i, a) => q <= s.wq && a.indexOf(q) === i) : [s.wq];
+    let out, q;
+    for (let qi = 0; qi < qs.length; qi++) {
+      const fr = []; q = qs[qi];
+      for (let i = 0; i < N; i++) {
+        drawWith(j.env, outSet, exc, i / N);
+        if (!webp && FAST_PNG) fr.push({ihdr:pngHead(w, h, ch), idat:await pngData(exc.getImageData(0, 0, w, h).data, w, h, ch)});
+        else {
+          const blob = await toBlob(EX, webp ? "image/webp" : "image/png", webp ? q / 100 : undefined);
           if (!blob) throw new Error("blob");
-          if (webp && blob.type !== "image/webp") throw new Error("nowebp");
-          bufs.push(await blob.arrayBuffer());
-          $("status").textContent = `フレームを作成中… ${i + 1} / ${N}` + (qi ? `（画質${usedQ}で再調整）` : ""); $("progBar").style.width = ((i + 1) / N * 100) + "%";
-          if (i % 4 === 3) await wait();
+          if (still) fr.push(blob); else { const b = await blob.arrayBuffer(); fr.push(webp ? b : parsePng(b)); }
         }
-        $("status").textContent = "まとめています…"; await wait();
-        out = webp ? encodeWebp(bufs, W, H, delay, loops) : encodeApng(bufs, delay, loops);
-        if (out.size <= LIMIT) break;
+        if (j.stop) throw STOP;
+        $("status").textContent = `作成中… ${i + 1} / ${N}` + (qi ? `（画質${q}で再調整）` : ""); $("progBar").style.width = ((i + 1) / N * 100) + "%";
+        if (i % 4 === 3) { await wait(); if (j.stop) throw STOP; }
       }
-      if (resUrl) URL.revokeObjectURL(resUrl);
-      resUrl = URL.createObjectURL(out);
-      const over = webp && S.cap && out.size > LIMIT;
-      $("resMeta").innerHTML = [webp ? "アニメWebP" : "APNG", `${W} × ${H} px`, `${N} コマ`, `${(N * delay / 1000).toFixed(2)} 秒`, fmtSize(out.size), ...(webp ? [usedQ >= 100 ? "ロスレス" : `画質 ${usedQ}`] : [])].map(s => `<span>${s}</span>`).join("");
-      const a = $("resSave"); a.href = resUrl; a.download = `${fileBase}_anim.${webp ? "webp" : "png"}`;
-      $("result").hidden = false;
-      $("status").textContent = over ? "画質を下げても5MBを超えています。大きさ・コマ数・秒数を小さくしてください。" : "作成しました。";
+      out = still ? (fr[0] instanceof Blob ? fr[0] : encodePng(fr[0])) : webp ? encodeWebp(fr, w, h, s.fps, loops) : encodeApng(fr, s.fps, loops);
+      if (out.size <= LIMIT) break;
+    }
+    const over = webp && s.cap && out.size > LIMIT;
+    return {blob:out, over, replay:!still && !s.loop, name:`${j.name}_${still ? "edit" : "anim"}.${webp ? "webp" : "png"}`,
+      meta:[webp ? (still ? "WebP" : "アニメWebP") : still ? "PNG" : "APNG", `${w} × ${h} px`, ...(still ? [] : [`${N} コマ`, `${(N / s.fps).toFixed(1)} 秒`]), fmtSize(out.size), ...(webp ? [(QUALITIES.find(a => a[0] === q) || [0, `画質 ${q}`])[1]] : [])]};
+  }
+  let resUrl = "";
+  // a fresh URL restarts the animation from its first frame
+  const playResult = () => { const old = resUrl; resUrl = URL.createObjectURL(result.blob); $("resImg").src = $("resSave").href = resUrl; if (old) URL.revokeObjectURL(old); };
+  function showResult() {
+    $("resMeta").replaceChildren(...result.meta.map(t => { const e = document.createElement("span"); e.textContent = t; return e; }));
+    $("resView").className = "view " + S.stage; $("resSave").download = result.name; $("replay").hidden = !result.replay;
+    playResult(); $("result").showModal();
+  }
+  $("replay").addEventListener("click", playResult);
+  $("again").addEventListener("click", showResult);
+  $("cancel").addEventListener("click", () => { if (job) job.stop = true; });
+  $("make").addEventListener("click", async () => {
+    if (!img || job) return;
+    const j = job = {env:[JSON.parse(JSON.stringify(S)), img, W, H, iw, ih], name:fileBase, key:outKey(), stop:false};
+    $("prog").hidden = $("cancel").hidden = false; $("status").textContent = "作成中…"; syncUi();
+    let done = false;
+    try {
+      result = {...await build(j), key:j.key, img:j.env[1]}; done = true;
+      $("status").textContent = result.over ? "画質を下げても5MBを超えています。大きさやコマ数、長さを小さくしてください。" : "作成しました。";
     } catch (e) {
-      $("status").textContent = e.message === "nowebp" ? "このブラウザはWebP出力に対応していません。APNGをお使いください。" : "作成に失敗しました。大きさやコマ数を小さくして試してください。";
-    } finally { busy = false; $("prog").hidden = true; $("progBar").style.width = "0"; $("make").disabled = !img; }
+      $("status").textContent = e === STOP ? "中止しました。" : "作成に失敗しました。大きさやコマ数を小さくして試してください。";
+    } finally { job = null; $("prog").hidden = $("cancel").hidden = true; $("progBar").style.width = "0"; syncUi(); }
+    if (done) showResult();
   });
 
   applyUi(); syncUi(); requestAnimationFrame(tick);

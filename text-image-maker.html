@@ -72,6 +72,14 @@ input[type=color]::-webkit-color-swatch{box-sizing:border-box; height:24px; marg
 input[type=color]::-moz-color-swatch{box-sizing:border-box; height:24px; border:1px solid var(--muted); border-radius:50%}
 input[type=color]:hover::-webkit-color-swatch{border-color:var(--accent)}
 input[type=checkbox]{flex:none; width:20px; height:20px; margin:0 10px; accent-color:var(--accent); cursor:pointer}
+/* スライダーの数値欄 */
+.num{display:flex; align-items:center; gap:3px; justify-self:end}
+label:has(> .num){align-items:center}
+.num input[type=text]{width:3.9em; min-height:30px; padding:2px 6px; font:500 13px/1.4 var(--f-mono, var(--f-ui)); font-variant-numeric:tabular-nums; text-align:right; color:var(--fg); background:var(--bg); border:1px solid var(--line); border-radius:6px}
+.num input[type=text]:hover{border-color:var(--accent)}
+.num i{font-style:normal; font-size:12px; color:var(--muted)}
+.num i:empty{display:none}
+@media (pointer:coarse){ .num input[type=text]{font-size:16px; min-height:36px} }   /* iPhoneで入力時に拡大されないように */
 .seg{display:flex; flex-wrap:wrap; border:1px solid var(--line); border-radius:8px; overflow:hidden}
 .seg button{flex:1 1 20%; min-height:40px; border:0; background:var(--bg); color:var(--fg); font:inherit; font-size:13px; cursor:pointer}
 .seg button{display:inline-flex; align-items:center; justify-content:center}
@@ -185,7 +193,7 @@ canvas{display:block; max-width:100%; max-height:calc(100vh - 268px); min-height
             <input type="range" id="ls" min="-20" max="100" step="1">
           </label>
           <label for="lh">行間 <span id="lhVal"></span>
-            <input type="range" id="lh" min="80" max="250" step="5">
+            <input type="range" id="lh" min="80" max="250" step="1">
           </label>
         </div>
         <div class="fonts" id="fonts" role="group" aria-label="フォント"></div>
@@ -282,6 +290,31 @@ canvas{display:block; max-width:100%; max-height:calc(100vh - 268px); min-height
 <script>
 (() => {
   const $ = id => document.getElementById(id);
+
+  // スライダーの数値欄。打ち込んでも、スライダーを動かしても同じ値になる
+  const numFields = [];
+  const numText = r => String(+(+r.value).toFixed(1));
+  function numField(range, box, unit, name){
+    const f = document.createElement("input"), u = document.createElement("i");
+    f.type = "text"; f.autocomplete = "off"; f.setAttribute("aria-label", name + "の数値");
+    f.inputMode = +range.min < 0 ? "text" : range.step === "1" || !range.step ? "numeric" : "decimal";
+    u.textContent = unit; box.classList.add("num"); box.replaceChildren(f, u);
+    const read = () => { const s = f.value.normalize("NFKC").replace(/[ー−‐]/g, "-").replace(/[^\d.-]/g, ""), v = parseFloat(s); return isNaN(v) ? null : v; };
+    const put = v => { if (+range.value === v) return; range.value = v; range.dispatchEvent(new Event("input", { bubbles:true })); };
+    const commit = () => { const v = read(); if (v !== null) put(Math.min(+range.max, Math.max(+range.min, v))); f.value = numText(range); };
+    f.addEventListener("input", e => { e.stopPropagation(); const v = read(); if (!e.isComposing && v !== null && v >= +range.min && v <= +range.max) put(v); });
+    f.addEventListener("change", e => { e.stopPropagation(); commit(); });
+    f.addEventListener("blur", commit);
+    f.addEventListener("focus", () => f.select());
+    f.addEventListener("keydown", e => {
+      if (e.isComposing) return;
+      const d = e.key === "ArrowUp" ? 1 : e.key === "ArrowDown" ? -1 : 0;
+      if (e.key === "Enter"){ e.preventDefault(); commit(); f.select(); }
+      else if (d){ e.preventDefault(); commit(); put(Math.min(+range.max, Math.max(+range.min, +(+range.value + d * (e.shiftKey ? 10 : 1) * (+range.step || 1)).toFixed(1)))); f.value = numText(range); }
+    });
+    numFields.push([range, f]);
+  }
+  const syncNums = () => numFields.forEach(([r, f]) => { if (document.activeElement !== f) f.value = numText(r); });
   const FONTS = [
     {n:"明朝（しっぽり）", f:"Shippori Mincho B1", w:800},
     {n:"ゴシック（Zen Kaku）", f:"Zen Kaku Gothic New", w:900},
@@ -342,7 +375,7 @@ canvas{display:block; max-width:100%; max-height:calc(100vh - 268px); min-height
 
   const rounded = () => S.shape === "round" && (S.bgOn || S.borderOn);   // 背景も枠線もないときは形が出ない
   function syncUi() {
-    for (const k in ranges) $(k + "Val").textContent = S[k] + (ranges[k] || "px");
+    syncNums();
     for (const [id, key] of [["dirSeg", "dir"], ["alignSeg", "align"], ["shapeSeg", "shape"], ["stageSeg", "stage"]])
       $(id).querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b.dataset.v === S[key]));
     $("alignSeg").classList.toggle("v", S.dir === "v");
@@ -360,6 +393,7 @@ canvas{display:block; max-width:100%; max-height:calc(100vh - 268px); min-height
   }
 
   $("text").addEventListener("input", e => { S.text = e.target.value; change(); });
+  for (const k in ranges) numField($(k), $(k + "Val"), ranges[k] || "px", $(k).closest("label").firstChild.textContent.trim());
   for (const k in ranges) $(k).addEventListener("input", e => { S[k] = +e.target.value; change(); });
   checks.forEach(k => $(k).addEventListener("change", e => { S[k] = e.target.checked; change(); }));
   colors.forEach(k => $(k).addEventListener("input", e => { S[k] = e.target.value; change(); }));
